@@ -7,7 +7,7 @@ info:
 
 servers:
 - url:  
- description: Production server
+description: Production server
 
 externalDocs:
  description: Find more info here.
@@ -84,7 +84,7 @@ paths:
 
 
 /logout:
- post:
+  post:
      operationId: R103
      summary: 'R103: Logout Action'
      description: 'Logout the current authenticated user. Access: USR, ADM, MOD' #ADM and MOD can logout an user
@@ -104,7 +104,7 @@ paths:
 
 
 /register:
- get:
+  get:
      operationId: R104
      summary: 'R104: Register Form'
      description: 'Provide new user registration form. Access: PUB'
@@ -114,7 +114,7 @@ paths:
        '200':
          description: 'Ok. Show Sign-Up UI'
 
- post:
+  post:
      operationId: R105
      summary: 'R105: Register Action'
      description: 'Processes the new user registration form submission. Access: PUB'
