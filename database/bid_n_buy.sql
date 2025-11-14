@@ -1,3 +1,20 @@
+DO $do$
+DECLARE
+  s text := COALESCE(current_setting('app.schema', true), 'bid_n_buy');
+BEGIN
+  -- identifiers require dynamic SQL
+  EXECUTE format('DROP SCHEMA IF EXISTS %I CASCADE', s);
+  EXECUTE format('CREATE SCHEMA IF NOT EXISTS %I', s);
+
+  -- set search_path for the rest of the script
+  PERFORM set_config('search_path', format('%I, public', s), false);
+END
+$do$ LANGUAGE plpgsql;
+
+
+
+
+
 -- Drop indexes
 DROP INDEX IF EXISTS auction_end_date CASCADE;
 DROP INDEX IF EXISTS bid_auction CASCADE;
