@@ -19,7 +19,7 @@ tags:
  - name: 'M03: Static Pages'
  - name: 'M04: Administration'
  - name: 'M05: Notifications'
- - name: 'M06:Reviews'
+ - name: 'M06: Reviews'
 
 
 
@@ -155,12 +155,25 @@ paths:
              examples:
                302Success:
                  description: 'Successful authentication. Redirect to Homepage'
-                 value: '/users/{id}' #Not sure about this
+                 value: '/home' #Not sure about this
                302Failure:
                  description: 'Failed authentication. Redirect to login form.'
                  value: '/login' 
 
- /home:
+#we can use pagination maybe(?)
+/home:
+  get:
+  operationId: R110
+  summary: Homepage
+  description: 'Shpws the homepage with active auction. Access PUB.'
+  tags:
+    - 'M02: Auctions'
+  responses:
+    '200':
+      description: 'Ok Show homepage UI'
+
+
+
 
  /users/{username}:
 
@@ -168,7 +181,7 @@ paths:
 
 
 
-  /auction/{id}:
+/auction/{id}:
 
 
 
