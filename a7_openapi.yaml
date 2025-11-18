@@ -160,28 +160,120 @@ paths:
                  description: 'Failed authentication. Redirect to login form.'
                  value: '/login' 
 
+/users/{username}:
+  get:
+    operationId: R106
+    summary: View User Profile
+    description: "Shows the user profile. Access: PUB"
+    tags:
+      - "M01: Authentication/Individual Profile"
+    responses:
+      '200':
+        description: "OK - Show User Profile"
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                name:
+                  type: string
+                creation_date:
+                  type: string
+                  format: date
+                picture:
+                  type: string
+                  format: uri
+                rating:
+                  type: integer
+                status:
+                  type: string
+
+
+
+/users/{username}/edit:
+  get:
+    operationId: R107
+    summary: View Edit User Profile
+    description: "Allows user to view the UI to edit their profile. Access: OWN, MOD, ADM"
+    tags:
+      - "M01: Authentication/Individual Profile"
+    responses:
+      '200':
+        description: "OK - Show Edit User Profile UI"
+
+  post:
+    operationId: R108
+    summary: Edit User Profile
+    description: "Allows user to edit their profile. Access: OWN, MOD, ADM"
+    tags:
+      - "M01: Authentication/Individual Profile"
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              username:
+                type: string
+                description: "Change username"
+              email:
+                type: string
+                format: email
+                description: "User's email address"
+              picture:
+                type: string
+                format: uri
+                description: "URL of the user's profile picture"
+            required:
+              - name # the name cannot be null
+              - email # nor the email
+    responses:
+      '200':
+        description: "OK - User profile successfully updated"
+      '400':
+        description: "Bad Request - Invalid input data"
+      '403':
+        description: "Forbidden - User not allowed to edit this profile"
+      '404':
+        description: "Not Found - User does not exist"
+  
+
+
+
+
 #we can use pagination maybe(?)
 /home:
   get:
   operationId: R110
   summary: Homepage
-  description: 'Shpws the homepage with active auction. Access PUB.'
+  description: 'Shows the homepage with active auction. Access PUB.'
   tags:
     - 'M02: Auctions'
   responses:
     '200':
       description: 'Ok Show homepage UI'
+      
+
+  
 
 
-
-
- /users/{username}:
-
- /users/{username}/edit:
 
 
 
 /auction/{id}:
+  get:
+  operationId: R111
+  summary: Auction Details
+  description: 'Shows the auction details. Access PUB'
+  tags:
+    - 'M02: Auction'
+  responses:
+    '200':
+      description: 'Ok Show Auction Details'
+ 
 
 
 
