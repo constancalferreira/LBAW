@@ -27,7 +27,9 @@
                     @endguest
 
                     @auth
-                        <span>{{Auth::user()->username ?? Auth::user()->name }}</span> |
+                        <a href="{{ route('users.show', Auth::user()->id) }}">
+                            {{ Auth::user()->username ?? Auth::user()->name }}
+                        </a> |
                         <a href="{{ route('logout') }}">Logout</a>
                     @endauth
                 </nav>

@@ -56,3 +56,9 @@ Route::controller(AuctionController::class)->group(function () {
     Route::get('/auctions', 'index')->name('auctions.index'); // list auctions
     Route::get('/auctions/{auction}', 'show')->name('auctions.show'); // view auction
 });
+
+
+
+// Show user profile + their auctions
+Route::get('/users/{user}', [App\Http\Controllers\UserController::class, 'show'])->name('users.show');
+
