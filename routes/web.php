@@ -9,8 +9,10 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
 
+use App\Http\Controllers\AuctionController;
+
 // Home
-Route::redirect('/', '/login');
+Route::get('/', [AuctionController::class, 'index'])->name('home');
 
 // Cards (authentication required)
 Route::middleware('auth')->controller(CardController::class)->group(function () {
@@ -45,4 +47,12 @@ Route::controller(LogoutController::class)->group(function () {
 Route::controller(RegisterController::class)->group(function () {
     Route::get('/register', 'showRegistrationForm')->name('register');
     Route::post('/register', 'register');
+});
+
+
+
+// Auctions (public view + authenticated actions)
+Route::controller(AuctionController::class)->group(function () {
+    Route::get('/auctions', 'index')->name('auctions.index'); // list auctions
+    Route::get('/auctions/{auction}', 'show')->name('auctions.show'); // view auction
 });
