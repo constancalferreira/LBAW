@@ -97,7 +97,7 @@ class Auction extends Model
 
     public function reviews(): HasMany
     {
-        return $this->hasMany(Review::class)
+        return $this->hasMany(Review::class);
     }
 
     /**
@@ -109,7 +109,7 @@ class Auction extends Model
 
     public function autoBids(): HasMany
     {
-        return $this->hasMany(AutoBid::class)
+        return $this->hasMany(AutoBid::class);
     }
 
     /**
@@ -121,7 +121,7 @@ class Auction extends Model
 
     public function Bids(): HasMany
     {
-        return $this->hasMany(Bid::class)
+        return $this->hasMany(Bid::class);
     }
 
     /**
@@ -133,9 +133,9 @@ class Auction extends Model
 
     public function Notifications(): HasMany
     {
-        return $this->hasMany(Notification::class)
+        return $this->hasMany(Notification::class);
     }
-    
+
 
 
 

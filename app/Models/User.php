@@ -101,9 +101,14 @@ class User extends Authenticatable
      * a user can have multiple reviews.
      */ 
 
-    public function reviews(): HasMany
+    public function sentReviews(): HasMany
     {
-        return $this->hasMany(Review::class);
+        return $this->hasMany(Review::class, "id_sender");
+    }
+
+    public function receivedReviews(): HasMany
+    {
+        return $this->hasMany(Review::class, "id_receiver");
     }
 
     /**
