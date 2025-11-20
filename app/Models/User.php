@@ -79,7 +79,7 @@ class User extends Authenticatable
 
     public function reviewNotifications(): HasMany
     {
-        return $this->hasMany(Notification::class);
+        return $this->hasMany(Notification::class, 'id_receiver');
     }
 
     /**
@@ -91,7 +91,7 @@ class User extends Authenticatable
 
     public function auctionNotifications(): HasMany
     {
-        return $this->hasMany(Notification::class);
+        return $this->hasMany(Notification::class, 'id_receiver');
     }
 
     /**
@@ -120,7 +120,7 @@ class User extends Authenticatable
 
     public function followAuctions()
     {
-        return $this->belongsToMany(Auction::class);
+        return $this->belongsToMany(Auction::class, 'follows','id_user','id_auction');
     }
 
 
@@ -133,7 +133,7 @@ class User extends Authenticatable
 
     public function autoBids(): HasMany
     {
-        return $this->hasMany(AutoBid::class)
+        return $this->hasMany(AutoBid::class);
     }
 
 

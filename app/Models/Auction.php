@@ -50,7 +50,7 @@ class Auction extends Model
 
     public function followers()
     {
-        return $this->belongsToMany(User::class);
+        return $this->belongsToMany(User::class, 'follows', 'id_user','id_auction');
     }
 
     /**

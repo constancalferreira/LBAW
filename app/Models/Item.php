@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 // Import Eloquent relationship classes.
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
 
 class Item extends Model
 {
