@@ -31,6 +31,7 @@ class User extends Authenticatable
         'password',
         'username',
         'picture',
+        'address'
     ];
 
     /**
@@ -59,13 +60,84 @@ class User extends Authenticatable
     }
 
     /**
-     * Get the cards owned by this user.
+     * Get the auctions owned by this user.
      *
      * Defines a one-to-many relationship:
-     * a user can have multiple cards.
+     * a user can have multiple auctions.
      */
-    public function cards(): HasMany
+    public function auctions(): HasMany
     {
-        return $this->hasMany(Card::class);
+        return $this->hasMany(Auction::class);
     }
+
+    /**
+     * Get the review notifications that belong to this user.
+     *
+     * Defines a one-to-many relationship:
+     * a user can have multiple review notifications.
+     */
+
+    public function reviewNotifications(): HasMany
+    {
+        return $this->hasMany(Notification::class);
+    }
+
+    /**
+     * Get the auction notifications that belong to this user.
+     *
+     * Defines a one-to-many relationship:
+     * a user can have multiple auctions notifications.
+     */ 
+
+    public function auctionNotifications(): HasMany
+    {
+        return $this->hasMany(Notification::class);
+    }
+
+    /**
+     * Get the reviews that belong to this user.
+     *
+     * Defines a one-to-many relationship:
+     * a user can have multiple reviews.
+     */ 
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
+    }
+
+    /**
+     * Get the auctions that this user follows.
+     *
+     * Defines a many-to-many relationship:
+     * a user can follow multiple auctions.
+     */ 
+
+    public function followAuctions()
+    {
+        return $this->belongsToMany(Auction::class);
+    }
+
+
+    /**
+     * Get the autobids that belong to this user.
+     *
+     * Defines a one-to-many relationship:
+     * a user can make multiple auto-bids.
+     */ 
+
+    public function autoBids(): HasMany
+    {
+        return $this->hasMany(AutoBid::class)
+    }
+
+
+    
+
+    
+
+
+
+
+
 }
