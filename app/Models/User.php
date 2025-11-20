@@ -29,8 +29,15 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'username',
+        'picture',
+        'creation_date',
+        'credit',
+        'rating',
+        'address',
+        'status',
     ];
-
+    
     /**
      * The attributes that should be hidden when serializing the model
      * (e.g., to arrays or JSON).
@@ -53,17 +60,17 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             // Ensures password is always hashed automatically when set.
             'password' => 'hashed',
+            'creation_date' => 'datetime',
+            'credit' => 'decimal:2',
+            'rating' => 'decimal:1',
         ];
     }
 
     /**
-     * Get the cards owned by this user.
-     *
-     * Defines a one-to-many relationship:
-     * a user can have multiple cards.
+     * A user has many auctions.
      */
-    public function cards(): HasMany
+    public function auctions(): HasMany
     {
-        return $this->hasMany(Card::class);
+        return $this->hasMany(Auction::class, 'id_user');
     }
 }
