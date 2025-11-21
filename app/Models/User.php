@@ -73,4 +73,39 @@ class User extends Authenticatable
     {
         return $this->hasMany(Auction::class, 'id_user');
     }
+
+    /**
+     * Get the auctions that this user follows.
+     *
+     * Defines a many-to-many relationship:
+     * a user can follow multiple auctions.
+     */ 
+
+    public function followAuctions()
+    {
+        return $this->belongsToMany(Auction::class, 'follows','id_user','id_auction');
+    }
+
+
+    /**
+     * Get the autobids that belong to this user.
+     *
+     * Defines a one-to-many relationship:
+     * a user can make multiple auto-bids.
+     */ 
+
+    public function autoBids(): HasMany
+    {
+        return $this->hasMany(AutoBid::class);
+    }
+
+
+    
+
+    
+
+
+
+
+
 }

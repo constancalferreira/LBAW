@@ -1,0 +1,51 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+
+class Admin extends Model
+{
+    use HasFactory, Notifiable;
+    protected $fillable = [
+        'name',
+        'email',
+        'password',
+        'username',
+        'picture',
+        'role'
+    ];
+
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            // Ensures password is always hashed automatically when set.
+            'password' => 'hashed',
+        ];
+    }
+
+    public function categories(): HasMany
+    {
+        return $this->hasMany(Category::class, 'id_administrator');
+    }
+
+    public function managedAuctions(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            Auction::class,      
+            'manage_auction',    // Pivot table
+            'id_administrator', 
+            'id_auction' 
+        );
+    }
+}

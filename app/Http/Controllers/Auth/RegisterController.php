@@ -38,6 +38,8 @@ class RegisterController extends Controller
         // Validate registration input.
         $request->validate([
             'name' => 'required|string|max:250',
+            'username' => 'required|string|max:250',
+            'picture' => ''
             'email' => 'required|email|max:250|unique:users',
             'password' => 'required|min:8|confirmed'
         ]);
@@ -47,6 +49,7 @@ class RegisterController extends Controller
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password)
+            'username' => $request->username
         ]);
 
         // Attempt login for the newly registered user.

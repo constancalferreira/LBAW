@@ -1,0 +1,409 @@
+openapi: 3.0.0
+
+info:
+  version: '1.0'
+  title: 'Bid n Buy Web API'
+  description: 'Web Resources Specification (A7) for Bid n Buy'
+
+servers:
+  - url: / # Corrigido: URL do servidor deve ter um valor. Usado "/" como um valor padrão.
+    description: Production server
+
+externalDocs:
+  description: Find more info here.
+  url: https://gitlab.up.pt/lbaw/lbaw2526/lbaw2542/-/wikis/home/%7Beap%7D
+
+tags:
+  - name: 'M01: Authentication/Individual Profile'
+  - name: 'M02: Auctions'
+  - name: 'M03: Static Pages'
+  - name: 'M04: Administration'
+  - name: 'M05: Notifications'
+  - name: 'M06: Reviews'
+
+paths:
+  /login:
+    get:
+      operationId: R101
+      summary: 'R101: Login Form'
+      description: 'Provide login form. Access: PUB'
+      tags:
+        - 'M01: Authentication/Individual Profile'
+      responses:
+        '200':
+          description: 'Ok. Show Log-in UI'
+
+    post:
+      operationId: R102
+      summary: 'R102: Login Action'
+      description: 'Processes the login form submission. Access: PUB'
+      tags:
+        - 'M01: Authentication/Individual Profile'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              oneOf:
+                - type: object
+                  properties:
+                    email:
+                      type: string
+                    password:
+                      type: string
+                  required:
+                    - email
+                    - password
+
+                - type: object
+                  properties:
+                    username:
+                      type: string
+                    password:
+                      type: string
+                  required:
+                    - username
+                    - password
+
+      responses:
+        '302':
+          description: 'Redirect after processing the login credentials.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Successful authentication. Redirect to user profile.'
+                  value: '/home' # Go to home after loggin in
+                302Error:
+                  description: 'Failed authentication. Redirect to login form.'
+                  value: '/login'
+
+  /logout:
+    post:
+      operationId: R103
+      summary: 'R103: Logout Action'
+      description: 'Logout the current authenticated user. Access: USR, ADM, MOD' #ADM and MOD can logout an user
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      responses:
+        '302':
+          description: 'Redirect after processing logout.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Successful logout. Redirect to login form.'
+                  value: '/home' #Go to homepage after loggin out(?)
+
+  /register:
+    get:
+      operationId: R104
+      summary: 'R104: Register Form'
+      description: 'Provide new user registration form. Access: PUB'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      responses:
+        '200':
+          description: 'Ok. Show Sign-Up UI'
+
+    post:
+      operationId: R105
+      summary: 'R105: Register Action'
+      description: 'Processes the new user registration form submission. Access: PUB'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                password:
+                  type: string
+                email:
+                  type: string
+                username:
+                  type: string
+                picture:
+                  type: string
+                  format: binary
+              required:
+                - name
+                - username
+                - email
+                - password
+
+      responses:
+        '302':
+          description: 'Redirect after processing the new user information.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Successful authentication. Redirect to Homepage'
+                  value: '/home' #Not sure about this
+                302Failure:
+                  description: 'Failed authentication. Redirect to login form.'
+                  value: '/login'
+
+  /users/{username}:
+    get:
+      operationId: R106
+      summary: View User Profile
+      description: "Shows the user profile. Access: PUB"
+      tags:
+        - "M01: Authentication/Individual Profile"
+      responses:
+        '200':
+          description: "OK - Show User Profile"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  username:
+                    type: string
+                  name:
+                    type: string
+                  creation_date:
+                    type: string
+                    format: date
+                  picture:
+                    type: string
+                    format: uri
+                  rating:
+                    type: integer
+                  status:
+                    type: string
+
+  /users/{username}/edit:
+    get:
+      operationId: R107
+      summary: View Edit User Profile
+      description: "Allows user to view the UI to edit their profile. Access: OWN, MOD, ADM"
+      tags:
+        - "M01: Authentication/Individual Profile"
+      responses:
+        '200':
+          description: "OK - Show Edit User Profile UI"
+
+    post:
+      operationId: R108
+      summary: Edit User Profile
+      description: "Allows user to edit their profile. Access: OWN, MOD, ADM"
+      tags:
+        - "M01: Authentication/Individual Profile"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                  description: "Change username"
+                email:
+                  type: string
+                  format: email
+                  description: "User's email address"
+                picture:
+                  type: string
+                  format: uri
+                  description: "URL of the user's profile picture"
+              required:
+                - name # the name cannot be null
+                - email # nor the email
+      responses:
+        '200':
+          description: "OK - User profile successfully updated"
+        '400':
+          description: "Bad Request - Invalid input data"
+        '403':
+          description: "Forbidden - User not allowed to edit this profile"
+        '404':
+          description: "Not Found - User does not exist"
+
+  /home:
+    get: # Corrigido: 'get' precisa de 2 espaços de indentação em relação a '/home'
+      operationId: R110
+      summary: Homepage
+      description: 'Shows the homepage with active auction. Access PUB.'
+      tags:
+        - 'M02: Auctions'
+      responses:
+        '200':
+          description: 'Ok Show homepage UI'
+
+  /auction/{id}:
+    get: # Corrigido: 'get' precisa de 2 espaços de indentação em relação a '/auction/{id}'
+      operationId: R111
+      summary: Auction Details
+      description: 'Shows the auction details. Access PUB'
+      tags:
+        - 'M02: Auction'
+      responses:
+        '200':
+          description: 'Ok Show Auction Details'
+
+  /auction/{id}/bid:
+    # Esta rota está vazia, mantida assim, mas com a indentação correta da chave.
+
+  /api/auction/full: # Full-Text Search
+    get:
+      operationId: R202
+      summary: 'Full-Text Search Auctions'
+      description: 'Searches auctions by keywords in title, owner, and optional filters. Access: PUB.'
+      tags:
+        - 'M02: Auctions'
+
+      parameters:
+        - in: query
+          name: query
+          description: Keyword or phrase to search inside auction titles and descriptions
+          schema:
+            type: string
+          required: false
+
+        - in: query
+          name: owner
+          description: Filter by owner's name
+          schema:
+            type: string
+          required: false
+
+        - in: query
+          name: startPrice
+          description: Filter by minimum start price
+          schema:
+            type: number
+          required: false
+
+        - in: query
+          name: maxPrice
+          description: Filter by maximum price
+          schema:
+            type: number
+          required: false
+
+        - in: query
+          name: status
+          description: Filter by auction status (Open, Closed, Canceled)
+          schema:
+            type: string
+          required: false
+
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                    title:
+                      type: string
+                    description:
+                      type: string
+                    startDate:
+                      type: string
+                    endDate:
+                      type: string
+                    startPrice:
+                      type: number
+                    maxPrice:
+                      type: number
+                    curBid:
+                      type: number
+                    owner:
+                      type: string
+                    status:
+                      type: string
+
+  /api/auction/exact: # Exact Match Search
+    get:
+      operationId: R203
+      summary: 'Exact Match Search Auctions'
+      description: 'Searches auctions by exact field matches and optional filters. Access: PUB.'
+      tags:
+        - 'M02: Auctions'
+
+      parameters:
+        - in: query
+          name: title
+          description: Exact name of the auction
+          schema:
+            type: string
+          required: false
+
+        - in: query
+          name: owner
+          description: Exact match for the owner name
+          schema:
+            type: string
+          required: false
+
+        - in: query
+          name: startPrice
+          description: Exact match for start price
+          schema:
+            type: number
+          required: false
+
+        - in: query
+          name: maxPrice
+          description: Exact match for maximum price
+          schema:
+            type: number
+          required: false
+
+        - in: query
+          name: status
+          description: Exact match for auction status (Open, Closed, Canceled)
+          schema:
+            type: string
+          required: false
+
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                    title:
+                      type: string
+                    description:
+                      type: string
+                    startDate:
+                      type: string
+                    endDate:
+                      type: string
+                    startPrice:
+                      type: number
+                    maxPrice:
+                      type: number
+                    curBid:
+                      type: number
+                    owner:
+                      type: string
+                    status:
+                      type: string

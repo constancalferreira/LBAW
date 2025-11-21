@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\CardController;
 use App\Http\Controllers\ItemController;
+use App\Http\Controllers\AuctionController;
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -18,6 +19,10 @@ Route::get('/', [AuctionController::class, 'index'])->name('home');
 Route::middleware('auth')->controller(CardController::class)->group(function () {
     Route::get('/cards', 'index')->name('cards.index');
     Route::get('/cards/{card}', 'show')->name('cards.show');
+});
+
+Route::middleware('auth')->controller(AuctionController::class)->group(function () {
+    Route::get('/auction', 'index')->name('auction.index');
 });
 
 

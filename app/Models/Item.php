@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 // Import Eloquent relationship classes.
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
 
 class Item extends Model
 {
@@ -18,16 +20,43 @@ class Item extends Model
      * This allows safely using methods like create() or make()
      * with only these fields (protects against mass-assignment vulnerabilities).
      */
-    protected $fillable = ['description', 'done'];
+    protected $fillable = ['name', 'condition'];
 
     /**
-     * Get the card that this item belongs to.
+     * Get the auction that this item belongs to.
      *
-     * Defines an inverse one-to-many relationship:
-     * each item is always associated with a single card.
+     * Defines an one-to-one relationship:
+     * an item is associated with one auction
      */
-    public function card(): BelongsTo
+    public function auction(): BelongsTo
     {
-        return $this->belongsTo(Card::class);
+        return $this->belongsTo(Auction::class);
     }
+
+    /**
+     * Get the images that belong to this item.
+     *
+     * Defines a one-to-many relationship:
+     * An item can have multiple images(max.10).
+     */
+
+    public function images(): HasMany
+    {
+        return $this->hasMany(Image::class);
+    }
+
+    /**
+     * Get the attributes that belong to this item.
+     *
+     * Defines a one-to-many relationship:
+     * An item can have multiple attributes(max.10).
+     */
+
+    public function attributes(): HasMany
+    {
+        return $this->hasMany(Attribute::class);
+    }
+
+
+
 }
