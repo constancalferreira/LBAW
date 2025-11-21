@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Auction extends Model
 {
+    protected $table = 'auction';
     public $timestamps = false;
 
     /**
@@ -26,7 +27,11 @@ class Auction extends Model
         'start_date',
         'end_date',
         'start_price',
-        'max_price'
+        'max_price',
+        'status',
+        'id_user',
+        'id_item',
+        'id_category',
     ];
 
 
@@ -36,9 +41,9 @@ class Auction extends Model
      * Defines a one-to-many relationship:
      * an auction only belongs to one user.
      */
-    public function user(): BelongsTo
+    public function user()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'id_user');
     }
 
      /**
@@ -60,9 +65,9 @@ class Auction extends Model
      * an auction only belongs to one user.
      */
 
-    public function category(): BelongsTo
+    public function category()
     {
-        return $this->belongsTo(Category::class);
+        return $this->belongsTo(Category::class, 'id_category');
     }
 
     /**
@@ -74,7 +79,7 @@ class Auction extends Model
 
     public function item()
     {
-        return $this->hasOne(Item::class);
+        return $this->belongsTo(Item::class, 'id_item');
     }
 
     /**
@@ -119,9 +124,9 @@ class Auction extends Model
      * An auction can have multiple bids.
      */
 
-    public function Bids(): HasMany
+    public function bids()
     {
-        return $this->hasMany(Bid::class);
+        return $this->hasMany(Bid::class, 'id_auction');
     }
 
     /**
@@ -131,7 +136,7 @@ class Auction extends Model
      * An auction can produce multiple notifications.
      */
 
-    public function Notifications(): HasMany
+    public function notifications(): HasMany
     {
         return $this->hasMany(Notification::class);
     }
