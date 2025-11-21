@@ -10,7 +10,6 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
 
-use App\Http\Controllers\AuctionController;
 
 // Home
 Route::get('/', [AuctionController::class, 'index'])->name('home');
