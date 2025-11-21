@@ -9,9 +9,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Bid extends Model
 {
+    protected $table = 'bid';
     public $timestamps = false;
 
-    protected $fillable = ["amount", "date"];
+    protected $fillable = ["amount", "date", 'id_user', 'id_auction'];
 
     /**
      * Get the auction that has this bid.
@@ -22,7 +23,7 @@ class Bid extends Model
 
     public function auction(): BelongsTo
     {
-        return $this->belongsTo(Auction::class);
+        return $this->belongsTo(Auction::class, 'id_auction');
     }
 
     /**
@@ -32,9 +33,9 @@ class Bid extends Model
      * a bid only belongs to one user.
      */
 
-    public function auction(): BelongsTo
+    public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'user_id');
     }
 
 }

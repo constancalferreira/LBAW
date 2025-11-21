@@ -25,6 +25,7 @@ Route::middleware('auth')->controller(AuctionController::class)->group(function 
 });
 
 
+
 // API (authentication required)
 Route::middleware('auth')->controller(CardController::class)->group(function () {
     Route::post('/api/cards', 'store');              // create card
@@ -66,3 +67,6 @@ Route::controller(AuctionController::class)->group(function () {
 // Show user profile + their auctions
 Route::get('/users/{user}', [App\Http\Controllers\UserController::class, 'show'])->name('users.show');
 
+
+//Post method for bidding
+Route::post('/auctions/{auction}/bid', [AuctionController::class, 'placeBid'])->middleware('auth')->name('auctions.bid');

@@ -3,7 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Auction;
+use App\Models\Bid;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+
 
 class AuctionController extends Controller
 {
@@ -19,11 +23,11 @@ class AuctionController extends Controller
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Determina se o utilizador pode realizar a bid
      */
     public function create()
     {
-        //
+
     }
 
     /**
@@ -66,4 +70,34 @@ class AuctionController extends Controller
     {
         //
     }
+
+
+    public function placeBid(Request $request, Auction $auction)
+    {
+        $user = auth()->user();
+
+        $request->validate([
+            'amount' => 'required|numeric|min:' . (($auction->lastBid()?->amount ?? $auction->start_price) + 1),
+        ]);
+
+        $bid = new Bid([
+            'amount' => $request->amount,
+            'id_user' => $user->id,
+            'id_auction' => $auction->id,
+            'date' => now(),
+        ]);
+
+        // Make sure auction is loaded in the bid so the policy can access it
+        $bid->setRelation('auction', $auction);
+
+        // Gate check
+        Gate::authorize('create', $bid);
+
+        $bid->save();
+
+        return redirect()->route('auctions.show', $auction->id);
+    }
+
+
+
 }

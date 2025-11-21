@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Admin extends Model
 {
+    protected $table = 'administrator';
     use HasFactory, Notifiable;
     protected $fillable = [
         'name',
@@ -47,5 +48,15 @@ class Admin extends Model
             'id_administrator', 
             'id_auction' 
         );
+    }
+
+    public function users()
+    {
+        return $this->belongsToMany(
+            User::class,
+            'control_user',
+            'id_administrator',
+            'id_user'
+    );
     }
 }

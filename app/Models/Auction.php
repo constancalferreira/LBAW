@@ -130,6 +130,17 @@ class Auction extends Model
     }
 
     /**
+     * Get the last bid from an auction
+     * 
+     * An auction can either have or not have a last bid
+     */
+    
+    public function lastBid()
+    {
+        return $this->bids()->orderByDesc('amount')->first();
+    }
+
+    /**
      * Get the notifications for this auction.
      *
      * Defines a one-to-many relationship:

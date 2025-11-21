@@ -99,6 +99,24 @@ class User extends Authenticatable
         return $this->hasMany(AutoBid::class);
     }
 
+    /**
+     * Get the admins that manage this user.
+     *
+     * Defines a many-to-many relationship:
+     * a user can be managed my multiple admins.
+     */ 
+    
+    public function admins()
+    {
+        return $this->belongsToMany(
+            Admin::class,
+            'control_user',
+            'id_administrator',
+            'id_user'
+        );
+    }
+
+
 
     
 
