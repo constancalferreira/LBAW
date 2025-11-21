@@ -14,10 +14,37 @@ class AuctionController extends Controller
     /**
      * Display a listing of all auctions.
      */
-    public function index()
+    public function index(Request $request)
     {
-        // Load all auctions in db (we need to change of course)
-        $auctions = Auction::with('user')->get();
+        Gate::authorize('viewAny', Auction::class);
+
+        $query = Auction::with('user');
+
+        $search = $request->input('search');
+        $exact  = $request->boolean('exact');       
+        $minPrice = $request->input('min_price'); 
+        $maxPrice = $request->input('max_price'); 
+        if ($search) {
+            if ($exact) {
+                // Exact Match Search
+                $query->where('title', $search);
+            } else {
+                // Full Text Search (partial match)
+                $query->where(function($q) use ($search) {
+                $q->whereRaw('LOWER(title) LIKE ?', ['%' . strtolower($search) . '%'])
+                  ->orWhereRaw('LOWER(description) LIKE ?', ['%' . strtolower($search) . '%']);
+                });
+            }
+        }
+
+        if ($minPrice) {
+            $query->where('start_price', '>=', $minPrice);
+        }
+        if ($maxPrice) {
+            $query->where('start_price', '<=', $maxPrice);
+        }
+
+        $auctions = $query->orderBy('start_date', 'desc')->get();
 
         return view('pages.auctions.index', compact('auctions'));
     }
@@ -98,6 +125,4 @@ class AuctionController extends Controller
         return redirect()->route('auctions.show', $auction->id);
     }
 
-
-
-}
+}   

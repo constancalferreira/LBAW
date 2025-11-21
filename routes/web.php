@@ -70,3 +70,6 @@ Route::get('/users/{user}', [App\Http\Controllers\UserController::class, 'show']
 
 //Post method for bidding
 Route::post('/auctions/{auction}/bid', [AuctionController::class, 'placeBid'])->middleware('auth')->name('auctions.bid');
+
+//Get method for searching auctions
+Route::get('/auctions', [AuctionController::class, 'index'])->name('auctions.index');
