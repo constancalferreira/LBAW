@@ -71,5 +71,7 @@ Route::get('/users/{user}', [App\Http\Controllers\UserController::class, 'show']
 //Post method for bidding
 Route::post('/auctions/{auction}/bid', [AuctionController::class, 'placeBid'])->middleware('auth')->name('auctions.bid');
 
-//Get method for searching auctions
-Route::get('/auctions', [AuctionController::class, 'index'])->name('auctions.index');
+Route::middleware('auth')->controller(AuctionController::class)->group(function () {
+    Route::get('/auctions/{auction}/edit', 'edit')->name('auctions.edit'); //see edit form;
+    Route::patch('/auctions/{auction}', [AuctionController::class, 'update'])->name('auctions.update');
+});

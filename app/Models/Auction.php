@@ -12,6 +12,9 @@ class Auction extends Model
 {
     protected $table = 'auction';
     public $timestamps = false;
+     protected $casts = [
+        'end_date' => 'datetime',
+    ];
 
     /**
      * The attributes that are mass assignable.

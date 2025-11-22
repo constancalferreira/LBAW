@@ -4,15 +4,23 @@ namespace App\Policies;
 
 use App\Models\User;
 use App\Models\Auction;
+use Illuminate\Auth\Access\Response;
+
 
 class AuctionPolicy
 {
     /**
      * Create a new policy instance.
      */
-    public function viewAny(User $user)
+    public function update(User $user, Auction $auction)
     {
-        return $user !== null;
+        // para ja só o dono pode editar
+        if($auction->id_user === $user->id){
+            return Response::allow();
+        }
+
+        return Response::deny("You are not the owner of this auction");
+
     }
     // maybe later we can make some users not able to see certain auctions.
 }

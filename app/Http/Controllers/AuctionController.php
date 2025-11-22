@@ -16,7 +16,6 @@ class AuctionController extends Controller
      */
     public function index(Request $request)
     {
-        Gate::authorize('viewAny', Auction::class);
 
         $query = Auction::with('user');
 
@@ -79,7 +78,10 @@ class AuctionController extends Controller
      */
     public function edit(Auction $auction)
     {
-        //
+         // Autoriza apenas o dono ou admin a editar
+        Gate::authorize('update', $auction);
+
+        return view('pages.auctions.edit', compact('auction'));
     }
 
     /**
@@ -87,7 +89,21 @@ class AuctionController extends Controller
      */
     public function update(Request $request, Auction $auction)
     {
-        //
+        // Autoriza novamente
+        Gate::authorize('update', $auction);
+
+        // Validação
+        $data = $request->validate([
+            'title' => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'start_price' => 'required|numeric|min:1',
+            'start_date' => 'required|date',
+            'end_date' => 'required|date|after:start_date',
+        ]);
+
+        $auction->update($data);
+
+        return redirect()->back()->with('sucess', 'Leilão atualizado');
     }
 
     /**
