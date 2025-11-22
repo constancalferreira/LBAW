@@ -13,7 +13,9 @@
         <ul>
             <li><strong>Email:</strong> {{ $user->email }}</li>
             <li><strong>Address:</strong> {{ $user->address ?? 'N/A' }}</li>
-            <li><strong>Credit:</strong> ${{ number_format($user->credit, 2) }}</li>
+            @if(auth()->check() && auth()->id() === $user->id)
+                <li><strong>Credit:</strong> ${{ number_format($user->credit, 2) }}</li>
+            @endif
             <li><strong>Rating:</strong> {{ $user->rating }}/5</li>
             <li><strong>Account Created:</strong> {{ optional($user->creation_date)->format('d M Y') ?? 'N/A' }}</li>
             <li><strong>Status:</strong> {{ $user->status ?? 'Active' }}</li>
