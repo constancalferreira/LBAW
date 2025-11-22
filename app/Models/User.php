@@ -52,19 +52,13 @@ class User extends Authenticatable
     /**
      * The attributes that should be cast to a specific type.
      *
-     * @return array<string, string>
+     * @var list<string>
      */
-    protected function casts(): array
-    {
-        return [
-            'email_verified_at' => 'datetime',
-            // Ensures password is always hashed automatically when set.
-            'password' => 'hashed',
-            'creation_date' => 'datetime',
-            'credit' => 'decimal:2',
-            'rating' => 'decimal:1',
-        ];
-    }
+    protected $casts = [
+        'creation_date' => 'datetime',
+        'credit' => 'decimal:2',
+        'rating' => 'decimal:1',
+    ];
 
     /**
      * A user has many auctions.
@@ -101,6 +95,16 @@ class User extends Authenticatable
 
 
     
+    /**
+     * Get the bids that this user has placed.
+     *
+     * Defines a one-to-many relationship:
+     * a user can place multiple bids.
+     */
+    public function bids(): HasMany
+    {
+        return $this->hasMany(Bid::class, 'id_user');
+    }
 
     
 
