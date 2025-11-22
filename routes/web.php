@@ -11,6 +11,8 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
 
 
+use App\Http\Controllers\UserController;
+
 // Home
 Route::get('/', [AuctionController::class, 'index'])->name('home');
 
@@ -65,4 +67,11 @@ Route::controller(AuctionController::class)->group(function () {
 
 // Show user profile + their auctions
 Route::get('/users/{user}', [App\Http\Controllers\UserController::class, 'show'])->name('users.show');
+
+
+Route::middleware(['auth'])->group(function () {
+    Route::get('/users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
+    Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
+});
+
 
