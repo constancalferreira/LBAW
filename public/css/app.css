@@ -58,7 +58,7 @@ body {
     flex-grow: 1;
   }
   .card li label a {
-    display: none;
+    display: inline;
   }
   .card li label:hover a {
     display: inline;

@@ -18,10 +18,15 @@
             <li><strong>Account Created:</strong> {{ optional($user->creation_date)->format('d M Y') ?? 'N/A' }}</li>
             <li><strong>Status:</strong> {{ $user->status ?? 'Active' }}</li>
         </ul>
-        <a href="{{ route('users.edit', $user->id) }}" class="button">
-            Edit Profile
-        </a>
+
+        <!-- if i am seeing my profile... -->
+        @if(auth()->check() && auth()->id() === $user->id)
+            <a href="{{ route('users.edit', $user->id) }}" class="button">Edit Profile</a>
+        @endif
     </div>
+
+    <!-- if i am seeing my profile... -->
+    @if(auth()->check() && auth()->id() === $user->id)
     <div class="user-actions" style="display: flex; flex-direction: column; gap: 5px; flex-shrink: 0;">        
         <a href="#mybids" class="button">My Bids</a> 
         <a href="#myauctions" class="button">My Auctions</a> 
@@ -31,34 +36,51 @@
         <button style="background-color:orange">Start New Auction </button>
 
     </div>
+    @endif
 
 </section>
 
 <section id="user-things">
-    <h2>My Bids</h2>
-    <section id="mybids">
-        @forelse($user->bids as $bid)
-            @include('partials.userbid', ['bid' => $bid])
-        @empty
-            <p>This user hasn't participated in any bids yet.</p>
-        @endforelse
+    <!-- if i am seeing my profile... -->
+    @if(auth()->check() && auth()->id() === $user->id)
+        <h2>My Bids</h2>
+        <section id="mybids">
+            @forelse($user->bids as $bid)
+                @include('partials.userbid', ['bid' => $bid])
+            @empty
+                <p>This user hasn't participated in any bids yet.</p>
+            @endforelse
+        </section>
+        
+        <h2>My Auctions</h2>
+        <section id="myauctions">
+            @forelse($user->auctions as $auction)
+                @include('partials.auction', ['auction' => $auction, 'editable' => true])
+            @empty
+                <p>You have no auctions yet.</p>
+            @endforelse
+        </section>
+        
+        <h2>My Purchases</h2>
+        <section id="mypurchases">
+            <p>You haven't purchased anything yet.</p>
+        </section>
+        
+        <h2>Following</h2>
+        <section id="following">
+            <p>You aren't following any auctions yet.</p>
+        </section>
 
-    </section>
-    <h2>My Auctions</h2>
-    <section id="myauctions">
-        @forelse($user->auctions as $auction)
-            @include('partials.auction', ['auction' => $auction, 'editable' => true])
-        @empty
-            <p>This user has no auctions yet.</p>
-        @endforelse
-    </section>
-     <h2>My Purchases</h2>
-    <section id="mypurchases">
-        <p>This user hasn't purchased anything yet.</p>
-    </section>
-     <h2>Following</h2>
-    <section id="following">
-        <p>This user isn't following any auctions yet.</p>
-    </section>
+    <!-- if i am seeing other profile... -->
+    @else
+        <h2>{{ $user->name }}'s Auctions</h2>
+        <section id="myauctions">
+            @forelse($user->auctions as $auction)
+                @include('partials.auction', ['auction' => $auction, 'editable' => false])
+            @empty
+                <p>{{ $user->name }} has no auctions yet.</p>
+            @endforelse
+        </section>
+    @endif
 </section>
 @endsection
