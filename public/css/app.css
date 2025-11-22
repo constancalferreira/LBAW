@@ -251,3 +251,26 @@ body {
       font-weight: bold;
   }
 
+
+  .bid-actions {
+      display: flex;
+      gap: 0.5em;
+      margin-top: 1em;
+  }
+
+  /* Buttons inside bid cards */
+  .bid-actions .button {
+      flex: 1; 
+      padding: 0.1em 1em;
+  }
+
+  /* Raise bid button */
+  .bid-actions .raise-bid {
+      background-color: #e53935;
+      border-color: #e53935;
+      color: #fff;
+  }
+
+  .bid-actions .raise-bid:hover {
+      background-color: #c62828;
+  }

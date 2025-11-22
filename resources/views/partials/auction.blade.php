@@ -20,4 +20,9 @@
             {{ $auction->status }}
         </span>
     </p>
+
+    <!--If editable field was passed (see users.show) and a user is logged and the owner is the logged user... -->
+    @if(isset($editable) && $editable && auth()->check() && auth()->id() === $auction->id_user)
+        <button> Edit </button>
+    @endif
 </article>
