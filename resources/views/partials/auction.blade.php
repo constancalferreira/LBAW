@@ -1,4 +1,4 @@
-<article class="auction-card">
+<article class="card auction">
     <header>
         <h2>
             <a href="{{ route('auctions.show', $auction->id) }}">

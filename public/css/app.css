@@ -21,61 +21,58 @@ body {
     margin: 1em;
     justify-self: center;
   }
-  #auctions {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-  }
-  #auctions article.auction-card {
+
+  .card {
     display: flex;
     flex-direction: column;
-    background-color: #ffe5c7;
+    background: #fafafa;
     padding: 1em;
     margin: 1em;
   }
-  #auctions article.auction-card header {
+  .card header {
     display: flex;
     align-items: center;
   }
-  #auctions article.auction-card header h2 {
+  .card header h2 {
     flex-grow: 1;
   }
-  #auctions article.auction-card header a.delete {
+  .card header a.delete {
     display: none;
     font-size: 2.6rem;
     margin-top: .5rem;
     margin-bottom: 2.5rem;
     line-height: 1.25;
   }
-  #auctions article.auction-card header:hover a.delete {
+  .card header:hover a.delete {
     display: inline;
   }
-  #auctions article.auction-card li {
+  .card li {
     list-style-type: none;
   }
-  #auctions article.auction-card li label {
+  .card li label {
     display: flex;
     align-items: baseline;
   }
-  #auctions article.auction-card li label span {
+  .card li label span {
     margin-left: .5em;
     flex-grow: 1;
   }
-  #auctions article.auction-card li label a {
+  .card li label a {
     display: none;
   }
-  #auctions article.auction-card li label:hover a {
+  .card li label:hover a {
     display: inline;
   }
-  #auctions article.auction-card input:checked + span {
+  .card input:checked + span {
     text-decoration: var(--primary-color) solid line-through;
   }
-  #auctions article.auction-card ul {
+  .card ul {
     margin: 0;
   }
-  #auctions article.auction-card form {
+  .card form {
     margin: 0;
   }
-  #auctions article.auction-card input[type=text] {
+  .card input[type=text] {
     background-color: white;
     margin: 0;
   }
@@ -131,7 +128,7 @@ body {
       margin: 0;
       max-width: 25em;
     }
-    article.auction-card {
+    article.auction.card {
       margin: 0;
       border-bottom: 1px solid rgba(96, 108, 118, 0.4);
     }
@@ -183,6 +180,74 @@ body {
       margin-bottom: 0.5em;
   }
 
-  #user-auctions {
+  #user-info .button {
+      background-color: #8da0c9;
+      border-color: #8595b8;
+  }
+
+
+  #user-things {
       margin: 2em 1em;
   }
+
+  #user-things section {
+      margin-bottom: 2em;
+  }
+
+
+
+  #auctions, #myauctions {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  #mybids {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .auction.card {
+      border: 2px solid #facc98;
+      padding: 1em;    
+      margin: 1em;
+      border-radius: 10px;
+      margin-bottom: 1em;
+      background-color: #ffe5c7;
+      display: flex;
+      flex-direction: column;
+  }
+
+  .bid.card {
+      border: 2px solid #ddd;
+      padding: 1em;    
+      margin: 1em;
+      border-radius: 10px;
+      margin-bottom: 1em;
+      background: #fafafa;
+      display: flex;
+      flex-direction: column;
+  }
+
+
+  /* When the user is currently the highest bidder */
+  .bid.card.highest {
+      border-color: #4caf50;
+      background: #e8f7ea;
+  }
+
+  .bid.card .status.winning {
+      color: #2e7d32;
+      font-weight: bold;
+  }
+
+  /* When someone else has surpassed the user */
+  .bid.card.outbid {
+      border-color: #e53935;
+      background: #fdecea;
+  }
+
+  .bid.card .status.losing {
+      color: #c62828;
+      font-weight: bold;
+  }
+
