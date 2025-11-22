@@ -23,26 +23,42 @@
         </a>
     </div>
     <div class="user-actions" style="display: flex; flex-direction: column; gap: 5px; flex-shrink: 0;">        
-        
-        <button>My Bids </button>
-        <a href="#user-auctions" class="button">My Auctions</a>        
-        <button>My Purchases </button>        
-        <button>Following </button>
+        <a href="#mybids" class="button">My Bids</a> 
+        <a href="#myauctions" class="button">My Auctions</a> 
+        <a href="#mypurchases" class="button">My Purchases</a>     
+        <a href="#following" class="button">Following</a>        
         <button style="background-color:blue">Add Credit </button>
-        <button style="background-color:orange">My Purchases </button>
+        <button style="background-color:orange">Start New Auction </button>
 
     </div>
 
 </section>
 
-<section id="user-auctions">
+<section id="user-things">
+    <h2>My Bids</h2>
+    <section id="mybids">
+        @forelse($user->bids as $bid)
+            @include('partials.userbid', ['bid' => $bid])
+        @empty
+            <p>This user hasn't participated in any bids yet.</p>
+        @endforelse
+
+    </section>
     <h2>My Auctions</h2>
-    <section id="auctions">
+    <section id="myauctions">
         @forelse($user->auctions as $auction)
-            @include('partials.auction', ['auction' => $auction])
+            @include('partials.auction', ['auction' => $auction, 'editable' => true])
         @empty
             <p>This user has no auctions yet.</p>
         @endforelse
+    </section>
+     <h2>My Purchases</h2>
+    <section id="mypurchases">
+        <p>This user hasn't purchased anything yet.</p>
+    </section>
+     <h2>Following</h2>
+    <section id="following">
+        <p>This user isn't following any auctions yet.</p>
     </section>
 </section>
 @endsection
