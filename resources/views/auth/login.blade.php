@@ -4,19 +4,18 @@
 <form method="POST" action="{{ route('login') }}">
     @csrf
 
-    <label for="email">E-mail</label>
+    <label for="login">E-mail/Username</label>
     <input
-        id="email"
-        name="email"
-        type="email"
-        value="{{ old('email') }}"
+        id="login"
+        name="login"
+        type="text"
+        value="{{ old('login') }}"
         required
         autofocus
-        inputmode="email"
-        autocomplete="email"
+        autocomplete="username"
     >
-    @error('email')
-        <span id="email-error" class="error" role="alert">
+    @error('login')
+        <span id="login-error" class="error" role="alert">
             {{ $message }}
         </span>
     @enderror

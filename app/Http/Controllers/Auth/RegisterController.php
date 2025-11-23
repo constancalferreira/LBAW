@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Auth;
 
+use Intervention\Image\Facades\Image;
+
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 
@@ -37,30 +39,56 @@ class RegisterController extends Controller
     {
         // Validate registration input.
         $request->validate([
-            'name' => 'required|string|max:250',
-            'username' => 'required|string|max:250',
-            'picture' => ''
-            'email' => 'required|email|max:250|unique:users',
-            'password' => 'required|min:8|confirmed'
+            'name'      => 'required|string|max:250',
+            'username'  => 'required|string|max:250|unique:users',
+            'email'     => 'required|email|max:250|unique:users',
+            'address'   => 'required|string|max:250',
+            'picture'   => 'nullable|image|max:4096', // 4MB max
+            'password'  => 'required|min:8|confirmed',
         ]);
 
-        // Create the new user.
-        User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password)
-            'username' => $request->username
+        $pictureBase64 = null;
+
+        if ($request->hasFile('picture') && $request->file('picture')->isValid()) {
+            $image = Image::make($request->file('picture'))
+                ->resize(300, 300, function ($constraint) {
+                    $constraint->aspectRatio();
+                    $constraint->upsize();
+                })
+                ->encode('jpg', 60); // Compress para 60% de qualidade
+
+            $pictureBase64 = 'data:image/jpeg;base64,' . base64_encode($image);
+        } else {
+            $pictureBase64 = null;
+        }
+
+        $user = User::create([
+            'name'     => $request->name,
+            'username' => $request->username,
+            'email'    => $request->email,
+            'address'  => $request->address,
+            'picture'  => $pictureBase64,
+            'password' => Hash::make($request->password),
         ]);
 
         // Attempt login for the newly registered user.
-        $credentials = $request->only('email', 'password');
-        Auth::attempt($credentials);
+        $loginInput = $request->input('username');
+        $field = filter_var($loginInput, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
 
-        // Regenerate session for security (protection against session fixation).
-        $request->session()->regenerate();
+        $credentials = [
+            $field => $loginInput,
+            'password' => $request->input('password'),
+        ];
 
-        // Redirect to cards page with a success message.
-        return redirect()->route('cards.index')
-            ->withSuccess('You have successfully registered & logged in!');
+        if (Auth::attempt($credentials, $request->filled('remember'))) {
+            // Regenerate session for security (protection against session fixation).
+            $request->session()->regenerate();
+
+            // Redirect to main page with a success message.
+            return redirect()->intended(route('auctions.index'))
+                ->withSuccess('You have successfully registered & logged in!');
+        }
+        return redirect()->route('login')
+            ->withErrors('Registration successful, but automatic login failed. Please login manually.');
     }
 }

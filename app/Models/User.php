@@ -100,12 +100,4 @@ class User extends Authenticatable
     }
 
 
-    
-
-    
-
-
-
-
-
 }
