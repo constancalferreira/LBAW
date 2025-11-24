@@ -10,11 +10,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Image extends Model
 {
     public $timestamps = false;
+    protected $table = 'image';
 
     protected $fillable = ["image", "date"];
 
     public function item(): BelongsTo
     {
-        return $this->belongsTo(Item::class);
+        return $this->belongsTo(Item::class, 'id_item');
     }
 }

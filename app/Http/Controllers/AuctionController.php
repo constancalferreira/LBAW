@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Auction;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 
 class AuctionController extends Controller
 {
@@ -39,8 +40,56 @@ class AuctionController extends Controller
      */
     public function show(Auction $auction)
     {
-        $auction->load('user'); // eager load seller and bids
-        return view('pages.auctions.show', compact('auction'));
+        // Eager load relações principais
+        $auction->load([
+            'category',
+            'user',
+            'item.images',
+            'item.attributes',
+            'bids.user'
+        ]);
+
+        // Inicializa warnings
+        $warnings = [];
+
+        // Verifica se há dados
+        if (!$auction->category) {
+            $warnings[] = "This auction has no category associated.";
+        }
+
+        if (!$auction->item) {
+            $warnings[] = "This auction has no item associated.";
+        }
+
+        if ($auction->item && collect($auction->item->images)->isEmpty()) {
+            $warnings[] = "This item has no images.";
+        }
+
+        if ($auction->item && collect($auction->item->attributes)->isEmpty()) {
+            $warnings[] = "This item has no attributes.";
+        }
+
+        if (!$auction->user) {
+            $warnings[] = "This auction has no seller associated.";
+        }
+
+        // Últimos bids
+        $allBids = collect($auction->bids)->sortByDesc('date');
+        $latestBids = $allBids->take(5);
+        $currentBid = $allBids->max('amount') ?? $auction->start_price;
+        $maxBid = $auction->max_price;
+
+        if ($allBids->isEmpty()) {
+            $warnings[] = "This auction has no bids yet.";
+        }
+
+        return view('pages.auctions.show', compact(
+            'auction',
+            'latestBids',
+            'currentBid',
+            'maxBid',
+            'warnings'
+        ));
     }
 
     /**

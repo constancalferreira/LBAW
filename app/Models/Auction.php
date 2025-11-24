@@ -5,7 +5,6 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 
 // Import Eloquent relationship classes.
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Auction extends Model
@@ -140,17 +139,5 @@ class Auction extends Model
     {
         return $this->hasMany(Notification::class);
     }
-
-
-
-
-
-
-
-
-
-
-
-
 
 }

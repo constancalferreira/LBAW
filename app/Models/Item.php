@@ -20,6 +20,7 @@ class Item extends Model
      * This allows safely using methods like create() or make()
      * with only these fields (protects against mass-assignment vulnerabilities).
      */
+    protected $table = 'item';
     protected $fillable = ['name', 'condition'];
 
     /**
@@ -42,7 +43,7 @@ class Item extends Model
 
     public function images(): HasMany
     {
-        return $this->hasMany(Image::class);
+        return $this->hasMany(Image::class, 'id_item');
     }
 
     /**
@@ -54,7 +55,7 @@ class Item extends Model
 
     public function attributes(): HasMany
     {
-        return $this->hasMany(Attribute::class);
+        return $this->hasMany(Attribute::class, 'id_item');
     }
 
 
