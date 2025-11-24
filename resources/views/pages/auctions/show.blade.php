@@ -104,15 +104,23 @@
             <div>€ {{ $maxBid }}</div>
 
             {{-- Bid form --}}
-            <form method="POST" action="/api/bids" style="margin-top:20px;">
+
+            @php
+                $user = Auth::user();
+            @endphp
+
+             <form action="{{ route('auctions.bid', $auction) }}" method="POST">
                 @csrf
-                @if($auction->status !== 'Open')
+                 @if($auction->status !== 'Open')
                     <div style="color:red;">This auction is not open.</div>
+                @elseif($auction->user && $auction->user->id === $user->id)
+                    <div style="color:red;"> You are the owner (Cant bid!). </div>
                 @else
                     <input type="hidden" name="auction_id" value="{{ $auction->id }}">
                     <input type="number" name="amount" step="1" style="width:100%;padding:10px;margin-bottom:10px;" placeholder="Your bid..." required>
                     <button type="submit" style="background:#4CAF50;color:white;border:none;">Bid</button>
                 @endif
+
             </form>
 
             {{-- Last Bidders --}}

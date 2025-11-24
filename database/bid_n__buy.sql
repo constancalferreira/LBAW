@@ -562,7 +562,6 @@ BEFORE INSERT ON bid
 FOR EACH ROW EXECUTE FUNCTION trg_prevent_duplicate_highest_bid();
 
 
--- 12) Take credit from bidder
 CREATE OR REPLACE FUNCTION trg_deduct_credit_on_bid()
 RETURNS TRIGGER AS $$
 DECLARE
@@ -571,11 +570,12 @@ BEGIN
     -- get user's current credit
     SELECT credit INTO current_credit
     FROM users
-    WHERE id = NEW.id
+    WHERE id = NEW.id_user 
+
     FOR UPDATE;
 
     IF current_credit IS NULL THEN
-        RAISE EXCEPTION 'User % not found', NEW.id;
+        RAISE EXCEPTION 'User % not found', NEW.id_user;
     END IF;
 
     -- Check if user has enough credit
@@ -587,11 +587,13 @@ BEGIN
     -- Deduct credit immediately
     UPDATE users
     SET credit = credit - NEW.amount
-    WHERE id = NEW.id;
+    WHERE id = NEW.id_user; 
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
 
+
+DROP TRIGGER IF EXISTS deduct_credit_on_bid ON bid;
 CREATE TRIGGER deduct_credit_on_bid 
 AFTER INSERT ON bid 
 FOR EACH ROW EXECUTE FUNCTION trg_deduct_credit_on_bid();

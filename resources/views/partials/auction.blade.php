@@ -21,13 +21,7 @@
         <li><label><span>Current Bid: ${{ number_format($auction->lastBid()?->amount ?? $auction->start_price, 2) }}</span></label></li>
         <li><label><span>Buy Now Price: ${{ number_format($auction->max_price, 2) }}</span></label></li>
         <li><label><span>Ends at: {{ \Carbon\Carbon::parse($auction->end_date)->format('d M Y H:i') }}</span></label></li>
-        <form action="{{ route('auctions.bid', $auction) }}" method="POST">
-            @csrf
-            <input type="number" name="amount" required>
-            <button type="submit"> Place Bid </button>
-        </form>
     </ul>
-
     <p>
         <span class="status {{ $auction->status === 'Open' ? 'open' : 'closed' }}">
             {{ $auction->status }}
