@@ -1,26 +1,24 @@
-@extends('layouts.app')
+@extends('layouts.app') 
 
 @section('title', $auction->title . ' | ' . config('app.name'))
 
 @section('content')
 <div style="padding:20px;">
 
-    {{-- WARNINGS --}}
-    @if(!empty($warnings))
-        <div style="background:#fce4e4; padding:15px; border:1px solid #cc0000; margin-bottom:20px;">
-            <strong>Warnings:</strong>
-            <ul>
-                @foreach($warnings as $w)
-                    <li>{{ $w }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
-
     <div style="display:flex; gap:40px;">
 
         {{-- LEFT COLUMN --}}
         <div style="width:60%;">
+            @php
+                $user = Auth::user();
+            @endphp
+            @if(!$user)
+            @elseif($auction->user && $auction->user->id === $user->id)
+                <a href="{{ route('auctions.edit', $auction->id) }}">
+                    <button>Edit Auction</button>
+                </a>
+            @else
+            @endif
 
             {{-- Category --}}
             <div style="font-size:18px; font-weight:bold; color:#888;">
@@ -41,7 +39,7 @@
                     @php $images = collect($auction->item->images); @endphp
                     <div id="carousel-wrapper" style="position:relative; width:100%; max-width:450px;">
                         @foreach($images as $index => $img)
-                            <img src="{{ $img->image }}"
+                            <img src="{{ $img->image_ref }}"
                                  class="carousel-img"
                                  data-index="{{ $index }}"
                                   @if($index !== 0) style="display:none;" @endif>
@@ -53,8 +51,14 @@
                         @endif
                     </div>
                 @else
-                    <div style="color:#999;">No images available for this item.</div>
+                    <div style="color:#999;">No images available.</div>
                 @endif
+            </div>
+
+            {{-- Condition --}}
+            <h3 style="margin-top:20px;">Condition</h3>
+            <div style="font-size:22px;">
+                {{ $auction->item->condition ? $auction->item->condition : "No condition available." }}
             </div>
 
             {{-- Details --}}
@@ -66,7 +70,7 @@
                     @endforeach
                 </ul>
             @else
-                <p style="color:#999;">No item attributes available.</p>
+                <p style="color:#999;">No attributes available.</p>
             @endif
 
             {{-- Seller --}}
@@ -97,30 +101,50 @@
 
             {{-- Current Bid --}}
             <h3 style="margin-top:20px;">Current Bid</h3>
-            <div style="font-size:24px;">€ {{ $currentBid }}</div>
+            <div style="font-size:24px;">
+                {{ $currentBid ? "€ $currentBid" : "No bids yet" }}
+            </div>
 
             {{-- Max Bid --}}
             <h4 style="margin-top:20px;">Maximum Bid</h4>
-            <div>€ {{ $maxBid }}</div>
+            <div>
+                {{ $maxBid ? "€ $maxBid" : "No maximum bid" }}
+            </div>
 
             {{-- Bid form --}}
-
-            @php
-                $user = Auth::user();
-            @endphp
-
-             <form action="{{ route('auctions.bid', $auction) }}" method="POST">
+            <form action="{{ route('auctions.bid', $auction) }}" method="POST">
                 @csrf
-                 @if($auction->status !== 'Open')
-                    <div style="color:red;">This auction is not open.</div>
-                @elseif($auction->user && $auction->user->id === $user->id)
-                    <div style="color:red;"> You are the owner (Cant bid!). </div>
-                @else
-                    <input type="hidden" name="auction_id" value="{{ $auction->id }}">
-                    <input type="number" name="amount" step="1" style="width:100%;padding:10px;margin-bottom:10px;" placeholder="Your bid..." required>
-                    <button type="submit" style="background:#4CAF50;color:white;border:none;">Bid</button>
-                @endif
 
+                {{-- Valor do user --}}
+                <input type="hidden" name="auction_id" value="{{ $auction->id }}">
+
+                {{-- Campo do value --}}
+                <input type="number"
+                    name="amount"
+                    step="1"
+                    style="width:100%;padding:10px;margin-bottom:10px;"
+                    placeholder="Your bid..."
+                    required>
+
+                {{-- O button --}}
+                <button type="submit"
+                    style="background:#4CAF50;color:white;border:none;padding:10px 20px;"
+                    @if(
+                        $auction->status !== 'Open' ||
+                        !$user ||
+                        ($auction->user && $auction->user->id === $user->id)
+                    )disabled @endif>
+                    Bid
+                </button>
+
+                {{-- Mensage --}}
+                @if($auction->status !== 'Open')
+                    <div style="color:red; margin-top:8px;">This auction is not open.</div>
+                @elseif(!$user)
+                    <div style="color:red; margin-top:8px;">You must log in to bid.</div>
+                @elseif($auction->user && $auction->user->id === $user->id)
+                    <div style="color:red; margin-top:8px;">You are the owner; you cannot bid.</div>
+                @endif
             </form>
 
             {{-- Last Bidders --}}

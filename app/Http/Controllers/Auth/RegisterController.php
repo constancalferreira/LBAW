@@ -50,16 +50,9 @@ class RegisterController extends Controller
         $pictureBase64 = null;
 
         if ($request->hasFile('picture') && $request->file('picture')->isValid()) {
-            $image = Image::make($request->file('picture'))
-                ->resize(300, 300, function ($constraint) {
-                    $constraint->aspectRatio();
-                    $constraint->upsize();
-                })
-                ->encode('jpg', 60); // Compress para 60% de qualidade
-
-            $pictureBase64 = 'data:image/jpeg;base64,' . base64_encode($image);
-        } else {
-            $pictureBase64 = null;
+            $file = $request->file('picture');
+            $imageData = file_get_contents($file->getRealPath());
+            $pictureBase64 = 'data:image/jpeg;base64,' . base64_encode($imageData);
         }
 
         $user = User::create([
@@ -81,13 +74,11 @@ class RegisterController extends Controller
         ];
 
         if (Auth::attempt($credentials, $request->filled('remember'))) {
-            // Regenerate session for security (protection against session fixation).
             $request->session()->regenerate();
-
-            // Redirect to main page with a success message.
             return redirect()->intended(route('auctions.index'))
                 ->withSuccess('You have successfully registered & logged in!');
         }
+
         return redirect()->route('login')
             ->withErrors('Registration successful, but automatic login failed. Please login manually.');
     }

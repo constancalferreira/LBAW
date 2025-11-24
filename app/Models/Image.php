@@ -12,7 +12,7 @@ class Image extends Model
     public $timestamps = false;
     protected $table = 'image';
 
-    protected $fillable = ["image", "date"];
+    protected $fillable = ["image_ref", "date"];
 
     public function item(): BelongsTo
     {
