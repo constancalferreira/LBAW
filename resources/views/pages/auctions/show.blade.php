@@ -3,8 +3,167 @@
 @section('title', $auction->title . ' | ' . config('app.name'))
 
 @section('content')
-    <section id="auctions">
-        {{-- Render a single auction using the partial --}}
-        @include('partials.auction', ['auction' => $auction])
-    </section>
+<div style="padding:20px;">
+
+    {{-- WARNINGS --}}
+    @if(!empty($warnings))
+        <div style="background:#fce4e4; padding:15px; border:1px solid #cc0000; margin-bottom:20px;">
+            <strong>Warnings:</strong>
+            <ul>
+                @foreach($warnings as $w)
+                    <li>{{ $w }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    <div style="display:flex; gap:40px;">
+
+        {{-- LEFT COLUMN --}}
+        <div style="width:60%;">
+
+            {{-- Category --}}
+            <div style="font-size:18px; font-weight:bold; color:#888;">
+                {{ $auction->category->name ?? 'No category' }}
+            </div>
+
+            {{-- Title --}}
+            <h1>{{ $auction->title }}</h1>
+
+            {{-- Item name --}}
+            <h3 style="margin-top:10px;">
+                {{ optional($auction->item)->name ?? 'No item name available' }}
+            </h3>
+
+            {{-- IMAGES --}}
+            <div style="margin-top:20px;">
+                @if(optional($auction->item)->images && collect($auction->item->images)->count() > 0)
+                    @php $images = collect($auction->item->images); @endphp
+                    <div id="carousel-wrapper" style="position:relative; width:100%; max-width:450px;">
+                        @foreach($images as $index => $img)
+                            <img src="{{ $img->image }}"
+                                 class="carousel-img"
+                                 data-index="{{ $index }}"
+                                  @if($index !== 0) style="display:none;" @endif>
+                        @endforeach
+
+                        @if($images->count() > 1)
+                            <button id="prevImg" style="position:absolute; left:0; top:50%; transform:translateY(-50%); background:#ddd;">◀</button>
+                            <button id="nextImg" style="position:absolute; right:0; top:50%; transform:translateY(-50%); background:#ddd;">▶</button>
+                        @endif
+                    </div>
+                @else
+                    <div style="color:#999;">No images available for this item.</div>
+                @endif
+            </div>
+
+            {{-- Details --}}
+            <h3 style="margin-top:30px;">Details</h3>
+            @if(optional($auction->item)->attributes && collect($auction->item->attributes)->count() > 0)
+                <ul>
+                    @foreach(collect($auction->item->attributes) as $attr)
+                        <li><strong>{{ $attr->title }}</strong>: {{ $attr->description }}</li>
+                    @endforeach
+                </ul>
+            @else
+                <p style="color:#999;">No item attributes available.</p>
+            @endif
+
+            {{-- Seller --}}
+            <h3 style="margin-top:30px;">Seller</h3>
+            @if($auction->user)
+                <div style="display:flex; align-items:center; gap:15px;">
+                    @if($auction->user->picture)
+                        <img src="{{ $auction->user->picture }}"
+                             style="width:60px;height:60px;border-radius:50%;object-fit:cover;">
+                    @endif
+                    <div>{{ $auction->user->name }}</div>
+                </div>
+            @else
+                <p style="color:#999;">No seller information available.</p>
+            @endif
+
+        </div>
+
+        {{-- RIGHT COLUMN --}}
+        <div style="width:35%; border-left:1px solid #ddd; padding-left:20px;">
+
+            <h3>Ends on:</h3>
+            <div>{{ $auction->end_date }}</div>
+
+            {{-- Countdown --}}
+            <h3 style="margin-top:20px;">Time remaining</h3>
+            <div id="countdown" data-end="{{ $auction->end_date }}" style="font-size:20px;"></div>
+
+            {{-- Current Bid --}}
+            <h3 style="margin-top:20px;">Current Bid</h3>
+            <div style="font-size:24px;">€ {{ $currentBid }}</div>
+
+            {{-- Max Bid --}}
+            <h4 style="margin-top:20px;">Maximum Bid</h4>
+            <div>€ {{ $maxBid }}</div>
+
+            {{-- Bid form --}}
+            <form method="POST" action="/api/bids" style="margin-top:20px;">
+                @csrf
+                @if($auction->status !== 'Open')
+                    <div style="color:red;">This auction is not open.</div>
+                @else
+                    <input type="hidden" name="auction_id" value="{{ $auction->id }}">
+                    <input type="number" name="amount" step="1" style="width:100%;padding:10px;margin-bottom:10px;" placeholder="Your bid..." required>
+                    <button type="submit" style="background:#4CAF50;color:white;border:none;">Bid</button>
+                @endif
+            </form>
+
+            {{-- Last Bidders --}}
+            <h3 style="margin-top:30px;">Latest Bidders</h3>
+            @if(collect($latestBids)->count() > 0)
+                <ul>
+                    @foreach(collect($latestBids) as $bid)
+                        <li>{{ $bid->user->name ?? 'Unknown user' }} — € {{ $bid->amount }}</li>
+                    @endforeach
+                </ul>
+                <a href="#">See All Bids</a>
+            @else
+                <p style="color:#999;">No bids yet.</p>
+            @endif
+
+        </div>
+
+    </div>
+</div>
+
+{{-- Carousel JS --}}
+<script>
+    const imgs = document.querySelectorAll('.carousel-img');
+    let current = 0;
+    function showImg(i){
+        imgs.forEach(img=>img.style.display='none');
+        imgs[i].style.display='block';
+    }
+    const prev=document.getElementById('prevImg');
+    const next=document.getElementById('nextImg');
+    if(prev && next){
+        prev.onclick=()=>{current=(current-1+imgs.length)%imgs.length; showImg(current);}
+        next.onclick=()=>{current=(current+1)%imgs.length; showImg(current);}
+    }
+</script>
+
+{{-- Countdown JS --}}
+<script>
+    const countdown=document.getElementById('countdown');
+    const end=new Date(countdown.dataset.end);
+    function updateCountdown(){
+        const now=new Date();
+        let diff=end-now;
+        if(diff<=0){countdown.textContent="Finished";return;}
+        const d=Math.floor(diff/86400000);
+        const h=Math.floor((diff%86400000)/3600000);
+        const m=Math.floor((diff%3600000)/60000);
+        const s=Math.floor((diff%60000)/1000);
+        countdown.textContent=`${d}d ${h}h ${m}m ${s}s`;
+    }
+    updateCountdown();
+    setInterval(updateCountdown,1000);
+</script>
 @endsection

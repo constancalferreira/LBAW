@@ -12,10 +12,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Category extends Model
 {
     public $timestamps = false;
+    protected $table = 'category';
+    protected $fillable = ["name", "description"];
 
-   protected $fillable = ["name", "description"];
-   
-   /**
+    /**
      * Get the auction that have this category.
      *
      * Defines a one-to-many relationship:
@@ -23,10 +23,10 @@ class Category extends Model
      */
     public function auctions(): HasMany
     {
-        return $this->hasMany(Auction::class);
+        return $this->hasMany(Auction::class, 'id_category');
     }
 
-   /**
+    /**
      * Get the admin that created this auction.
      *
      * Defines a one-to-many relationship:
@@ -37,10 +37,4 @@ class Category extends Model
     {
         return $this->belongsTo(Admin::class);
     }
-
-
-
-
-
-
 }

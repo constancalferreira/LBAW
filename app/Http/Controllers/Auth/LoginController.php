@@ -36,11 +36,19 @@ class LoginController extends Controller
     public function authenticate(Request $request): RedirectResponse
     {
         // Validate the request data.
-        $credentials = $request->validate([
-            'email' => ['required', 'email'],
+        $request->validate([
+            'login' => ['required', 'string'],
             'password' => ['required'],
         ]);
- 
+
+        $loginInput = $request->input('login');
+        $field = filter_var($loginInput, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
+        
+        $credentials = [
+            $field => $loginInput,
+            'password' => $request->input('password'),
+        ];
+
         // Attempt to authenticate and log in the user.
         if (Auth::attempt($credentials, $request->filled('remember'))) {
             // Regenerate the session ID to prevent session fixation attacks.
@@ -52,7 +60,7 @@ class LoginController extends Controller
  
         // Authentication failed: return back with an error message.
         return back()->withErrors([
-            'email' => 'The provided credentials do not match our records.',
-        ])->onlyInput('email');
+            'login' => 'The provided credentials do not match our records.',
+        ])->onlyInput('login');
     }
 }

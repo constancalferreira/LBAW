@@ -13,7 +13,7 @@ class Bid extends Model
     public $timestamps = false;
 
     protected $fillable = ["amount", "date", 'id_user', 'id_auction'];
-
+    protected $table = 'bid';
     /**
      * Get the auction that has this bid.
      *
