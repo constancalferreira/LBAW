@@ -167,8 +167,16 @@ body {
     color: #4d75ca;
   } 
 
+  .user-title h1 {
+      margin: 0;
+  }
+
+  .user-title .button {
+      background-color: #3f4b63;
+  }
+
   #user-info {
-      margin: 2em 1em;
+      flex:1;
   }
 
   #user-info ul {
@@ -255,7 +263,7 @@ body {
   .bid-actions {
       display: flex;
       gap: 0.5em;
-      margin-top: 1em;
+      margin-top: auto;
   }
 
   /* Buttons inside bid cards */
