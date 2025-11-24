@@ -787,3 +787,46 @@ INSERT INTO auction (title, description, start_date, end_date, start_price, max_
 ('Car Tire Auction', 'Brand new car tire', now(), now() + interval '13 days', 50, 200, 'Open', 9, 9, 9),
 ('Vitamins Pack Auction', 'Pack of vitamins', now(), now() + interval '98 days', 30, 80, 'Open', 10, 10, 10);
 
+
+
+
+INSERT INTO follows (id_user, id_auction) VALUES
+(1, 2),
+(2, 1),
+(3, 5),
+(4, 3),
+(5, 1),
+(6, 7),
+(7, 6),
+(8, 8),
+(9, 4),
+(10, 9);
+
+
+
+INSERT INTO bid (amount, date, id_auction, id_user) VALUES
+(710, now() - interval '9 days', 1, 2),
+(720, now() - interval '8 days', 1, 3),
+(1250, now() - interval '24 days', 2, 1),
+(1275, now() - interval '23 days', 2, 4),
+(155, now() - interval '11 days', 3, 2),
+(160, now() - interval '10 days', 3, 5),
+(22, now() - interval '25 days', 4, 1),
+(25, now() - interval '24 days', 4, 6),
+(55, now() - interval '4 days', 5, 3),
+(60, now() - interval '3 days', 5, 1);
+
+
+
+
+INSERT INTO review (title, comment, rating, id_auction, id_sender, id_receiver) VALUES
+('Great seller', 'Smooth transaction, item as described', 5, 1, 2, 1),
+('Fast delivery', 'Item arrived quickly', 4, 2, 1, 2),
+('Good quality', 'Office chair is comfortable', 4, 3, 2, 3),
+('Nice T-shirt', 'Adidas T-shirt fits well', 5, 4, 6, 4),
+('Fun Lego', 'Kids loved it', 5, 5, 7, 5),
+('Durable football', 'Perfect for practice', 4, 6, 8, 6),
+('Beautiful guitar', 'Sounds amazing', 5, 7, 5, 7),
+('Nice painting', 'Looks great on the wall', 4, 8, 9, 8);
+
+
