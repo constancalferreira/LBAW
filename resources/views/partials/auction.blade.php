@@ -1,4 +1,4 @@
-<article class="auction-card">
+<article class="card auction">
     <header>
         <h2>
             <a href="{{ route('auctions.show', $auction->id) }}">
@@ -9,7 +9,14 @@
 
     <ul>
         <li><label><span>{{ Str::limit($auction->description, 100) }}</span></label></li>
-        <li><label><span>Seller: {{ $auction->user->username ?? $auction->user->name }}</span></label></li>
+        <li>
+            <label><span>
+                Seller: 
+                <a href="{{ route('users.show', $auction->user->id) }}">
+                    {{ $auction->user->username ?? $auction->user->name }}
+                </a>
+            </span></label>
+        </li>
         <li><label><span>Start Price: ${{ number_format($auction->start_price, 2) }}</span></label></li>
         <li><label><span>Current Bid: ${{ number_format($auction->lastBid()?->amount ?? $auction->start_price, 2) }}</span></label></li>
         <li><label><span>Buy Now Price: ${{ number_format($auction->max_price, 2) }}</span></label></li>
@@ -26,4 +33,9 @@
             {{ $auction->status }}
         </span>
     </p>
+
+    <!--If editable field was passed (see users.show) and a user is logged and the owner is the logged user... -->
+    @if(isset($editable) && $editable && auth()->check() && auth()->id() === $auction->id_user)
+        <button> Edit </button>
+    @endif
 </article>

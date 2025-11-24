@@ -11,9 +11,7 @@ class Auction extends Model
 {
     protected $table = 'auction';
     public $timestamps = false;
-     protected $casts = [
-        'end_date' => 'datetime',
-    ];
+
 
     /**
      * The attributes that are mass assignable.
@@ -36,6 +34,11 @@ class Auction extends Model
         'id_category',
     ];
 
+
+    protected $casts = [
+        'start_date' => 'datetime',
+        'end_date' => 'datetime',
+    ];
 
     /**
      * Get the users that own an auction.
