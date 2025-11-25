@@ -571,11 +571,11 @@ BEGIN
     -- get user's current credit
     SELECT credit INTO current_credit
     FROM users
-    WHERE id = NEW.id
+    WHERE id = NEW.id_user 
     FOR UPDATE;
 
     IF current_credit IS NULL THEN
-        RAISE EXCEPTION 'User % not found', NEW.id;
+        RAISE EXCEPTION 'User % not found', NEW.id_user; 
     END IF;
 
     -- Check if user has enough credit
@@ -587,7 +587,7 @@ BEGIN
     -- Deduct credit immediately
     UPDATE users
     SET credit = credit - NEW.amount
-    WHERE id = NEW.id;
+    WHERE id = NEW.id_user;
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
