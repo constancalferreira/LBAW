@@ -851,9 +851,7 @@ ALTER TABLE bid ENABLE TRIGGER bid_before_check_open;
 -- A REVIEW CAN ONLY BE MADE IF AUCTION IS CLOSED RIGHT? DONT WE NEED A TRIGGER FOR THAT?
 INSERT INTO review (title, comment, rating, id_auction, id_sender, id_receiver) VALUES
 ('Great Communication', 'Item as described, quick shipment.', 5, 11, 1, 5),     
-('Very good seller', 'Watch was properly sanitized.', 4, 11, 2, 5),     
-('Beautiful item', 'The lamp arrived perfectly protected.', 5, 12, 3, 1),   
-('Slight delay', 'Took a bit longer to ship than expected, but quality is good.', 3, 12, 4, 1); 
+('Beautiful item', 'The lamp arrived perfectly protected.', 5, 12, 3, 1); 
 
 
 -- RATING WAS NOT ACCORDING TO REVIEWS...
