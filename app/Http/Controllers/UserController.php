@@ -13,7 +13,8 @@ class UserController extends Controller
         // Load user's auctions and bids
         $user->load([
             'auctions',
-            'bids.auction' 
+            'bids.auction',
+            'reviewsReceived'
         ]);
 
         // Get only the latest bid per auction

@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Review extends Model
 {
+    protected $table = 'review';
     public $timestamps = false;
 
     protected $fillable = ["title","comment", "rating"];
@@ -23,7 +24,7 @@ class Review extends Model
 
     public function auction(): BelongsTo
     {
-        return $this->belongsTo(Auction::class);
+        return $this->belongsTo(Auction::class, 'id_auction');
     }
 
     /**
@@ -35,7 +36,7 @@ class Review extends Model
 
     public function sender(): BelongsTo
     {
-        return $this->belongsTo(Auction::class, "id_sender"); 
+        return $this->belongsTo(User::class, "id_sender"); 
     }
 
     /**
@@ -47,7 +48,7 @@ class Review extends Model
 
     public function receiver(): BelongsTo
     {
-        return $this->belongsTo(Auction::class, "id_receiver");
+        return $this->belongsTo(User::class, "id_receiver");
     }
 
 
