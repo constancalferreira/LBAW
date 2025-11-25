@@ -27,14 +27,16 @@
     </ul>
     
     <div class="bid-actions">
-        <a href="{{ route('auctions.show', $bid->auction->id) }}" class="button">
-            View Details
-        </a>
-
-        @unless($isHighest)
+        @if($isHighest)
+            <!-- User is highest bidder -->
+            <a href="{{ route('auctions.show', $bid->auction->id) }}" class="button">
+                View Details
+            </a>
+        @else
+            <!-- User is outbid -->
             <a href="{{ route('auctions.show', $bid->auction->id) }}" class="button raise-bid">
                 Raise Bid
             </a>
-        @endunless
+        @endif
     </div>
 </article>

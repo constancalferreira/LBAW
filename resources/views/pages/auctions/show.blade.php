@@ -83,11 +83,11 @@
             <h3 style="margin-top:30px;">Seller</h3>
             @if($auction->user)
                 <div style="display:flex; align-items:center; gap:15px;">
-                    @if($auction->user->picture)
-                        <img src="{{ $auction->user->picture }}"
+                    <img src="{{ $auction->user->getProfileImage()  }}"
                              style="width:60px;height:60px;border-radius:50%;object-fit:cover;">
-                    @endif
-                    <div>{{ $auction->user->name }}</div>
+                    <a href="{{ route('users.show', $auction->user->id) }}">
+                        {{ $auction->user->username ?? $auction->user->name }}
+                    </a>
                 </div>
             @else
                 <p style="color:#999;">No seller information available.</p>

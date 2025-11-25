@@ -9,6 +9,8 @@ use Illuminate\Notifications\Notifiable;
 // Import Eloquent relationship classes.
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+use App\Http\Controllers\FileController;
+
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
@@ -120,6 +122,12 @@ class User extends Authenticatable
         return $this->hasMany(Bid::class, 'id_user');
     }
 
+
+
+
+    public function getProfileImage() {
+        return FileController::get('profile', $this->id);
+    }
 
 
 }

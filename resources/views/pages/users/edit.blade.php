@@ -11,7 +11,7 @@
     <div class="alert alert-success">{{ session('success') }}</div>
 @endif
 
-<form action="{{ route('users.update', $user) }}" method="POST">
+<form action="{{ route('users.update', $user) }}" method="POST" enctype="multipart/form-data">
     @csrf
     @method('PUT')
 
@@ -31,6 +31,10 @@
     <input type="text" name="address" value="{{ old('address', $user->address) }}">
     @error('address')<div>{{ $message }}</div>@enderror
 
-    <button type="submit">Update</button>
+    <label>Profile Picture:</label>
+    <input name="profile_image" type="file">
+    @error('profile_image')<div>{{ $message }}</div>@enderror
+    
+    <button type="submit">Update Profile</button>
 </form>
 @endsection

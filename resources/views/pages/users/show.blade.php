@@ -3,12 +3,24 @@
 @section('title', $user->username . ' | ' . config('app.name'))
 
 @section('content')
-<section class="page-title">
+<section class="user-title" style="margin: 1em; margin-top: 3em; display: flex; align-items: center; gap: 20px;">    
     <h1>{{ $user->name }} ({{ $user->username }})</h1>
+    <!-- if i am seeing my profile... -->
+        @if(auth()->check() && auth()->id() === $user->id)
+            <a href="{{ route('users.edit', $user->id) }}" class="button">Edit Profile</a>
+        @endif
 </section>
 
 <section class="user-profile" style="display: flex; gap: 40px; margin: 2em 1em;">
     
+    <div id="user-image" class="shrink-0 w-full md:w-48 flex justify-center md:block">
+        <img 
+            src="{{ $user->getProfileImage() }}" 
+            alt="Profile Picture of {{ $user->name }}"
+            class="w-40 h-40 md:w-full md:h-48 object-cover rounded-full md:rounded-lg border-4 border-indigo-500 shadow-md"
+        >
+    </div>
+
     <div id="user-info" style="flex: 1;">
         <ul>
             <li><strong>Email:</strong> {{ $user->email }}</li>
@@ -20,11 +32,6 @@
             <li><strong>Account Created:</strong> {{ optional($user->creation_date)->format('d M Y') ?? 'N/A' }}</li>
             <li><strong>Status:</strong> {{ $user->status ?? 'Active' }}</li>
         </ul>
-
-        <!-- if i am seeing my profile... -->
-        @if(auth()->check() && auth()->id() === $user->id)
-            <a href="{{ route('users.edit', $user->id) }}" class="button">Edit Profile</a>
-        @endif
     </div>
 
     <!-- if i am seeing my profile... -->
@@ -45,15 +52,16 @@
 <section id="user-things">
     <!-- if i am seeing my profile... -->
     @if(auth()->check() && auth()->id() === $user->id)
+        <hr>
         <h2>My Bids</h2>
         <section id="mybids">
-            @forelse($user->bids as $bid)
+            @forelse($latestBids as $bid)
                 @include('partials.userbid', ['bid' => $bid])
             @empty
-                <p>This user hasn't participated in any bids yet.</p>
+                <p>You haven't placed any bids yet.</p>
             @endforelse
         </section>
-        
+        <hr>
         <h2>My Auctions</h2>
         <section id="myauctions">
             @forelse($user->auctions as $auction)
@@ -62,12 +70,12 @@
                 <p>You have no auctions yet.</p>
             @endforelse
         </section>
-        
+        <hr>
         <h2>My Purchases</h2>
         <section id="mypurchases">
             <p>You haven't purchased anything yet.</p>
         </section>
-        
+        <hr>
         <h2>Following</h2>
         <section id="following">
             <p>You aren't following any auctions yet.</p>

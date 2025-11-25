@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
+use Illuminate\Support\Facades\Storage;  
 
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -9,8 +10,19 @@ class UserController extends Controller
 {
     public function show(User $user)
     {
-        $user->load('auctions');
-        return view('pages.users.show', compact('user'));
+        // Load user's auctions and bids
+        $user->load([
+            'auctions',
+            'bids.auction' 
+        ]);
+
+        // Get only the latest bid per auction
+        $latestBids = $user->bids
+            ->sortByDesc('date')          
+            ->unique('id_auction')        
+            ->values();                  
+
+        return view('pages.users.show', compact('user', 'latestBids'));
     }
 
 
@@ -29,10 +41,26 @@ class UserController extends Controller
             'email' => 'required|email|unique:users,email,' . $user->id,
             'username' => 'required|string|max:255|unique:users,username,' . $user->id,
             'address' => 'nullable|string|max:500',
+            'profile_image' => 'nullable|mimes:png,jpg,jpeg,gif|max:2048',
         ]);
 
+        // Handle the file upload using FileController
+        if ($request->hasFile('profile_image')) {
+            // Delete old profile image if not default
+            if ($user->picture && $user->picture !== 'default.jpg') {
+                Storage::disk('Tutorial02')->delete('profile/' . $user->picture);
+            }
+
+            $fileName = FileController::store($request->file('profile_image'), 'profile');
+            $user->picture = $fileName;
+        }
+
         // Update the user
-        $user->update($data);
+        $user->fill($data);
+        $user->save();
+
+
+        //WHAT ABOUT THE DB???
 
         return redirect()->route('users.show', $user)->with('success', 'User updated successfully.');
     }
