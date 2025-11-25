@@ -15,7 +15,7 @@
     
     <div id="user-image" class="shrink-0 w-full md:w-48 flex justify-center md:block">
         <img 
-            src="{{ $user->picture ?? 'https://placehold.co/180x180/2563eb/ffffff?text=' . strtoupper(substr($user->username, 0, 1)) }}" 
+            src="{{ $user->getProfileImage() }}" 
             alt="Profile Picture of {{ $user->name }}"
             class="w-40 h-40 md:w-full md:h-48 object-cover rounded-full md:rounded-lg border-4 border-indigo-500 shadow-md"
         >
