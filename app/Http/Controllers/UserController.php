@@ -10,8 +10,19 @@ class UserController extends Controller
 {
     public function show(User $user)
     {
-        $user->load('auctions');
-        return view('pages.users.show', compact('user'));
+        // Load user's auctions and bids
+        $user->load([
+            'auctions',
+            'bids.auction' 
+        ]);
+
+        // Get only the latest bid per auction
+        $latestBids = $user->bids
+            ->sortByDesc('date')          
+            ->unique('id_auction')        
+            ->values();                  
+
+        return view('pages.users.show', compact('user', 'latestBids'));
     }
 
 

@@ -52,15 +52,16 @@
 <section id="user-things">
     <!-- if i am seeing my profile... -->
     @if(auth()->check() && auth()->id() === $user->id)
+        <hr>
         <h2>My Bids</h2>
         <section id="mybids">
-            @forelse($user->bids as $bid)
+            @forelse($latestBids as $bid)
                 @include('partials.userbid', ['bid' => $bid])
             @empty
-                <p>This user hasn't participated in any bids yet.</p>
+                <p>You haven't placed any bids yet.</p>
             @endforelse
         </section>
-        
+        <hr>
         <h2>My Auctions</h2>
         <section id="myauctions">
             @forelse($user->auctions as $auction)
@@ -69,12 +70,12 @@
                 <p>You have no auctions yet.</p>
             @endforelse
         </section>
-        
+        <hr>
         <h2>My Purchases</h2>
         <section id="mypurchases">
             <p>You haven't purchased anything yet.</p>
         </section>
-        
+        <hr>
         <h2>Following</h2>
         <section id="following">
             <p>You aren't following any auctions yet.</p>
