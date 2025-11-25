@@ -25,11 +25,6 @@ class BidPolicy
             return Response::deny('As the owner of the auction you cannot bid on it.');
         }
 
-        // Admins não podem dar bid
-        if ($user->admins()->exists()) {
-            return Response::deny('As the admin you cannot bid on the auction.');
-        }
-
         if($auction->lastBid() && $auction->lastBid()->id_user === $user->id){
             return Response::deny('You just placed a bid. For now you are winning.');
         }
