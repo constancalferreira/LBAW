@@ -1,6 +1,12 @@
 body {
     background-color: #ffffff;
     color: #4d75ca;
+    display: flex;
+    justify-content: center;
+  }
+  main {
+    width: 1200px; /* fixed width */
+    max-width: 100%; /* prevents overflow on small screens */
   }
   main > header {
     display: grid;
@@ -8,7 +14,9 @@ body {
     align-items: center;
     background-color: #afb9e7;
     padding: 1em;
-    margin: 1em;
+    width: 100vw;             /* full viewport width */
+    margin-left: calc(-50vw + 50%); /* center full width header */
+    margin-bottom: 2em; /* center full width header */
   }
   main > header h1 {
     margin: 0;
@@ -27,7 +35,8 @@ body {
     flex-direction: column;
     background: #fafafa;
     padding: 1em;
-    margin: 1em;
+    max-width: 500px;
+    margin: 1em auto; 
   }
   .card header {
     display: flex;
@@ -209,7 +218,7 @@ body {
     grid-template-columns: repeat(3, 1fr);
   }
 
-  #mybids {
+  #mybids, #mypurchases {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
   }
@@ -259,6 +268,22 @@ body {
       font-weight: bold;
   }
 
+  .bid.card.gold {
+      border-color: gold;
+      background-color: #fff8dc;
+  }
+
+  .bid.card.gold .bid-actions .button {
+      color: rgb(255, 255, 255);
+      background-color: #f0a61e;
+      border:gold;
+  }
+
+  .bid.card.greyed-out {
+      opacity: 0.5;
+      background-color: #f0f0f0;
+      border-color: #ccc;
+  }
 
   .bid-actions {
       display: flex;
