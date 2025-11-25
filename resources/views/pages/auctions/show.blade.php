@@ -41,7 +41,7 @@
                     @php $images = collect($auction->item->images); @endphp
                     <div id="carousel-wrapper" style="position:relative; width:100%; max-width:450px;">
                         @foreach($images as $index => $img)
-                            <img src="{{ $img->image }}"
+                            <img src="{{ $img->url }}"
                                  class="carousel-img"
                                  data-index="{{ $index }}"
                                   @if($index !== 0) style="display:none;" @endif>

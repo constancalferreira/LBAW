@@ -9,7 +9,7 @@
 
     <div class="form-container" style="max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #ccc;">
         
-        <form method="POST" action="{{ route('auctions.store') }}">
+        <form method="POST" action="{{ route('auctions.store') }}" enctype="multipart/form-data">
             @csrf
 
             <h2 style="margin-top: 25px; border-bottom: 1px solid #ddd; padding-bottom: 5px;">Item Details</h2>
@@ -25,6 +25,21 @@
                 <option value="Bad" {{ old('condition') == 'Bad' ? 'selected' : '' }}>Bad</option>
             </select>
             @error('condition') <span class="error" style="color: red;">{{ $message }}</span> @enderror
+
+            <h2 style="margin-top: 25px; border-bottom: 1px solid #ddd; padding-bottom: 5px;">Images</h2>
+
+            <label for="files">Upload Photos (Max 10)</label>
+            <input 
+                id="files" 
+                type="file" 
+                name="files[]" 
+                accept=".png,.jpg,.jpeg,.gif" 
+                multiple 
+                required 
+                {{-- 'files[]' allows the browser to select multiple files --}}
+            >
+            @error('files') <span class="error" style="color: red;">{{ $message }}</span> @enderror
+            @error('files.*') <span class="error" style="color: red;">{{ $message }}</span> @enderror
 
             <h2 style="margin-top: 25px; border-bottom: 1px solid #ddd; padding-bottom: 5px;">Auction Details</h2>
 

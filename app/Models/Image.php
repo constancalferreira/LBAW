@@ -18,4 +18,9 @@ class Image extends Model
     {
         return $this->belongsTo(Item::class, 'id_item');
     }
+
+    public function getUrlAttribute()
+    {
+        return asset('auction/' . $this->image_ref);
+    }
 }

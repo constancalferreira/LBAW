@@ -7,6 +7,8 @@ use App\Models\Bid;
 use App\Models\User;
 use App\Models\Category;
 use App\Models\Item;
+use App\Models\Image;
+use App\Http\Controllers\FileController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Auth;
@@ -76,13 +78,28 @@ class AuctionController extends Controller
             'max_price' => 'nullable|numeric|min:' . ($request->input('start_price') + 0.01),            
             'start_date' => 'nullable|date|after_or_equal:now',
             'end_date' => 'required|date|after:start_date',
-            'id_category' => 'required|exists:category,id'
+            'id_category' => 'required|exists:category,id',
+            'files' => 'required|array|max:10', 
+            'files.*' => 'file|mimes:' . implode(',', FileController::$systemTypes['auction']) . '|max:5120',
         ]);
 
         $item = new Item();
         $item->name = $validated['item_name'];
         $item->condition = $validated['condition'];
         $item->save();
+
+        $item_id = $item->id;
+        $uploadedFiles = $request->file('files');
+
+        foreach ($uploadedFiles as $file) {
+            $fileName = FileController::store($file, 'auction'); 
+
+            $image = new Image();
+            $image->image_ref = $fileName;
+            $image->id_item = $item_id;
+            $image->date = now(); 
+            $image->save();
+        }
 
         $auction = new Auction();
         $auction->title = $validated['title'];
