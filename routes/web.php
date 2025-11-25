@@ -57,29 +57,25 @@ Route::controller(RegisterController::class)->group(function () {
 });
 
 
-
-// Auctions (public view + authenticated actions)
-Route::controller(AuctionController::class)->group(function () {
-    Route::get('/auctions', 'index')->name('auctions.index'); // list auctions
-    Route::get('/auctions/{auction}', 'show')->name('auctions.show'); // view auction
-});
-
-
-
 // Show user profile + their auctions
 Route::get('/users/{user}', [App\Http\Controllers\UserController::class, 'show'])->name('users.show');
 
 
-//Post method for bidding
+// Auctions (public view + authenticated actions)
+Route::controller(AuctionController::class)->group(function () {
+    Route::get('/auctions/create', 'create')->name('auctions.create')->middleware('auth'); 
+    Route::get('/auctions', 'index')->name('auctions.index');
+    Route::get('/auctions/{auction}', 'show')->name('auctions.show');
+});
 
+//Post method for bidding
 Route::middleware('auth')->controller(AuctionController::class)->group(function () {
-    Route::get('/auctions/{auction}/edit', 'edit')->name('auctions.edit'); //see edit form;
-    Route::patch('/auctions/{auction}', 'update')->name('auctions.update'); //update the auction
-    Route::post('/auctions/{auction}/bid', 'placeBid')->name('auctions.bid'); //make a bid
+    Route::post('/auctions', 'store')->name('auctions.store'); // Keep store here if you want separate POST logic
+    Route::get('/auctions/{auction}/edit', 'edit')->name('auctions.edit');
+    Route::patch('/auctions/{auction}', 'update')->name('auctions.update');
+    Route::post('/auctions/{auction}/bid', 'placeBid')->name('auctions.bid');
 });
 Route::middleware(['auth'])->group(function () {
     Route::get('/users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
     Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
 });
-
-

@@ -5,8 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\Auction;
 use App\Models\Bid;
 use App\Models\User;
+use App\Models\Category;
+use App\Models\Item;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Auth;
 
 
 class AuctionController extends Controller
@@ -52,19 +55,49 @@ class AuctionController extends Controller
 
 
     /**
-     * Determina se o utilizador pode realizar a bid
+     * Show the form for creating a new resource.
      */
-    public function create()
-    {
+    public function create(){
+        $categories = Category::all();
 
+        return view('pages.auctions.create',['categories' => $categories]);
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
-    {
-        //
+    public function store(Request $request){
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'description' => 'required|string',
+            'item_name' => 'required|string|max:255',
+            'condition' => 'required|string',
+            'start_price' => 'required|numeric|min:0.01',
+            'max_price' => 'nullable|numeric|min:' . ($request->input('start_price') + 0.01),            
+            'start_date' => 'required|date|after_or_equal:now',
+            'end_date' => 'required|date|after:start_date',
+            'id_category' => 'required|exists:category,id'
+        ]);
+
+        $item = new Item();
+        $item->name = $validated['item_name'];
+        $item->condition = $validated['condition'];
+        $item->save();
+
+        $auction = new Auction();
+        $auction->title = $validated['title'];
+        $auction->description = $validated['description'];
+        $auction->start_date = $validated['start_date'];
+        $auction->end_date = $validated['end_date'];
+        $auction->start_price = $validated['start_price'];
+        $auction->max_price = $validated['max_price'];
+        $auction->id_user = Auth::id();
+        $auction->id_item = $item->id;
+        $auction->id_category = $validated['id_category'];
+        $auction->save();
+
+        return redirect()->route('users.show', Auth::id())
+                         ->with('success', 'Auction "' . $auction->title . '" successfully created');
     }
 
     /**
