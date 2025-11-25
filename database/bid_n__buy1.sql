@@ -168,7 +168,8 @@ CREATE TABLE auction (
   id               BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   title            TEXT NOT NULL,
   description      TEXT NOT NULL,
-  start_date       today_ts NOT NULL DEFAULT now() CHECK (start_date >= now() - interval '1 second'),
+  start_date       today_ts NOT NULL DEFAULT now(),
+  --start_date       today_ts NOT NULL DEFAULT now() CHECK (start_date >= now() - interval '1 second'),
   end_date         today_ts NOT NULL DEFAULT (now() + interval '24 hours'),
   start_price      NUMERIC(20,2) NOT NULL DEFAULT 0 CHECK (start_price >= 0),
   max_price        NUMERIC(20,2) CHECK (max_price >= 0),
@@ -458,8 +459,10 @@ FOR EACH ROW EXECUTE FUNCTION trg_attribute_before_insert();
 CREATE OR REPLACE FUNCTION trg_auction_start_date_check()
 RETURNS TRIGGER LANGUAGE plpgsql AS $$
 BEGIN
-  IF NEW.start_date < now() - interval '1 second' THEN
-    RAISE EXCEPTION 'Auction start_date (%) cannot be in the past', NEW.start_date;
+  -- CHECK: Only enforce the start_date cannot be in the past if the auction status is 'Open'.
+  -- If status is 'Closed', we allow past dates for historical records.
+  IF NEW.status = 'Open' AND NEW.start_date < now() - interval '1 second' THEN
+    RAISE EXCEPTION 'An open auction start_date (%) cannot be in the past.', NEW.start_date;
   END IF;
   RETURN NEW;
 END;
@@ -754,7 +757,9 @@ INSERT INTO item (name, condition) VALUES
 ('Acoustic Guitar', 'Excellent'),
 ('Oil Painting', 'Good'),
 ('Car Tire', 'Good'),
-('Vitamins Pack', 'Excellent');
+('Vitamins Pack', 'Excellent'),
+('Smart Watch', 'Excellent'),
+('Designer Lamp', 'Good'); 
 
 
 
@@ -795,8 +800,9 @@ INSERT INTO auction (title, description, start_date, end_date, start_price, max_
 ('Guitar Auction', 'Acoustic guitar', now(), now() + interval '28 days', 100, 300, 'Open', 7, 7, 7),
 ('Painting Auction', 'Oil painting', now(), now() + interval '116 days', 200, 1000, 'Open', 8, 8, 8),
 ('Car Tire Auction', 'Brand new car tire', now(), now() + interval '13 days', 50, 200, 'Open', 9, 9, 9),
-('Vitamins Pack Auction', 'Pack of vitamins', now(), now() + interval '98 days', 30, 80, 'Open', 10, 10, 10);
-
+('Vitamins Pack Auction', 'Pack of vitamins', now(), now() + interval '98 days', 30, 80, 'Open', 10, 10, 10),
+('Smart Watch Auction', 'Modern activity tracker.', now() - interval '15 days', now() - interval '5 days', 100, 200, 'Closed', 5, 11, 1),
+('Designer Lamp Auction', 'Unique floor lamp.', now() - interval '15 days', now() - interval '3 days', 300, 600, 'Closed', 1, 12, 3); 
 
 
 
@@ -826,17 +832,35 @@ INSERT INTO bid (amount, date, id_auction, id_user) VALUES
 (55, now() - interval '4 days', 5, 3),
 (60, now() - interval '3 days', 5, 1);
 
+-- NEEDED TO DISABLE TRIGGER TO ADD PAST BIDS
+ALTER TABLE bid DISABLE TRIGGER bid_before_check_open;
+
+-- Insert historical bids
+INSERT INTO bid (amount, date, id_auction, id_user) VALUES
+(150, now() - interval '10 days', 11, 1), 
+(120, now() - interval '20 days', 11, 2),
+(350, now() - interval '4 days', 12, 3), 
+(340, now() - interval '5 days', 12, 4);
+
+
+-- ENABLE IT AGAIN
+ALTER TABLE bid ENABLE TRIGGER bid_before_check_open;
 
 
 
+-- A REVIEW CAN ONLY BE MADE IF AUCTION IS CLOSED RIGHT? DONT WE NEED A TRIGGER FOR THAT?
 INSERT INTO review (title, comment, rating, id_auction, id_sender, id_receiver) VALUES
-('Great seller', 'Smooth transaction, item as described', 5, 1, 2, 1),
-('Fast delivery', 'Item arrived quickly', 4, 2, 1, 2),
-('Good quality', 'Office chair is comfortable', 4, 3, 2, 3),
-('Nice T-shirt', 'Adidas T-shirt fits well', 5, 4, 6, 4),
-('Fun Lego', 'Kids loved it', 5, 5, 7, 5),
-('Durable football', 'Perfect for practice', 4, 6, 8, 6),
-('Beautiful guitar', 'Sounds amazing', 5, 7, 5, 7),
-('Nice painting', 'Looks great on the wall', 4, 8, 9, 8);
+('Great Communication', 'Item as described, quick shipment.', 5, 11, 1, 5),     
+('Very good seller', 'Watch was properly sanitized.', 4, 11, 2, 5),     
+('Beautiful item', 'The lamp arrived perfectly protected.', 5, 12, 3, 1),   
+('Slight delay', 'Took a bit longer to ship than expected, but quality is good.', 3, 12, 4, 1); 
 
+
+-- RATING WAS NOT ACCORDING TO REVIEWS...
+UPDATE users u
+SET rating = (
+    SELECT COALESCE(AVG(r.rating), 0) 
+    FROM review r 
+    WHERE r.id_receiver = u.id
+);
 
