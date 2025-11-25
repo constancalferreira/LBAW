@@ -61,6 +61,12 @@
                 {{ $auction->item->condition ? $auction->item->condition : "No condition available." }}
             </div>
 
+            {{-- Description --}}
+            <h3 style="margin-top:20px;">Description</h3>
+            <div style="font-size:22px;">
+                {{ $auction->description ? $auction->description : "No description available." }}
+            </div>
+
             {{-- Details --}}
             <h3 style="margin-top:30px;">Details</h3>
             @if(optional($auction->item)->attributes && collect($auction->item->attributes)->count() > 0)
@@ -126,9 +132,9 @@
                     placeholder="Your bid..."
                     required>
 
-                {{-- O button --}}
+                {{-- Submit bid button --}}
                 <button type="submit"
-                    style="background:#4CAF50;color:white;border:none;padding:10px 20px;"
+                    style="background:#4CAF50;color:white;border:none;"
                     @if(
                         $auction->status !== 'Open' ||
                         !$user ||

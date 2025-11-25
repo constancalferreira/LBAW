@@ -41,6 +41,8 @@
 
     <button type="submit">Login</button>
     <a class="button button-outline" href="{{ route('register') }}">Register</a>
+    
+    <a href="{{ route('login.google') }}" class="button button-google">Login with Google</a>
 
     @if (session('status'))
         <p class="success" role="status">{{ session('status') }}</p>

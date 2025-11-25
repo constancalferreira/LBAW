@@ -108,7 +108,7 @@ CREATE TABLE users (
   creation_date    today_ts NOT NULL CHECK (creation_date <= now()),
   credit           NUMERIC(20,2) NOT NULL DEFAULT 0 CHECK (credit >= 0),
   rating           NUMERIC(2,1) CHECK (rating >= 0 AND rating <= 5),
-  address          TEXT NOT NULL,
+  address          TEXT,
   status           user_status NOT NULL DEFAULT 'Active'
 );
 

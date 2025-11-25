@@ -12,6 +12,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
 
+use App\Http\Controllers\Auth\OAuthController;
 
 use App\Http\Controllers\UserController;
 
@@ -84,4 +85,7 @@ Route::middleware(['auth'])->group(function () {
     Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
 });
 
+
+Route::get('login/google', [OAuthController::class, 'redirectToGoogle'])->name('login.google');
+Route::get('login/google/callback', [OAuthController::class, 'handleGoogleCallback']);
 
