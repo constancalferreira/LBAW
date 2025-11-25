@@ -76,7 +76,6 @@ class AuctionController extends Controller
             'condition' => 'required|string',
             'start_price' => 'required|numeric|min:0.01',
             'max_price' => 'nullable|numeric|min:' . ($request->input('start_price') + 0.01),            
-            'start_date' => 'nullable|date|after_or_equal:now',
             'end_date' => 'required|date|after:start_date',
             'id_category' => 'required|exists:category,id',
             'files' => 'required|array|max:10', 
@@ -105,15 +104,9 @@ class AuctionController extends Controller
         $auction->title = $validated['title'];
         $auction->description = $validated['description'];
 
-        $auction->start_date = $validated['start_date'] ?? now();
+        $auction->start_date = now();
         $auction->end_date = $validated['end_date'];
         
-        if ($validated['start_date'] > now()) {
-            $auction->status = 'Scheduled';
-        } else {
-            $auction->status = 'Open';
-        }
-
         $auction->start_price = $validated['start_price'];
         $auction->max_price = $validated['max_price'];
         $auction->id_user = Auth::id();

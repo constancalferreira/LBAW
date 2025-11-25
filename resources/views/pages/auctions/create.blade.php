@@ -71,10 +71,6 @@
             <input id="max_price" type="number" name="max_price" value="{{ old('max_price') }}" min="0.01" step="0.01">
             @error('max_price') <span class="error" style="color: red;">{{ $message }}</span> @enderror
 
-            <label for="start_date">Auction Start Time (Optional, Must be higher than the Current Date)</label>
-            <input id="start_date" type="datetime-local" name="start_date" value="{{ old('start_date') }}">
-            @error('start_date') <span class="error" style="color: red;">{{ $message }}</span> @enderror
-            
             <label for="end_date">Auction End Time</label>
             <input id="end_date" type="datetime-local" name="end_date" value="{{ old('end_date') }}" required>
             @error('end_date') <span class="error" style="color: red;">{{ $message }}</span> @enderror
