@@ -23,7 +23,7 @@
                 <img 
                     src="{{ $user->getProfileImage() }}" 
                     alt="Profile Picture of {{ $user->name }}"
-                    class="w-40 h-40 md:w-full md:h-48 object-cover rounded-full md:rounded-lg border-4 border-indigo-500 shadow-md"
+                    class="w-40 h-40 md:w-full md:h-48 object-cover rounded-full md:rounded-lg border-4 shadow-md"
                 >
             </div>
 
@@ -90,7 +90,11 @@
         <hr>
         <h2>My Purchases</h2>
         <section id="mypurchases">
-            <p>You haven't purchased anything yet.</p>
+            @forelse($purchases as $bid)
+                @include('partials.userbid', ['bid' => $bid])
+            @empty
+                <p>You haven't purchased anything yet.</p>
+            @endforelse
         </section>
         <hr>
         <h2>Following</h2>

@@ -1,9 +1,21 @@
 @php
     $highestBid = $bid->auction->bids->max('amount');
     $isHighest = $bid->amount == $highestBid;
+    $isClosed = $bid->auction->status === 'Closed';
+
+    // Determine card class
+    if ($isHighest && $isClosed) {
+        $cardClass = 'gold';
+    } elseif ($isHighest) {
+        $cardClass = 'highest';
+    } elseif (!$isHighest && $isClosed) {
+        $cardClass = 'greyed-out';
+    } else {
+        $cardClass = 'outbid';
+    }
 @endphp
 
-<article class="card bid {{ $isHighest ? 'highest' : 'outbid' }}">
+<article class="card bid {{ $cardClass }}">
     <header>
         <h2>
             <a href="{{ route('auctions.show', $bid->auction->id) }}">
@@ -27,16 +39,20 @@
     </ul>
     
     <div class="bid-actions">
-        @if($isHighest)
-            <!-- User is highest bidder -->
+        @if($isClosed)
             <a href="{{ route('auctions.show', $bid->auction->id) }}" class="button">
-                View Details
+                {{ $isHighest ? 'You won!' : 'Auction Closed' }}
             </a>
         @else
-            <!-- User is outbid -->
-            <a href="{{ route('auctions.show', $bid->auction->id) }}" class="button raise-bid">
-                Raise Bid
-            </a>
+            @if($isHighest)
+                <a href="{{ route('auctions.show', $bid->auction->id) }}" class="button">
+                    View Details
+                </a>
+            @else
+                <a href="{{ route('auctions.show', $bid->auction->id) }}" class="button raise-bid">
+                    Raise Bid
+                </a>
+            @endif
         @endif
     </div>
 </article>
