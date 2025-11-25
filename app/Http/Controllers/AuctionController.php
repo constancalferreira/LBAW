@@ -16,35 +16,91 @@ class AuctionController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Auction::with('user');
+        $query = \App\Models\Auction::with('user');
 
         $search = trim($request->input('search'));
-        $minPrice = $request->input('min_price');
-        $maxPrice = $request->input('max_price');
-        $advanced = $request->boolean('advanced'); // 1 = advanced search, 0 = default
+        $advanced = $request->boolean('advanced');
 
+        // Advanced ranges
+        $minStart = $request->input('min_start_price');
+        $maxStart = $request->input('max_start_price');
+        $minMax   = $request->input('min_max_price');
+        $maxMax   = $request->input('max_max_price');
+        $minBid   = $request->input('min_current_bid');
+        $maxBid   = $request->input('max_current_bid');
+
+        /* -----------------------------------
+        * FULL-TEXT SEARCH (GIN index)
+        * ----------------------------------- */
         if ($search) {
-            if ($advanced) {
-                // exact match
-                $query->whereRaw('LOWER(title) = ?', [strtolower($search)]);
-            } else {
-                // partial match
-                $query->where(function ($q) use ($search) {
-                    $q->whereRaw('LOWER(title) LIKE ?', ['%' . strtolower($search) . '%'])
-                        ->orWhereRaw('LOWER(description) LIKE ?', ['%' . strtolower($search) . '%']);
+            // Usa o tsvector já indexado (auction_search)
+            $tsquery = implode(' & ', array_map(function ($w) {
+                return $w . ':*';
+            }, explode(' ', strtolower($search))));
+
+            $query
+                ->whereRaw("tsvectors @@ to_tsquery('english', ?)", [$tsquery])
+                ->orderByRaw("ts_rank(tsvectors, to_tsquery('english', ?)) DESC", [$tsquery])
+                ->orderBy('end_date', 'asc'); // fallback natural
+        }
+
+        /* -----------------------------------
+        * ADVANCED SEARCH
+        * ----------------------------------- */
+        if ($advanced) {
+
+            if ($minStart !== null && $minStart !== '') {
+                $query->where('start_price', '>=', floatval($minStart));
+            }
+
+            if ($maxStart !== null && $maxStart !== '') {
+                $query->where('start_price', '<=', floatval($maxStart));
+            }
+
+            if ($minMax !== null && $minMax !== '') {
+                $query->where(function ($q) use ($minMax) {
+                    $q->where('max_price', '>=', floatval($minMax))
+                        ->orWhereNull('max_price');
+                });
+            }
+
+            if ($maxMax !== null && $maxMax !== '') {
+                $query->where(function ($q) use ($maxMax) {
+                    $q->where('max_price', '<=', floatval($maxMax))
+                        ->orWhereNull('max_price');
+                });
+            }
+
+            // Subquery da highest bid para filtrar current bid
+            if ($minBid || $maxBid) {
+                $query->where(function ($q) use ($minBid, $maxBid) {
+
+                    if ($minBid !== null && $minBid !== '') {
+                        $q->whereRaw(
+                            "(SELECT MAX(b.amount) FROM bid b WHERE b.id_auction = auction.id) >= ?",
+                            [floatval($minBid)]
+                        );
+                    }
+
+                    if ($maxBid !== null && $maxBid !== '') {
+                        $q->whereRaw(
+                            "(SELECT MAX(b.amount) FROM bid b WHERE b.id_auction = auction.id) <= ?",
+                            [floatval($maxBid)]
+                        );
+                    }
                 });
             }
         }
 
-        if ($minPrice !== null && $maxPrice !== '') {
-            $query->where('start_price', '>=', $minPrice);
-        }
-        if ($maxPrice !== null && $minPrice !== '') {
-            $query->where('max_price', '<=', $maxPrice);
+        /* -----------------------------------
+        * ORDER BY DEFAULT (no search)
+        * end_date (uses BRIN index)
+        * ----------------------------------- */
+        if (!$search) {
+            $query->orderBy('end_date', 'asc');
         }
 
-        $auctions = $query->orderBy('start_date', 'desc')->get();
-
+        $auctions = $query->get();
         return view('pages.auctions.index', compact('auctions'));
     }
 

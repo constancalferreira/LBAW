@@ -4,7 +4,7 @@
 
 @section('content')
 <section id="auctions">
-    <h1 class="page-title">All Auctions</h1>   
+    <h1 class="page-title">All Auctions</h1>
 
     {{-- Default search form partial match --}}
     <form action="{{ route('auctions.index') }}" method="GET" class="mb-4" id="search-form">
@@ -13,13 +13,36 @@
         {{-- Hidden advanced flag --}}
         <input type="hidden" name="advanced" id="advanced-field" value="{{ request('advanced', 0) }}">
 
-        <div id="advanced-search" style="display: none;" class="mb-2">
-            <label class="ml-2">
-                Min Price: <input type="number" name="min_price" value="{{ request('min_price') }}" class="px-2 py-1 border rounded" />
-            </label>
-            <label class="ml-2">
-                Max Price: <input type="number" name="max_price" value="{{ request('max_price') }}" class="px-2 py-1 border rounded" />
-            </label>
+        <div id="advanced-search" style="display: none;" class="mb-2 space-y-2">
+            {{-- Start Price --}}
+            <div class="flex items-center space-x-1">
+                <label>Start Price:</label>
+                <input type="number" name="min_start_price" value="{{ request('min_start_price') }}"
+                    class="px-2 py-1 border rounded" style="width:10ch; max-width:20ch; flex-shrink:0;" placeholder="Min">
+                <span>to</span>
+                <input type="number" name="max_start_price" value="{{ request('max_start_price') }}"
+                    class="px-2 py-1 border rounded" style="width:10ch; max-width:20ch; flex-shrink:0;" placeholder="Max">
+            </div>
+
+            {{-- Max Price --}}
+            <div class="flex items-center space-x-1">
+                <label>Max Price:</label>
+                <input type="number" name="min_max_price" value="{{ request('min_max_price') }}"
+                    class="px-2 py-1 border rounded" style="width:10ch; max-width:10ch; flex-shrink:0;" placeholder="Min">
+                <span>to</span>
+                <input type="number" name="max_max_price" value="{{ request('max_max_price') }}"
+                    class="px-2 py-1 border rounded" style="width:10ch; max-width:10ch; flex-shrink:0;" placeholder="Max">
+            </div>
+
+            {{-- Current Max Bid --}}
+            <div class="flex items-center space-x-1">
+                <label>Current Max Bid:</label>
+                <input type="number" name="min_current_bid" value="{{ request('min_current_bid') }}"
+                    class="px-2 py-1 border rounded" style="width:10ch; max-width:10ch; flex-shrink:0;" placeholder="Min">
+                <span>to</span>
+                <input type="number" name="max_current_bid" value="{{ request('max_current_bid') }}"
+                    class="px-2 py-1 border rounded" style="width:10ch; max-width:10ch; flex-shrink:0;" placeholder="Max">
+            </div>
         </div>
 
         <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded">Search</button>
@@ -33,26 +56,26 @@
 
 {{-- Inline JS --}}
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    const toggleBtn = document.getElementById('toggle-advanced');
-    const adv = document.getElementById('advanced-search');
-    const advField = document.getElementById('advanced-field');
+    document.addEventListener('DOMContentLoaded', function() {
+        const toggleBtn = document.getElementById('toggle-advanced');
+        const adv = document.getElementById('advanced-search');
+        const advField = document.getElementById('advanced-field');
 
-    if (toggleBtn && adv && advField) {
-        toggleBtn.addEventListener('click', function(e) {
-            e.preventDefault();
+        if (toggleBtn && adv && advField) {
+            toggleBtn.addEventListener('click', function(e) {
+                e.preventDefault();
 
-            // Toggle visibility
-            const isVisible = adv.style.display !== 'none';
-            adv.style.display = isVisible ? 'none' : 'block';
+                // Toggle visibility
+                const isVisible = adv.style.display !== 'none';
+                adv.style.display = isVisible ? 'none' : 'block';
 
-            // Update hidden field value
-            advField.value = isVisible ? '0' : '1';
+                // Update hidden field value
+                advField.value = isVisible ? '0' : '1';
 
-            // Feedback on link
-            toggleBtn.textContent = isVisible ? 'Advanced Search' : 'Hide Advanced Search';
-        });
-    }
-});
+                // Feedback on link
+                toggleBtn.textContent = isVisible ? 'Advanced Search' : 'Hide Advanced Search';
+            });
+        }
+    });
 </script>
 @endsection
