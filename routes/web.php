@@ -79,6 +79,7 @@ Route::middleware('auth')->controller(AuctionController::class)->group(function 
     Route::get('/auctions/{auction}/edit', 'edit')->name('auctions.edit'); //see edit form;
     Route::patch('/auctions/{auction}', 'update')->name('auctions.update'); //update the auction
     Route::post('/auctions/{auction}/bid', 'placeBid')->name('auctions.bid'); //make a bid
+    Route::delete('/auctions/{auction}','destroy')->name('auctions.destroy');
 });
 Route::middleware(['auth'])->group(function () {
     Route::get('/users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
