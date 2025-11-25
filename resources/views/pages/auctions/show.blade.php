@@ -114,7 +114,11 @@
                  @if($auction->status !== 'Open')
                     <div style="color:red;">This auction is not open.</div>
                 @elseif($auction->user && $auction->user->id === $user->id)
-                    <div style="color:red;"> You are the owner (Cant bid!). </div>
+                    <button type="button" 
+                            onclick="window.location='{{ route('auctions.edit', $auction) }}'"
+                            style="display: block; margin: auto;">
+                        Edit
+                    </button>
                 @else
                     <input type="hidden" name="auction_id" value="{{ $auction->id }}">
                     <input type="number" name="amount" step="1" style="width:100%;padding:10px;margin-bottom:10px;" placeholder="Your bid..." required>

@@ -74,7 +74,7 @@ Route::get('/users/{user}', [App\Http\Controllers\UserController::class, 'show']
 
 Route::middleware('auth')->controller(AuctionController::class)->group(function () {
     Route::get('/auctions/{auction}/edit', 'edit')->name('auctions.edit'); //see edit form;
-    Route::patch('/auctions/{auction}', 'update')->name('auctions.update'); //update the auction
+    Route::put('/auctions/{auction}', 'update')->name('auctions.update'); //update the auction
     Route::post('/auctions/{auction}/bid', 'placeBid')->name('auctions.bid'); //make a bid
 });
 Route::middleware(['auth'])->group(function () {

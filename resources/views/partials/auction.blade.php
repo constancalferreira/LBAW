@@ -30,6 +30,10 @@
 
     <!--If editable field was passed (see users.show) and a user is logged and the owner is the logged user... -->
     @if(isset($editable) && $editable && auth()->check() && auth()->id() === $auction->id_user)
-        <button> Edit </button>
+        <button type="button" 
+            onclick="window.location='{{ route('auctions.edit', $auction) }}'"
+            style="display: block; margin: auto;">
+            Edit
+        </button>
     @endif
 </article>

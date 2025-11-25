@@ -148,13 +148,27 @@ class AuctionController extends Controller
             'title' => 'required|string|max:255',
             'description' => 'nullable|string',
             'start_price' => 'required|numeric|min:1',
-            'start_date' => 'required|date',
-            'end_date' => 'required|date|after:start_date',
+            'max_price' => 'required|numeric|gt:start_price',
+            'end_date' => ['required', 'date', function ($attribute, $value, $fail) use ($auction) {
+                if (strtotime($value) <= strtotime($auction->start_date)) {
+                    $fail('End date must be after the auction start date.');
+                }
+            }],
         ]);
 
-        $auction->update($data);
+        
 
-        return redirect()->back()->with('sucess', 'Leilão atualizado');
+        $auction->update([
+            'title' => $data['title'],
+            'description' => $data['description'] ?? null,
+            'start_price' => $data['start_price'],
+            'max_price' => $data['max_price'],
+            'end_date' => $data['end_date'],
+        ]);
+
+
+        return redirect()->back()->with('Success on updating auction');
+
     }
 
     /**

@@ -442,18 +442,22 @@ FOR EACH ROW EXECUTE FUNCTION trg_attribute_before_insert();
 
 
 -- 6) Enforce business rule: when setting auction.start_date ensure it's not in past (if user attempts update)
-CREATE OR REPLACE FUNCTION trg_auction_start_date_check()
+CREATE OR REPLACE FUNCTION trg_auction_start_date_immutable()
 RETURNS TRIGGER LANGUAGE plpgsql AS $$
 BEGIN
-  IF NEW.start_date < now() - interval '1 second' THEN
-    RAISE EXCEPTION 'Auction start_date (%) cannot be in the past', NEW.start_date;
-  END IF;
-  RETURN NEW;
+    -- Apenas para UPDATE
+    IF TG_OP = 'UPDATE' AND NEW.start_date IS DISTINCT FROM OLD.start_date THEN
+        RAISE EXCEPTION 'start_date cannot be changed after creation';
+    END IF;
+    RETURN NEW;
 END;
 $$;
-CREATE TRIGGER auction_start_date_before_ins_up
-BEFORE INSERT OR UPDATE ON auction
-FOR EACH ROW EXECUTE FUNCTION trg_auction_start_date_check(); 
+
+CREATE TRIGGER auction_start_date_immutable
+BEFORE UPDATE ON auction
+FOR EACH ROW
+EXECUTE FUNCTION trg_auction_start_date_immutable();
+
 
 
 -- 7) Prevent bids on non-Open auctions
@@ -567,42 +571,33 @@ CREATE OR REPLACE FUNCTION trg_deduct_credit_on_bid()
 RETURNS TRIGGER AS $$
 DECLARE
     current_credit NUMERIC;
-    previous_bid NUMERIC := 0;
 BEGIN
     -- get user's current credit
     SELECT credit INTO current_credit
     FROM users
-    WHERE id = NEW.id_user 
+    WHERE id = NEW.id
     FOR UPDATE;
 
     IF current_credit IS NULL THEN
-        RAISE EXCEPTION 'User % not found', NEW.id_user; 
+        RAISE EXCEPTION 'User % not found', NEW.id;
     END IF;
 
-    -- Check if user already has a bid on this auction/item
-    SELECT amount INTO previous_bid
-    FROM bid
-    WHERE id_user = NEW.id_user AND id_auction = NEW.id_auction;
-
-    -- Calculate the difference to deduct (if user is increasing bid)
-    IF NEW.amount > previous_bid THEN
-        IF current_credit < (NEW.amount - previous_bid) THEN
-            RAISE EXCEPTION 'Insufficient credit (%.2f) for additional bid amount (%.2f)',
-                current_credit, (NEW.amount - previous_bid);
-        END IF;
-
-        -- Deduct only the difference
-        UPDATE users
-        SET credit = credit - (NEW.amount - previous_bid)
-        WHERE id = NEW.id_user;
+    -- Check if user has enough credit
+    IF current_credit < NEW.amount THEN
+        RAISE EXCEPTION 'Insufficient credit (%.2f) for bid amount (%.2f)',
+            current_credit, NEW.amount;
     END IF;
-    
+
+    -- Deduct credit immediately
+    UPDATE users
+    SET credit = credit - NEW.amount
+    WHERE id = NEW.id;
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
 
 CREATE TRIGGER deduct_credit_on_bid 
-BEFORE INSERT OR UPDATE ON bid 
+AFTER INSERT ON bid 
 FOR EACH ROW EXECUTE FUNCTION trg_deduct_credit_on_bid();
 
 
