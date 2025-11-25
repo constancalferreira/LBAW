@@ -123,7 +123,7 @@
 
             </form>
 
-            {{-- Last Bidders --}}
+            {{-- Last Bidders --}}  
             <h3 style="margin-top:30px;">Latest Bidders</h3>
             @if(collect($latestBids)->count() > 0)
                 <ul>
