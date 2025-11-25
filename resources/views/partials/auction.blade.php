@@ -19,11 +19,29 @@
         </li>
         <li><label><span>Start Price: ${{ number_format($auction->start_price, 2) }}</span></label></li>
         <li><label><span>Current Bid: ${{ number_format($auction->lastBid()?->amount ?? $auction->start_price, 2) }}</span></label></li>
-        <li><label><span>Buy Now Price: ${{ number_format($auction->max_price, 2) }}</span></label></li>
+        <li>
+            <label>
+                <span>Buy Now Price: 
+                    @if ($auction->max_price)
+                        ${{ number_format($auction->max_price, 2) }}
+                    @else 
+                        None
+                    @endif
+                </span>
+            </label>
+        </li>
         <li><label><span>Ends at: {{ \Carbon\Carbon::parse($auction->end_date)->format('d M Y H:i') }}</span></label></li>
     </ul>
     <p>
-        <span class="status {{ $auction->status === 'Open' ? 'open' : 'closed' }}">
+        <span class="status 
+            @if ($auction->status === 'Open')
+                open
+            @elseif ($auction->status === 'Scheduled')
+                scheduled 
+            @else
+                closed 
+            @endif
+        ">
             {{ $auction->status }}
         </span>
     </p>

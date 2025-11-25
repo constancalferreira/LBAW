@@ -88,7 +88,7 @@ CREATE TYPE user_status AS ENUM ('Active', 'Blocked', 'Deleted');
 
 CREATE TYPE role_type AS ENUM ('Moderator', 'SuperAdmin');
 
-CREATE TYPE auction_status AS ENUM ('Open', 'Closed', 'Canceled');
+CREATE TYPE auction_status AS ENUM ('Scheduled', 'Open', 'Closed', 'Canceled');
 
 CREATE TYPE report_status AS ENUM ('Pending', 'Resolved', 'Dismissed');
 
