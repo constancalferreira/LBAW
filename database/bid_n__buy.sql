@@ -567,6 +567,7 @@ CREATE OR REPLACE FUNCTION trg_deduct_credit_on_bid()
 RETURNS TRIGGER AS $$
 DECLARE
     current_credit NUMERIC;
+    previous_bid NUMERIC := 0;
 BEGIN
     -- get user's current credit
     SELECT credit INTO current_credit
@@ -578,22 +579,30 @@ BEGIN
         RAISE EXCEPTION 'User % not found', NEW.id_user; 
     END IF;
 
-    -- Check if user has enough credit
-    IF current_credit < NEW.amount THEN
-        RAISE EXCEPTION 'Insufficient credit (%.2f) for bid amount (%.2f)',
-            current_credit, NEW.amount;
-    END IF;
+    -- Check if user already has a bid on this auction/item
+    SELECT amount INTO previous_bid
+    FROM bid
+    WHERE id_user = NEW.id_user AND id_auction = NEW.id_auction;
 
-    -- Deduct credit immediately
-    UPDATE users
-    SET credit = credit - NEW.amount
-    WHERE id = NEW.id_user;
+    -- Calculate the difference to deduct (if user is increasing bid)
+    IF NEW.amount > previous_bid THEN
+        IF current_credit < (NEW.amount - previous_bid) THEN
+            RAISE EXCEPTION 'Insufficient credit (%.2f) for additional bid amount (%.2f)',
+                current_credit, (NEW.amount - previous_bid);
+        END IF;
+
+        -- Deduct only the difference
+        UPDATE users
+        SET credit = credit - (NEW.amount - previous_bid)
+        WHERE id = NEW.id_user;
+    END IF;
+    
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
 
 CREATE TRIGGER deduct_credit_on_bid 
-AFTER INSERT ON bid 
+BEFORE INSERT OR UPDATE ON bid 
 FOR EACH ROW EXECUTE FUNCTION trg_deduct_credit_on_bid();
 
 
