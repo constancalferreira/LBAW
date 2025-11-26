@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Auction;
 use App\Models\Bid;
+use App\Models\Item;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -105,17 +106,91 @@ class AuctionController extends Controller
     }
 
     /**
-     * Determina se o utilizador pode realizar a bid
+     *  Cria auction
      */
-    public function create() {}
+    public function create()
+    {
+        $auction = new Auction();
+        $auction->item = null; // impede erros no blade
+        $auction->start_date = now();
+        $auction->end_date = now()->addDay();
+
+        return view('pages.auctions.edit', compact('auction'));
+    }
 
     /**
-     * Store a newly created resource in storage.
+     *  Guarda auction.
      */
     public function store(Request $request)
     {
-        //
+        $data = $request->validate([
+            'title' => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'start_price' => 'required|numeric|min:1',
+            'max_price' => 'nullable|numeric|min:1',
+            'start_date' => 'required|date',
+            'end_date' => 'required|date|after:start_date',
+            'category_id' => 'required|exists:category,id',
+            'item_name' => 'required|string|max:255',
+            'item_condition' => 'required|string|max:255',
+            'new_images.*' => 'nullable|image|max:4096',
+            'new_attributes.*.title' => 'nullable|string|max:255',
+            'new_attributes.*.description' => 'nullable|string|max:255',
+        ]);
+
+        // Ajustar start_date se estiver no passado
+        $startDate = \Carbon\Carbon::parse($data['start_date']);
+        if ($startDate->isPast()) {
+            $startDate = \Carbon\Carbon::now();
+        }
+        $data['start_date'] = $startDate;
+
+        // Criar Item primeiro
+        $item = Item::create([
+            'name' => $data['item_name'],
+            'condition' => $data['item_condition'],
+        ]);
+
+        // Agora criar Auction com id_item
+        $auction = Auction::create([
+            'title' => $data['title'],
+            'description' => $data['description'] ?? null,
+            'start_price' => $data['start_price'],
+            'max_price' => $data['max_price'] ?? null,
+            'start_date' => $data['start_date'],
+            'end_date' => $data['end_date'],
+            'id_category' => $data['category_id'],
+            'id_user' => auth()->id(),
+            'id_item' => $item->id,
+        ]);
+
+        // Imagens
+        if ($request->hasFile('new_images')) {
+            foreach ($request->file('new_images') as $file) {
+                $imageData = file_get_contents($file->getRealPath());
+                if ($imageData) {
+                    $item->images()->create([
+                        'image_ref' => 'data:image/jpeg;base64,' . base64_encode($imageData),
+                        'date' => now(),
+                    ]);
+                }
+            }
+        }
+
+        // Atributos
+        if ($request->filled('new_attributes')) {
+            foreach ($request->new_attributes as $attr) {
+                $item->attributes()->create([
+                    'title'       => $attr['title'] ?? '',
+                    'description' => $attr['description'] ?? '',
+                ]);
+            }
+        }
+
+        return redirect()->route('auctions.show', $auction->id)
+            ->with('success', 'Auction created successfully.');
     }
+
 
     /**
      * Display the specified auction.

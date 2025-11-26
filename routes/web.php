@@ -59,28 +59,33 @@ Route::controller(RegisterController::class)->group(function () {
     Route::post('/register', 'register');
 });
 
-
-
-// Auctions (public view + authenticated actions)
-Route::controller(AuctionController::class)->group(function () {
-    Route::get('/auctions', 'index')->name('auctions.index'); // list auctions
-    Route::get('/auctions/{auction}', 'show')->name('auctions.show'); // view auction
-});
-
-
-
 // Show user profile + their auctions
 Route::get('/users/{user}', [App\Http\Controllers\UserController::class, 'show'])->name('users.show');
 
 
-//Post method for bidding
+//auctions
+
+Route::controller(AuctionController::class)->group(function () {
+    Route::get('/auctions', 'index')->name('auctions.index');
+});
+
 
 Route::middleware('auth')->controller(AuctionController::class)->group(function () {
-    Route::get('/auctions/{auction}/edit', 'edit')->name('auctions.edit'); //see edit form;
-    Route::patch('/auctions/{auction}', 'update')->name('auctions.update'); //update the auction
-    Route::post('/auctions/{auction}/bid', 'placeBid')->name('auctions.bid'); //make a bid
-    Route::delete('/auctions/{auction}','destroy')->name('auctions.destroy');
+    Route::get('/auctions/create', 'create')->name('auctions.create');
+    Route::post('/auctions', 'store')->name('auctions.store');
+
+    Route::pattern('auction', '[0-9]+');
+    Route::get('/auctions/{auction}/edit', 'edit')->name('auctions.edit');
+    Route::patch('/auctions/{auction}', 'update')->name('auctions.update');
+    Route::post('/auctions/{auction}/bid', 'placeBid')->name('auctions.bid');
+    Route::delete('/auctions/{auction}', 'destroy')->name('auctions.destroy');
 });
+
+Route::get('/auctions/{auction}', [AuctionController::class, 'show'])
+    ->where('auction', '[0-9]+')
+    ->name('auctions.show');
+    
+
 Route::middleware(['auth'])->group(function () {
     Route::get('/users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
     Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');

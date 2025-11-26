@@ -6,9 +6,15 @@
 <section id="edit-auction">
     <h1 class="page-title">Edit Auction</h1>
 
-    <form action="{{ route('auctions.update', $auction->id) }}" method="POST" enctype="multipart/form-data">
+    <form action="{{ $auction->id ? route('auctions.update', $auction->id) 
+                              : route('auctions.store') }}"
+        method="POST"
+        enctype="multipart/form-data">
         @csrf
+
+        @if($auction->id)
         @method('PATCH')
+        @endif
 
         {{-- Auction fields --}}
         <div class="mb-4">
@@ -67,7 +73,17 @@
 
         <div class="mb-4">
             <label for="item_condition">Item Condition:</label>
-            <input type="text" name="item_condition" id="item_condition" value="{{ old('item_condition', $auction->item->condition ?? '') }}" class="px-3 py-2 border rounded w-full">
+            <select name="item_condition" id="item_condition" class="px-3 py-2 border rounded w-full">
+                @php
+                $conditions = ['Bad', 'Good', 'Excellent'];
+                $current = old('item_condition', $auction->item->condition ?? '');
+                @endphp
+                @foreach($conditions as $condition)
+                <option value="{{ $condition }}" {{ $current === $condition ? 'selected' : '' }}>
+                    {{ $condition }}
+                </option>
+                @endforeach
+            </select>
         </div>
 
         {{-- Images --}}
@@ -113,6 +129,7 @@
 
         <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded">Save Changes</button>
     </form>
+    @if($auction->id)
     <form action="{{ route('auctions.destroy', $auction->id) }}" method="POST" class="inline-block"
         onsubmit="return confirm('Are you sure you want to cancel (delete) this auction?');">
         @csrf
@@ -122,6 +139,7 @@
             Cancel Auction
         </button>
     </form>
+    @endif
 </section>
 
 <script>
