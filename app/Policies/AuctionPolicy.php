@@ -31,4 +31,14 @@ class AuctionPolicy
         }
         return Response::deny('nao da');
     }
+
+    public function delete(User $user, Auction $auction)
+    {
+        // apenas o dono e se não houver bids
+        if ($auction->id_user === $user->id && !$auction->lastBid()) {
+            return Response::allow();
+        }
+
+        return Response::deny('You cannot delete this auction because it has bids or you are not the owner.');
+    }
 }

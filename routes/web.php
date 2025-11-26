@@ -19,28 +19,10 @@ use App\Http\Controllers\UserController;
 // Home
 Route::get('/', [AuctionController::class, 'index'])->name('home');
 
-// Cards (authentication required)
-Route::middleware('auth')->controller(CardController::class)->group(function () {
-    Route::get('/cards', 'index')->name('cards.index');
-    Route::get('/cards/{card}', 'show')->name('cards.show');
-});
+
 
 Route::middleware('auth')->controller(AuctionController::class)->group(function () {
     Route::get('/auction', 'index')->name('auction.index');
-});
-
-
-
-// API (authentication required)
-Route::middleware('auth')->controller(CardController::class)->group(function () {
-    Route::post('/api/cards', 'store');              // create card
-    Route::delete('/api/cards/{card}', 'destroy');   // delete card
-});
-
-Route::middleware('auth')->controller(ItemController::class)->group(function () {
-    Route::post('/api/cards/{card}/items', 'store'); // add item to card
-    Route::patch('/api/items/{item}', 'update');     // update item
-    Route::delete('/api/items/{item}', 'destroy');   // delete item
 });
 
 
@@ -78,6 +60,7 @@ Route::middleware('auth')->controller(AuctionController::class)->group(function 
     Route::patch('/auctions/{auction}', 'update')->name('auctions.update');
     Route::post('/auctions/{auction}/bid', 'placeBid')->name('auctions.bid');
     Route::patch('/auctions/{auction}/change', 'change')->name('auctions.change');
+    Route::delete('/auctions/{auction}', 'destroy')->name('auctions.destroy');
 });
 
 Route::get('/auctions/{auction}', [AuctionController::class, 'show'])
