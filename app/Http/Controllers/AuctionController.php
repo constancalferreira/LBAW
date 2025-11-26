@@ -231,6 +231,7 @@ class AuctionController extends Controller
         return view('pages.auctions.show', compact(
             'auction',
             'latestBids',
+            'allBids',
             'currentBid',
             'maxBid',
         ));

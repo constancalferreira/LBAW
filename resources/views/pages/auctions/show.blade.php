@@ -45,14 +45,14 @@
             {{-- IMAGES --}}
             <div style="margin-top:20px;">
                 @if(optional($auction->item)->images && collect($auction->item->images)->count() > 0)
-                    @php $images = collect($auction->item->images); @endphp
-                    <div id="carousel-wrapper" style="position:relative; width:100%; max-width:450px;">
-                        @foreach($images as $index => $img)
-                            <img src="{{ $img->url }}"
-                                 class="carousel-img"
-                                 data-index="{{ $index }}"
-                                  @if($index !== 0) style="display:none;" @endif>
-                        @endforeach
+                @php $images = collect($auction->item->images); @endphp
+                <div id="carousel-wrapper" style="position:relative; width:100%; max-width:450px;">
+                    @foreach($images as $index => $img)
+                    <img src="{{ $img->url }}"
+                        class="carousel-img"
+                        data-index="{{ $index }}"
+                        @if($index !==0) style="display:none;" @endif>
+                    @endforeach
 
                     @if($images->count() > 1)
                     <button id="prevImg" style="position:absolute; left:0; top:50%; transform:translateY(-50%); background:#ddd;">◀</button>
@@ -122,9 +122,9 @@
 
 
             {{-- Max Bid --}}
-            <h4 style="margin-top:20px;">Maximum Bid</h4>
+            <h4 style="margin-top:20px;">Buy now Price</h4>
             <div>
-                {{ $maxBid ? "€ $maxBid" : "No maximum bid" }}
+                {{ $maxBid ? "€ $maxBid" : "No value available." }}
             </div>
 
             {{-- Bid form --}}
@@ -165,13 +165,29 @@
 
             {{-- Last Bidders --}}
             <h3 style="margin-top:30px;">Latest Bidders</h3>
-            @if(collect($latestBids)->count() > 0)
-            <ul>
-                @foreach(collect($latestBids) as $bid)
+
+            @if($latestBids->count() > 0)
+            {{-- Lista curta (5) --}}
+            <ul id="latest-bids">
+                @foreach($latestBids as $bid)
                 <li>{{ $bid->user->name ?? 'Unknown user' }} — € {{ $bid->amount }}</li>
                 @endforeach
             </ul>
-            <a href="#">See All Bids</a>
+
+            {{-- Lista completa (escondida no início) --}}
+            <ul id="all-bids" style="display:none;">
+                @foreach($allBids as $bid)
+                <li>{{ $bid->user->name ?? 'Unknown user' }} — € {{ $bid->amount }}</li>
+                @endforeach
+            </ul>
+
+            {{-- Botão só aparece se houver mais de 5 --}}
+            @if($allBids->count() > 5)
+            <button id="toggle-bids"
+                style="background:#007bff; color:white; border:none; margin-top:10px;">
+                Show All Bids
+            </button>
+            @endif
             @else
             <p style="color:#999;">No bids yet.</p>
             @endif
@@ -201,6 +217,24 @@
             current = (current + 1) % imgs.length;
             showImg(current);
         }
+    }
+</script>
+
+{{-- All Bids --}}
+<script>
+    const btn = document.getElementById('toggle-bids');
+    if (btn) {
+        btn.addEventListener('click', () => {
+            const all = document.getElementById('all-bids');
+            const latest = document.getElementById('latest-bids');
+
+            const isHidden = all.style.display === 'none';
+
+            all.style.display = isHidden ? 'block' : 'none';
+            latest.style.display = isHidden ? 'none' : 'block';
+
+            btn.textContent = isHidden ? 'Show Less' : 'Show All Bids';
+        });
     }
 </script>
 
