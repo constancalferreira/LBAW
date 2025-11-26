@@ -37,7 +37,7 @@
     
     <div id="profile-preview" class="mt-2">
         @if($user->profile_image)
-            <img src="{{ $user->profile_image }}" alt="Profile Image" style="width:120px;height:120px;object-fit:cover;">
+            <img src="{{ $user->getProfileImage() }}" alt="Profile Image" style="width:120px;height:120px;object-fit:cover;">
         @endif
     </div>
 
