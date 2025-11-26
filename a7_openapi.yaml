@@ -9,10 +9,6 @@ servers:
   - url: http://127.0.0.1:8000
     description: Production server
 
-externalDocs:
-  description: Find more info here.
-  url: https://gitlab.up.pt/lbaw/lbaw2526/lbaw2542/-/wikis/home/%7Beap%7D
-
 tags:
   - name: 'M01: Authentication/Individual Profile'
   - name: 'M02: Auctions'
@@ -20,8 +16,10 @@ tags:
   - name: 'M04: Administration'
   - name: 'M05: Notifications'
   - name: 'M06: Reviews'
+  
 
 paths:
+  # ----------------- AUTHENTICATION / PROFILE -----------------
   /login:
     get:
       operationId: R101
@@ -31,7 +29,6 @@ paths:
       responses:
         '200':
           description: 'Ok. Show Log-in UI'
-
     post:
       operationId: R102
       summary: 'Login Action'
@@ -49,18 +46,14 @@ paths:
                       type: string
                     password:
                       type: string
-                  required:
-                    - email
-                    - password
+                  required: [email, password]
                 - type: object
                   properties:
                     username:
                       type: string
                     password:
                       type: string
-                  required:
-                    - username
-                    - password
+                  required: [username, password]
       responses:
         '302':
           description: 'Redirect after processing login credentials'
@@ -78,7 +71,7 @@ paths:
     post:
       operationId: R103
       summary: 'Logout Action'
-      description: 'Logout the current authenticated user. Access: USR, ADM, MOD'
+      description: 'Logout the current authenticated user. Access: USR, MOD, ADM'
       tags: ['M01: Authentication/Individual Profile']
       responses:
         '302':
@@ -93,16 +86,15 @@ paths:
     get:
       operationId: R104
       summary: 'Register Form'
-      description: 'Provide new user registration form. Access: PUB'
+      description: 'Provide registration form. Access: PUB'
       tags: ['M01: Authentication/Individual Profile']
       responses:
         '200':
           description: 'Show Sign-Up UI'
-
     post:
       operationId: R105
       summary: 'Register Action'
-      description: 'Process new user registration form. Access: PUB'
+      description: 'Process new user registration. Access: PUB'
       tags: ['M01: Authentication/Individual Profile']
       requestBody:
         required: true
@@ -111,22 +103,12 @@ paths:
             schema:
               type: object
               properties:
-                name:
-                  type: string
-                username:
-                  type: string
-                email:
-                  type: string
-                password:
-                  type: string
-                picture:
-                  type: string
-                  format: binary
-              required:
-                - name
-                - username
-                - email
-                - password
+                name: {type: string}
+                username: {type: string}
+                email: {type: string}
+                password: {type: string}
+                picture: {type: string, format: binary}
+              required: [name, username, email, password]
       responses:
         '302':
           description: 'Redirect after registration'
@@ -135,10 +117,8 @@ paths:
               schema:
                 type: string
               examples:
-                302Success:
-                  value: '/home'
-                302Failure:
-                  value: '/login'
+                302Success: {value: '/home'}
+                302Failure: {value: '/login'}
 
   /users/{user}:
     get:
@@ -151,8 +131,7 @@ paths:
           in: path
           required: true
           description: 'User ID or username'
-          schema:
-            type: string
+          schema: {type: string}
       responses:
         '200':
           description: 'Show User Profile'
@@ -161,37 +140,26 @@ paths:
               schema:
                 type: object
                 properties:
-                  username:
-                    type: string
-                  name:
-                    type: string
-                  creation_date:
-                    type: string
-                    format: date
-                  picture:
-                    type: string
-                    format: uri
-                  rating:
-                    type: integer
-                  status:
-                    type: string
+                  username: {type: string}
+                  name: {type: string}
+                  creation_date: {type: string, format: date}
+                  picture: {type: string, format: uri}
+                  rating: {type: integer}
+                  status: {type: string}
 
   /users/{user}/edit:
     get:
       operationId: R107
-      summary: 'View Edit User Profile'
+      summary: 'View Edit Profile UI'
       description: 'UI to edit profile. Access: OWN, MOD, ADM'
       tags: ['M01: Authentication/Individual Profile']
       parameters:
         - name: user
           in: path
           required: true
-          schema:
-            type: string
+          schema: {type: string}
       responses:
-        '200':
-          description: 'Show Edit User Profile UI'
-
+        '200': {description: 'Show Edit User Profile UI'}
     post:
       operationId: R108
       summary: 'Edit User Profile'
@@ -201,8 +169,7 @@ paths:
         - name: user
           in: path
           required: true
-          schema:
-            type: string
+          schema: {type: string}
       requestBody:
         required: true
         content:
@@ -210,67 +177,49 @@ paths:
             schema:
               type: object
               properties:
-                username:
-                  type: string
-                email:
-                  type: string
-                  format: email
-                picture:
-                  type: string
-                  format: uri
-              required:
-                - username
-                - email
+                username: {type: string}
+                email: {type: string, format: email}
+                picture: {type: string, format: uri}
+              required: [username, email]
       responses:
-        '200':
-          description: 'User profile successfully updated'
-        '400':
-          description: 'Invalid input data'
-        '403':
-          description: 'Forbidden - not allowed'
-        '404':
-          description: 'User not found'
+        '200': {description: 'User profile successfully updated'}
+        '400': {description: 'Invalid input data'}
+        '403': {description: 'Forbidden'}
+        '404': {description: 'User not found'}
 
+  # ----------------- AUCTIONS -----------------
   /auctions:
     get:
       operationId: R212
       summary: 'Search Auctions'
-      description: 'Search auctions by keywords or exact matches. Access: PUB'
+      description: 'Search auctions by keywords, title or owner. Access: PUB'
       tags: ['M02: Auctions']
       parameters:
         - in: query
           name: query
-          schema:
-            type: string
-          description: 'Keyword search in title/description'
+          schema: {type: string}
+          description: 'Keyword search'
         - in: query
           name: title
-          schema:
-            type: string
+          schema: {type: string}
           description: 'Exact title match'
         - in: query
           name: owner
-          schema:
-            type: string
+          schema: {type: string}
           description: 'Filter by owner'
         - in: query
           name: startPrice
-          schema:
-            type: number
-          description: 'Filter by minimum start price'
+          schema: {type: number}
         - in: query
           name: maxPrice
-          schema:
-            type: number
-          description: 'Filter by maximum price'
+          schema: {type: number}
         - in: query
           name: status
-          schema:
-            type: string
-          description: 'Auction status: Open, Closed, Canceled'
+          schema: {type: string}
+          description: 'Open, Closed, Canceled'
       responses:
         '200':
-          description: 'Success'
+          description: 'List of auctions'
           content:
             application/json:
               schema:
@@ -278,28 +227,37 @@ paths:
                 items:
                   type: object
                   properties:
-                    id:
-                      type: integer
-                    title:
-                      type: string
-                    description:
-                      type: string
-                    startDate:
-                      type: string
-                      format: date-time
-                    endDate:
-                      type: string
-                      format: date-time
-                    startPrice:
-                      type: number
-                    maxPrice:
-                      type: number
-                    curBid:
-                      type: number
-                    owner:
-                      type: string
-                    status:
-                      type: string
+                    id: {type: integer}
+                    title: {type: string}
+                    description: {type: string}
+                    startDate: {type: string, format: date-time}
+                    endDate: {type: string, format: date-time}
+                    startPrice: {type: number}
+                    maxPrice: {type: number}
+                    curBid: {type: number}
+                    owner: {type: string}
+                    status: {type: string}
+    post:
+      operationId: R213
+      summary: 'Create Auction'
+      description: 'Create a new auction. Access: USR'
+      tags: ['M02: Auctions']
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title: {type: string}
+                description: {type: string}
+                startPrice: {type: number}
+                maxPrice: {type: number}
+                endDate: {type: string, format: date-time}
+              required: [title, startPrice, endDate]
+      responses:
+        '201': {description: 'Auction created successfully'}
+        '400': {description: 'Invalid input'}
 
   /auctions/{auction}:
     get:
@@ -311,23 +269,20 @@ paths:
         - name: auction
           in: path
           required: true
-          schema:
-            type: integer
+          schema: {type: integer}
       responses:
-        '200':
-          description: 'Auction details'
-
+        '200': {description: 'Auction details'}
+        '404': {description: 'Auction not found'}
     patch:
       operationId: R214
-      summary: 'Update Auction'
-      description: 'Update auction details. Access: Owner, Admin'
+      summary: 'Edit Auction'
+      description: 'Update auction details. Access: Owner, ADM'
       tags: ['M02: Auctions']
       parameters:
         - name: auction
           in: path
           required: true
-          schema:
-            type: integer
+          schema: {type: integer}
       requestBody:
         required: true
         content:
@@ -335,33 +290,28 @@ paths:
             schema:
               type: object
               properties:
-                title:
-                  type: string
-                description:
-                  type: string
-                startPrice:
-                  type: number
-                maxPrice:
-                  type: number
-                endDate:
-                  type: string
-                  format: date-time
+                title: {type: string}
+                description: {type: string}
+                startPrice: {type: number}
+                maxPrice: {type: number}
+                endDate: {type: string, format: date-time}
       responses:
-        '200':
-          description: 'Auction successfully updated'
+        '200': {description: 'Auction updated'}
+        '400': {description: 'Invalid input'}
+        '403': {description: 'Forbidden'}
+        '404': {description: 'Auction not found'}
 
   /auctions/{auction}/bid:
     post:
       operationId: R211
       summary: 'Place Bid'
-      description: 'Place a bid on an auction. Access: USR'
+      description: 'Place a bid on auction. Access: USR'
       tags: ['M02: Auctions']
       parameters:
         - name: auction
           in: path
           required: true
-          schema:
-            type: integer
+          schema: {type: integer}
       requestBody:
         required: true
         content:
@@ -369,29 +319,56 @@ paths:
             schema:
               type: object
               properties:
-                amount:
-                  type: number
+                amount: {type: number}
+              required: [amount]
       responses:
-        '200':
-          description: 'Bid placed successfully'
+        '200': {description: 'Bid placed successfully'}
+        '400': {description: 'Invalid bid'}
+        '403': {description: 'Forbidden'}
 
   /auctions/{auction}/change:
     patch:
       operationId: R215
       summary: 'Change Auction Status'
-      description: 'Open or cancel an auction. Access: Owner, Admin'
+      description: 'Open or cancel auction. Access: Owner, ADM'
       tags: ['M02: Auctions']
       parameters:
         - name: auction
           in: path
           required: true
-          schema:
-            type: integer
+          schema: {type: integer}
+      responses:
+        '200': {description: 'Auction status updated'}
+        '403': {description: 'Forbidden'}
+        '404': {description: 'Auction not found'}
+
+  /auctions/{auction}/bids:
+    get:
+      operationId: R216
+      summary: 'View Auction Bid History'
+      description: 'Show all bids for an auction. Access: PUB'
+      tags: ['M02: Auctions']
+      parameters:
+        - name: auction
+          in: path
+          required: true
+          schema: {type: integer}
       responses:
         '200':
-          description: 'Auction status updated successfully'
+          description: 'List of bids'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    bidder: {type: string}
+                    amount: {type: number}
+                    date: {type: string, format: date-time}
+        '404': {description: 'Auction not found'}
 
-# ----------------- ADMIN USER MANAGEMENT -----------------
+  # ----------------- ADMIN USER MANAGEMENT -----------------
   /admin/users:
     get:
       operationId: R301
@@ -401,14 +378,10 @@ paths:
       parameters:
         - in: query
           name: page
-          schema:
-            type: integer
-          description: 'Page number for pagination'
+          schema: {type: integer}
         - in: query
           name: perPage
-          schema:
-            type: integer
-          description: 'Number of users per page'
+          schema: {type: integer}
       responses:
         '200':
           description: 'List of users'
@@ -419,71 +392,38 @@ paths:
                 items:
                   type: object
                   properties:
-                    id:
-                      type: integer
-                    username:
-                      type: string
-                    email:
-                      type: string
-                    name:
-                      type: string
-                    status:
-                      type: string
-                    role:
-                      type: string
-                    creation_date:
-                      type: string
-                      format: date-time
+                    id: {type: integer}
+                    username: {type: string}
+                    email: {type: string}
+                    name: {type: string}
+                    status: {type: string}
+                    role: {type: string}
+                    creation_date: {type: string, format: date-time}
 
   /admin/users/{user}:
     get:
       operationId: R302
       summary: 'View User Details'
-      description: 'Admin can view details of a specific user. Access: ADM'
+      description: 'Admin view user details. Access: ADM'
       tags: ['M04: Administration']
       parameters:
         - name: user
           in: path
           required: true
-          schema:
-            type: integer
+          schema: {type: integer}
       responses:
-        '200':
-          description: 'User details'
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  id:
-                    type: integer
-                  username:
-                    type: string
-                  name:
-                    type: string
-                  email:
-                    type: string
-                  status:
-                    type: string
-                  role:
-                    type: string
-                  creation_date:
-                    type: string
-                    format: date-time
-        '404':
-          description: 'User not found'
-
+        '200': {description: 'User details'}
+        '404': {description: 'User not found'}
     patch:
       operationId: R303
       summary: 'Edit User'
-      description: 'Admin can edit user information (role, status, name, email). Access: ADM'
+      description: 'Admin edit user information. Access: ADM'
       tags: ['M04: Administration']
       parameters:
         - name: user
           in: path
           required: true
-          schema:
-            type: integer
+          schema: {type: integer}
       requestBody:
         required: true
         content:
@@ -491,45 +431,31 @@ paths:
             schema:
               type: object
               properties:
-                name:
-                  type: string
-                email:
-                  type: string
-                  format: email
+                name: {type: string}
+                email: {type: string, format: email}
                 role:
                   type: string
                   enum: ['USR', 'MOD', 'ADM']
                 status:
                   type: string
                   enum: ['Active', 'Suspended', 'Banned']
-              required:
-                - role
-                - status
+              required: [role, status]
       responses:
-        '200':
-          description: 'User successfully updated'
-        '400':
-          description: 'Invalid input data'
-        '403':
-          description: 'Forbidden - not allowed'
-        '404':
-          description: 'User not found'
-
+        '200': {description: 'User updated'}
+        '400': {description: 'Invalid input'}
+        '403': {description: 'Forbidden'}
+        '404': {description: 'User not found'}
     delete:
       operationId: R304
       summary: 'Delete User'
-      description: 'Admin can delete a user. Access: ADM'
+      description: 'Admin delete user. Access: ADM'
       tags: ['M04: Administration']
       parameters:
         - name: user
           in: path
           required: true
-          schema:
-            type: integer
+          schema: {type: integer}
       responses:
-        '200':
-          description: 'User successfully deleted'
-        '403':
-          description: 'Forbidden - not allowed'
-        '404':
-          description: 'User not found'
+        '200': {description: 'User deleted'}
+        '403': {description: 'Forbidden'}
+        '404': {description: 'User not found'}
