@@ -160,7 +160,7 @@ paths:
           schema: {type: string}
       responses:
         '200': {description: 'Show Edit User Profile UI'}
-    post:
+    put:
       operationId: R108
       summary: 'Edit User Profile'
       description: 'Update user profile. Access: OWN, MOD, ADM'
@@ -301,6 +301,22 @@ paths:
         '403': {description: 'Forbidden'}
         '404': {description: 'Auction not found'}
 
+  /auctions/{auction}/edit:
+    get:
+      operationId: R217
+      summary: 'Edit Auction UI'
+      description: 'Show Auction edit UI. Access: OWN, MOD, ADM'
+      tags: ['M02: Auctions']
+      parameters:
+        - name: auction
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200': {description: 'Auction edit UI'}
+        '404': {description: 'Auction edit UI not found'}
+      
+
   /auctions/{auction}/bid:
     post:
       operationId: R211
@@ -399,6 +415,21 @@ paths:
                     status: {type: string}
                     role: {type: string}
                     creation_date: {type: string, format: date-time}
+
+  /admin/users/{user}/edit:
+    get:
+      operationId: R305
+      summary: 'View edit User'
+      description: 'Admin view edit User UI. Acess: ADM'
+      tags: ['M04: Administration']
+      parameters:
+        - name: user
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200': {description: 'User edit UI'}
+        '404': {description: 'User edit UI not found'}
 
   /admin/users/{user}:
     get:
