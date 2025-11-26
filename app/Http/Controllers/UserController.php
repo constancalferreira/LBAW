@@ -13,7 +13,8 @@ class UserController extends Controller
         // Load user's auctions and bids
         $user->load([
             'auctions',
-            'bids.auction' 
+            'bids.auction',
+            'reviewsReceived'
         ]);
 
         // Get only the latest bid per auction
@@ -21,8 +22,17 @@ class UserController extends Controller
             ->sortByDesc('date')          
             ->unique('id_auction')        
             ->values();                  
+        
+        $purchases = $user->bids->filter(function ($bid) {
+            $auction = $bid->auction;
+            if (!$auction) return false;
+                
+            $highestBidAmount = $auction->bids->max('amount');
+            return $auction->status === 'Closed' && $bid->amount == $highestBidAmount;
+        })->sortByDesc('auction.end_date')->values();
 
-        return view('pages.users.show', compact('user', 'latestBids'));
+
+        return view('pages.users.show', compact('user', 'latestBids', 'purchases'));
     }
 
 

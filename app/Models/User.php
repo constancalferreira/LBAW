@@ -124,9 +124,28 @@ class User extends Authenticatable
 
 
 
-
+    /**
+     * Get user's profile image
+     */
     public function getProfileImage() {
         return FileController::get('profile', $this->id);
+    }
+
+
+    /**
+     * Get the reviews where this user is the receiver (the profile owner).
+     */
+    public function reviewsReceived(): HasMany
+    {
+        return $this->hasMany(Review::class, 'id_receiver');
+    }
+
+    /**
+     * Get the reviews where this user is the sender.
+     */
+    public function reviewsSent(): HasMany
+    {
+        return $this->hasMany(Review::class, 'id_sender');
     }
 
 
