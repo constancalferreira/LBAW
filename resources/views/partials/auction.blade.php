@@ -18,7 +18,7 @@
             </span></label>
         </li>
         <li><label><span>Start Price: ${{ number_format($auction->start_price, 2) }}</span></label></li>
-        <li><label><span>Current Bid: ${{ number_format($auction->lastBid()?->amount ?? $auction->start_price, 2) }}</span></label></li>
+        <li><label><span>{{ $auction->lastBid()?->amount ? 'Current Bid: ' . number_format($auction->lastBid()->amount, 2) : 'No bids yet...'}}</span></label></li>
         <li>
             <label>
                 <span>Buy Now Price: 

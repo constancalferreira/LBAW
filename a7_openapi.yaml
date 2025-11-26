@@ -86,7 +86,7 @@ paths:
       summary: 'R103: Logout Action'
       description: 'Logout the current authenticated user. Access: USR, ADM, MOD' #ADM and MOD can logout an user
       tags:
-        - 'M01: Authentication and Individual Profile'
+        - 'M01: Authentication/Individual Profile'
       responses:
         '302':
           description: 'Redirect after processing logout.'
@@ -105,7 +105,7 @@ paths:
       summary: 'R104: Register Form'
       description: 'Provide new user registration form. Access: PUB'
       tags:
-        - 'M01: Authentication and Individual Profile'
+        - 'M01: Authentication/Individual Profile'
       responses:
         '200':
           description: 'Ok. Show Sign-Up UI'
@@ -115,7 +115,7 @@ paths:
       summary: 'R105: Register Action'
       description: 'Processes the new user registration form submission. Access: PUB'
       tags:
-        - 'M01: Authentication and Individual Profile'
+        - 'M01: Authentication/Individual Profile'
       requestBody:
         required: true
         content:
@@ -158,10 +158,17 @@ paths:
   /users/{username}:
     get:
       operationId: R106
-      summary: View User Profile
+      summary: 'R106: View User Profile'
       description: "Shows the user profile. Access: PUB"
       tags:
         - "M01: Authentication/Individual Profile"
+      parameters:
+        - name: username
+          in: path
+          required: true
+          description: "Username of the user"
+          schema:
+            type: string
       responses:
         '200':
           description: "OK - Show User Profile"
@@ -185,23 +192,38 @@ paths:
                   status:
                     type: string
 
+
   /users/{username}/edit:
     get:
       operationId: R107
-      summary: View Edit User Profile
+      summary: 'R107: View Edit User Profile'
       description: "Allows user to view the UI to edit their profile. Access: OWN, MOD, ADM"
       tags:
         - "M01: Authentication/Individual Profile"
+      parameters:
+        - name: username
+          in: path
+          required: true
+          description: "Username of the user to edit"
+          schema:
+            type: string
       responses:
         '200':
           description: "OK - Show Edit User Profile UI"
 
     post:
       operationId: R108
-      summary: Edit User Profile
+      summary: 'R108 Edit User Profile'
       description: "Allows user to edit their profile. Access: OWN, MOD, ADM"
       tags:
         - "M01: Authentication/Individual Profile"
+      parameters:
+        - name: username
+          in: path
+          required: true
+          description: "Username of the user to edit"
+          schema:
+            type: string
       requestBody:
         required: true
         content:
@@ -221,8 +243,8 @@ paths:
                   format: uri
                   description: "URL of the user's profile picture"
               required:
-                - name # the name cannot be null
-                - email # nor the email
+                - name
+                - email
       responses:
         '200':
           description: "OK - User profile successfully updated"
@@ -233,10 +255,11 @@ paths:
         '404':
           description: "Not Found - User does not exist"
 
+
   /home:
-    get: # Corrigido: 'get' precisa de 2 espaços de indentação em relação a '/home'
-      operationId: R110
-      summary: Homepage
+    get: 
+      operationId: R209
+      summary: 'R209: Homepage'
       description: 'Shows the homepage with active auction. Access PUB.'
       tags:
         - 'M02: Auctions'
@@ -245,23 +268,47 @@ paths:
           description: 'Ok Show homepage UI'
 
   /auction/{id}:
-    get: # Corrigido: 'get' precisa de 2 espaços de indentação em relação a '/auction/{id}'
-      operationId: R111
-      summary: Auction Details
+    get:
+      operationId: R210
+      summary: 'R210: Auction Details'
       description: 'Shows the auction details. Access PUB'
       tags:
-        - 'M02: Auction'
+        - 'M02: Auctions'
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: "Auction ID"
+          schema:
+            type: integer
       responses:
         '200':
           description: 'Ok Show Auction Details'
 
+
   /auction/{id}/bid:
-    # Esta rota está vazia, mantida assim, mas com a indentação correta da chave.
+    post:
+      operationId: R211
+      summary: 'R211: Place Bid'
+      description: 'The authenticated user places a bid. Access USR'
+      tags:
+        - 'M02: Auctions'
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: "Auction ID"
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: 'Ok Place the bid'
+
 
   /api/auction/full: # Full-Text Search
     get:
-      operationId: R202
-      summary: 'Full-Text Search Auctions'
+      operationId: R212
+      summary: 'R212: Full-Text Search Auctions'
       description: 'Searches auctions by keywords in title, owner, and optional filters. Access: PUB.'
       tags:
         - 'M02: Auctions'
@@ -335,8 +382,8 @@ paths:
 
   /api/auction/exact: # Exact Match Search
     get:
-      operationId: R203
-      summary: 'Exact Match Search Auctions'
+      operationId: R213
+      summary: 'R213: Exact Match Search Auctions'
       description: 'Searches auctions by exact field matches and optional filters. Access: PUB.'
       tags:
         - 'M02: Auctions'

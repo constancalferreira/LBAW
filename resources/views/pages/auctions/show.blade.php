@@ -17,7 +17,7 @@
             <a href="{{ route('auctions.edit', $auction->id) }}">
                 <button>Edit Auction</button>
             </a>
-            <form action="{{ route('auctions.destroy', $auction->id) }}" method="POST" class="inline-block"
+            <form action="{{ route('auctions.change', $auction->id) }}" method="POST" class="inline-block"
                 onsubmit="return confirm('Are you sure you want to cancel (delete) this auction?');">
                 @csrf
                 @method('DELETE')
@@ -117,7 +117,7 @@
             {{-- Current Bid --}}
             <h3 style="margin-top:20px;">Current Bid</h3>
             <div style="font-size:24px;">
-                {{ $currentBid ? "€ $currentBid" : "No bids yet" }}
+                {{ $auction->bids()->exists() ? "€ $auction->lastBid()" : "No bids yet" }}
             </div>
 
             {{-- Max Bid --}}

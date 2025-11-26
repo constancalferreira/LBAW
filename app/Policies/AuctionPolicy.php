@@ -23,11 +23,10 @@ class AuctionPolicy
 
     }
     // maybe later we can make some users not able to see certain auctions.
-    public function edit(User $user, Auction $auction)
+    public function changeState(User $user, Auction $auction)
     {
-        if($auction->bids()->empty()){
-            return Response::allow();
-        }
-        return Response::deny("Cannot edit because auction has bids already");
+        return $auction->lastBid()?->amount
+        ? Response::deny("Cannot delete because auction has bids already")
+        : Response::allow();
     }
 }

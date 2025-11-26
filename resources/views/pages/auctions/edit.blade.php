@@ -130,15 +130,15 @@
         <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded">Save Changes</button>
     </form>
     @if($auction->id)
-    <form action="{{ route('auctions.destroy', $auction->id) }}" method="POST" class="inline-block"
-        onsubmit="return confirm('Are you sure you want to cancel (delete) this auction?');">
-        @csrf
-        @method('DELETE')
+        <form action="{{ route('auctions.change', $auction->id) }}" method="POST" class="inline-block"
+            onsubmit="return confirm('{{ $auction->status == 'Open' ? 'Are you sure you want to temporarily close this auction?' : 'Are you sure you want to reopen your auction?' }}');">
+            @csrf
+            @method('PATCH')
 
-        <button type="submit" class="bg-red-600 text-white px-4 py-2 rounded">
-            Cancel Auction
-        </button>
-    </form>
+            <button type="submit" class="bg-red-600 text-white px-4 py-2 rounded">
+                {{ $auction->status == 'Open' ? 'Cancel Auction' : 'Reopen Auction' }}
+            </button>
+        </form>
     @endif
 </section>
 

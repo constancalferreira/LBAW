@@ -339,10 +339,28 @@ class AuctionController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Auction $auction)
+    public function change(Auction $auction)
     {
-        Gate::authorize('delete', $auction);
+        Gate::authorize('changeState', $auction);
+        $startDate = \Carbon\Carbon::parse($auction['start_date']);
+        if ($startDate->isPast()) {
+            $startDate = \Carbon\Carbon::now();
+        }
+        $auction['start_date'] = $startDate;    
+
+        if ($auction->status === 'Open') {
+            $auction->status = 'Canceled';
+        } elseif ($auction->status === 'Canceled') {
+            $auction->status = 'Open';
+        }
+
+        $auction->save(); 
+
+        return redirect()->route('auctions.show', $auction)
+                        ->with('success', 'Auction status updated successfully.');
     }
+
+    
 
 
     public function placeBid(Request $request, Auction $auction)
