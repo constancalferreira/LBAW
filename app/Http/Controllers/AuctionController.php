@@ -386,6 +386,13 @@ class AuctionController extends Controller
 
         $bid->save();
 
+        if($auction->max_price && $bid->amount >= $auction->max_price)
+        {
+            $auction->status = 'Closed';
+            $auction->save();
+        }
+        
+        
         return redirect()->route('auctions.show', $auction->id);
     }
 }

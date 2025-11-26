@@ -19,8 +19,8 @@ class BidPolicy
      */
     public function create(User $user, Bid $bid)
     {
-        $auction = $bid->auction;   
-        // O dono do leilão não pode dar bid
+        $auction = $bid->auction;
+
         if ($auction->id_user === $user->id) {
             return Response::deny('As the owner of the auction you cannot bid on it.');
         }
@@ -29,7 +29,11 @@ class BidPolicy
             return Response::deny('You just placed a bid. For now you are winning.');
         }
 
-        // Só pode dar bid se o leilão estiver aberto
-        return $auction->status === 'Open';
+        if($auction->status !== 'Open'){
+            return Response::deny('The auction is not open.');
+        }
+
+        return Response::allow();
     }
+
 }
