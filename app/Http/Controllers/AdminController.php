@@ -39,4 +39,28 @@ class AdminController extends Controller
         
         return view('pages.admin.panel', compact('userCount', 'adminStatus', 'users'));
     }
+
+    public function block(User $user)
+    {
+        if (!$this->isAdmin()) {
+            return $this->unauthorizedResponse();
+        }
+        
+        $user->status = 'Blocked'; 
+        $user->save();
+
+        return redirect()->route('admin.panel')->with('success', "User **{$user->name}** has been blocked.");
+    }
+
+    public function unblock(User $user)
+    {
+        if (!$this->isAdmin()) {
+            return $this->unauthorizedResponse();
+        }
+
+        $user->status = 'Active'; 
+        $user->save();
+
+        return redirect()->route('admin.panel')->with('success', "User **{$user->name}** has been unblocked.");
+    }
 }

@@ -97,4 +97,6 @@ Route::get('login/google/callback', [OAuthController::class, 'handleGoogleCallba
 
 Route::middleware('auth')->group(function () {
     Route::get('/admin/panel', [AdminController::class, 'showPanel'])->name('admin.panel'); 
+    Route::patch('/admin/users/{user}/block', [AdminController::class, 'block'])->name('admin.users.block');
+    Route::patch('/admin/users/{user}/unblock', [AdminController::class, 'unblock'])->name('admin.users.unblock');
 });
