@@ -38,13 +38,6 @@
         </div>
 
         <div class="mb-4">
-            <label for="start_date">Start Date:</label>
-            <input type="datetime-local" name="start_date" id="start_date"
-                value="{{ old('start_date', $auction->start_date->format('Y-m-d\TH:i')) }}"
-                class="px-3 py-2 border rounded w-full">
-        </div>
-
-        <div class="mb-4">
             <label for="end_date">End Date:</label>
             <input type="datetime-local" name="end_date" id="end_date"
                 value="{{ old('end_date', $auction->end_date->format('Y-m-d\TH:i')) }}"

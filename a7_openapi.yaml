@@ -6,7 +6,7 @@ info:
   description: 'Web Resources Specification (A7) for Bid n Buy'
 
 servers:
-  - url: / # Corrigido: URL do servidor deve ter um valor. Usado "/" como um valor padrão.
+  - url: http://127.0.0.1:8000
     description: Production server
 
 externalDocs:
@@ -25,20 +25,18 @@ paths:
   /login:
     get:
       operationId: R101
-      summary: 'R101: Login Form'
+      summary: 'Login Form'
       description: 'Provide login form. Access: PUB'
-      tags:
-        - 'M01: Authentication/Individual Profile'
+      tags: ['M01: Authentication/Individual Profile']
       responses:
         '200':
           description: 'Ok. Show Log-in UI'
 
     post:
       operationId: R102
-      summary: 'R102: Login Action'
-      description: 'Processes the login form submission. Access: PUB'
-      tags:
-        - 'M01: Authentication/Individual Profile'
+      summary: 'Login Action'
+      description: 'Processes login form submission. Access: PUB'
+      tags: ['M01: Authentication/Individual Profile']
       requestBody:
         required: true
         content:
@@ -54,7 +52,6 @@ paths:
                   required:
                     - email
                     - password
-
                 - type: object
                   properties:
                     username:
@@ -64,58 +61,49 @@ paths:
                   required:
                     - username
                     - password
-
       responses:
         '302':
-          description: 'Redirect after processing the login credentials.'
+          description: 'Redirect after processing login credentials'
           headers:
             Location:
               schema:
                 type: string
               examples:
                 302Success:
-                  description: 'Successful authentication. Redirect to user profile.'
-                  value: '/home' # Go to home after loggin in
+                  value: '/home'
                 302Error:
-                  description: 'Failed authentication. Redirect to login form.'
                   value: '/login'
 
   /logout:
     post:
       operationId: R103
-      summary: 'R103: Logout Action'
-      description: 'Logout the current authenticated user. Access: USR, ADM, MOD' #ADM and MOD can logout an user
-      tags:
-        - 'M01: Authentication/Individual Profile'
+      summary: 'Logout Action'
+      description: 'Logout the current authenticated user. Access: USR, ADM, MOD'
+      tags: ['M01: Authentication/Individual Profile']
       responses:
         '302':
-          description: 'Redirect after processing logout.'
+          description: 'Redirect after logout'
           headers:
             Location:
               schema:
                 type: string
-              examples:
-                302Success:
-                  description: 'Successful logout. Redirect to login form.'
-                  value: '/home' #Go to homepage after loggin out(?)
+              example: '/home'
 
   /register:
     get:
       operationId: R104
-      summary: 'R104: Register Form'
+      summary: 'Register Form'
       description: 'Provide new user registration form. Access: PUB'
-      tags:
-        - 'M01: Authentication/Individual Profile'
+      tags: ['M01: Authentication/Individual Profile']
       responses:
         '200':
-          description: 'Ok. Show Sign-Up UI'
+          description: 'Show Sign-Up UI'
 
     post:
       operationId: R105
-      summary: 'R105: Register Action'
-      description: 'Processes the new user registration form submission. Access: PUB'
-      tags:
-        - 'M01: Authentication/Individual Profile'
+      summary: 'Register Action'
+      description: 'Process new user registration form. Access: PUB'
+      tags: ['M01: Authentication/Individual Profile']
       requestBody:
         required: true
         content:
@@ -125,11 +113,11 @@ paths:
               properties:
                 name:
                   type: string
-                password:
+                username:
                   type: string
                 email:
                   type: string
-                username:
+                password:
                   type: string
                 picture:
                   type: string
@@ -139,39 +127,35 @@ paths:
                 - username
                 - email
                 - password
-
       responses:
         '302':
-          description: 'Redirect after processing the new user information.'
+          description: 'Redirect after registration'
           headers:
             Location:
               schema:
                 type: string
               examples:
                 302Success:
-                  description: 'Successful authentication. Redirect to Homepage'
-                  value: '/home' #Not sure about this
+                  value: '/home'
                 302Failure:
-                  description: 'Failed authentication. Redirect to login form.'
                   value: '/login'
 
-  /users/{username}:
+  /users/{user}:
     get:
       operationId: R106
-      summary: 'R106: View User Profile'
-      description: "Shows the user profile. Access: PUB"
-      tags:
-        - "M01: Authentication/Individual Profile"
+      summary: 'View User Profile'
+      description: 'Shows user profile. Access: PUB'
+      tags: ['M01: Authentication/Individual Profile']
       parameters:
-        - name: username
+        - name: user
           in: path
           required: true
-          description: "Username of the user"
+          description: 'User ID or username'
           schema:
             type: string
       responses:
         '200':
-          description: "OK - Show User Profile"
+          description: 'Show User Profile'
           content:
             application/json:
               schema:
@@ -192,36 +176,31 @@ paths:
                   status:
                     type: string
 
-
-  /users/{username}/edit:
+  /users/{user}/edit:
     get:
       operationId: R107
-      summary: 'R107: View Edit User Profile'
-      description: "Allows user to view the UI to edit their profile. Access: OWN, MOD, ADM"
-      tags:
-        - "M01: Authentication/Individual Profile"
+      summary: 'View Edit User Profile'
+      description: 'UI to edit profile. Access: OWN, MOD, ADM'
+      tags: ['M01: Authentication/Individual Profile']
       parameters:
-        - name: username
+        - name: user
           in: path
           required: true
-          description: "Username of the user to edit"
           schema:
             type: string
       responses:
         '200':
-          description: "OK - Show Edit User Profile UI"
+          description: 'Show Edit User Profile UI'
 
     post:
       operationId: R108
-      summary: 'R108 Edit User Profile'
-      description: "Allows user to edit their profile. Access: OWN, MOD, ADM"
-      tags:
-        - "M01: Authentication/Individual Profile"
+      summary: 'Edit User Profile'
+      description: 'Update user profile. Access: OWN, MOD, ADM'
+      tags: ['M01: Authentication/Individual Profile']
       parameters:
-        - name: username
+        - name: user
           in: path
           required: true
-          description: "Username of the user to edit"
           schema:
             type: string
       requestBody:
@@ -233,200 +212,65 @@ paths:
               properties:
                 username:
                   type: string
-                  description: "Change username"
                 email:
                   type: string
                   format: email
-                  description: "User's email address"
                 picture:
                   type: string
                   format: uri
-                  description: "URL of the user's profile picture"
               required:
-                - name
+                - username
                 - email
       responses:
         '200':
-          description: "OK - User profile successfully updated"
+          description: 'User profile successfully updated'
         '400':
-          description: "Bad Request - Invalid input data"
+          description: 'Invalid input data'
         '403':
-          description: "Forbidden - User not allowed to edit this profile"
+          description: 'Forbidden - not allowed'
         '404':
-          description: "Not Found - User does not exist"
+          description: 'User not found'
 
-
-  /home:
-    get: 
-      operationId: R209
-      summary: 'R209: Homepage'
-      description: 'Shows the homepage with active auction. Access PUB.'
-      tags:
-        - 'M02: Auctions'
-      responses:
-        '200':
-          description: 'Ok Show homepage UI'
-
-  /auction/{id}:
-    get:
-      operationId: R210
-      summary: 'R210: Auction Details'
-      description: 'Shows the auction details. Access PUB'
-      tags:
-        - 'M02: Auctions'
-      parameters:
-        - name: id
-          in: path
-          required: true
-          description: "Auction ID"
-          schema:
-            type: integer
-      responses:
-        '200':
-          description: 'Ok Show Auction Details'
-
-
-  /auction/{id}/bid:
-    post:
-      operationId: R211
-      summary: 'R211: Place Bid'
-      description: 'The authenticated user places a bid. Access USR'
-      tags:
-        - 'M02: Auctions'
-      parameters:
-        - name: id
-          in: path
-          required: true
-          description: "Auction ID"
-          schema:
-            type: integer
-      responses:
-        '200':
-          description: 'Ok Place the bid'
-
-
-  /api/auction/full: # Full-Text Search
+  /auctions:
     get:
       operationId: R212
-      summary: 'R212: Full-Text Search Auctions'
-      description: 'Searches auctions by keywords in title, owner, and optional filters. Access: PUB.'
-      tags:
-        - 'M02: Auctions'
-
+      summary: 'Search Auctions'
+      description: 'Search auctions by keywords or exact matches. Access: PUB'
+      tags: ['M02: Auctions']
       parameters:
         - in: query
           name: query
-          description: Keyword or phrase to search inside auction titles and descriptions
           schema:
             type: string
-          required: false
-
-        - in: query
-          name: owner
-          description: Filter by owner's name
-          schema:
-            type: string
-          required: false
-
-        - in: query
-          name: startPrice
-          description: Filter by minimum start price
-          schema:
-            type: number
-          required: false
-
-        - in: query
-          name: maxPrice
-          description: Filter by maximum price
-          schema:
-            type: number
-          required: false
-
-        - in: query
-          name: status
-          description: Filter by auction status (Open, Closed, Canceled)
-          schema:
-            type: string
-          required: false
-
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  type: object
-                  properties:
-                    id:
-                      type: integer
-                    title:
-                      type: string
-                    description:
-                      type: string
-                    startDate:
-                      type: string
-                    endDate:
-                      type: string
-                    startPrice:
-                      type: number
-                    maxPrice:
-                      type: number
-                    curBid:
-                      type: number
-                    owner:
-                      type: string
-                    status:
-                      type: string
-
-  /api/auction/exact: # Exact Match Search
-    get:
-      operationId: R213
-      summary: 'R213: Exact Match Search Auctions'
-      description: 'Searches auctions by exact field matches and optional filters. Access: PUB.'
-      tags:
-        - 'M02: Auctions'
-
-      parameters:
+          description: 'Keyword search in title/description'
         - in: query
           name: title
-          description: Exact name of the auction
           schema:
             type: string
-          required: false
-
+          description: 'Exact title match'
         - in: query
           name: owner
-          description: Exact match for the owner name
           schema:
             type: string
-          required: false
-
+          description: 'Filter by owner'
         - in: query
           name: startPrice
-          description: Exact match for start price
           schema:
             type: number
-          required: false
-
+          description: 'Filter by minimum start price'
         - in: query
           name: maxPrice
-          description: Exact match for maximum price
           schema:
             type: number
-          required: false
-
+          description: 'Filter by maximum price'
         - in: query
           name: status
-          description: Exact match for auction status (Open, Closed, Canceled)
           schema:
             type: string
-          required: false
-
+          description: 'Auction status: Open, Closed, Canceled'
       responses:
         '200':
-          description: Success
+          description: 'Success'
           content:
             application/json:
               schema:
@@ -442,8 +286,10 @@ paths:
                       type: string
                     startDate:
                       type: string
+                      format: date-time
                     endDate:
                       type: string
+                      format: date-time
                     startPrice:
                       type: number
                     maxPrice:
@@ -454,3 +300,246 @@ paths:
                       type: string
                     status:
                       type: string
+
+  /auctions/{auction}:
+    get:
+      operationId: R210
+      summary: 'Auction Details'
+      description: 'Show auction details. Access: PUB'
+      tags: ['M02: Auctions']
+      parameters:
+        - name: auction
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: 'Auction details'
+
+    patch:
+      operationId: R214
+      summary: 'Update Auction'
+      description: 'Update auction details. Access: Owner, Admin'
+      tags: ['M02: Auctions']
+      parameters:
+        - name: auction
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                description:
+                  type: string
+                startPrice:
+                  type: number
+                maxPrice:
+                  type: number
+                startDate:
+                  type: string
+                  format: date-time
+                endDate:
+                  type: string
+                  format: date-time
+      responses:
+        '200':
+          description: 'Auction successfully updated'
+
+  /auctions/{auction}/bid:
+    post:
+      operationId: R211
+      summary: 'Place Bid'
+      description: 'Place a bid on an auction. Access: USR'
+      tags: ['M02: Auctions']
+      parameters:
+        - name: auction
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                amount:
+                  type: number
+      responses:
+        '200':
+          description: 'Bid placed successfully'
+
+  /auctions/{auction}/change:
+    patch:
+      operationId: R215
+      summary: 'Change Auction Status'
+      description: 'Open or cancel an auction. Access: Owner, Admin'
+      tags: ['M02: Auctions']
+      parameters:
+        - name: auction
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: 'Auction status updated successfully'
+
+  /auctions:
+    get:
+      operationId: R212
+      summary: 'Search Auctions'
+      description: 'Search auctions by keywords or exact matches. Access: PUB'
+      tags: ['M02: Auctions']
+      parameters:
+        - in: query
+          name: query
+          schema:
+            type: string
+          description: 'Keyword search in title/description'
+        - in: query
+          name: title
+          schema:
+            type: string
+          description: 'Exact title match'
+        - in: query
+          name: owner
+          schema:
+            type: string
+          description: 'Filter by owner'
+        - in: query
+          name: startPrice
+          schema:
+            type: number
+          description: 'Filter by minimum start price'
+        - in: query
+          name: maxPrice
+          schema:
+            type: number
+          description: 'Filter by maximum price'
+        - in: query
+          name: status
+          schema:
+            type: string
+          description: 'Auction status: Open, Closed, Canceled'
+      responses:
+        '200':
+          description: 'Success'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                    title:
+                      type: string
+                    description:
+                      type: string
+                    startDate:
+                      type: string
+                      format: date-time
+                    endDate:
+                      type: string
+                      format: date-time
+                    startPrice:
+                      type: number
+                    maxPrice:
+                      type: number
+                    curBid:
+                      type: number
+                    owner:
+                      type: string
+                    status:
+                      type: string
+
+    post:
+      operationId: R216
+      summary: 'Create Auction'
+      description: 'Create a new auction. Access: Authenticated Users'
+      tags: ['M02: Auctions']
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                  description: 'Title of the auction'
+                description:
+                  type: string
+                  description: 'Description of the auction item'
+                startPrice:
+                  type: number
+                  description: 'Starting price'
+                maxPrice:
+                  type: number
+                  description: 'Maximum price'
+                startDate:
+                  type: string
+                  format: date-time
+                  description: 'Start date/time'
+                endDate:
+                  type: string
+                  format: date-time
+                  description: 'End date/time'
+                categoryId:
+                  type: integer
+                  description: 'Category ID of the auction'
+                itemAttributes:
+                  type: array
+                  description: 'Optional attributes for the auction item'
+                  items:
+                    type: object
+                    properties:
+                      title:
+                        type: string
+                      description:
+                        type: string
+              required:
+                - title
+                - description
+                - startPrice
+                - startDate
+                - endDate
+                - categoryId
+      responses:
+        '201':
+          description: 'Auction created successfully'
+        '400':
+          description: 'Invalid input data'
+        '401':
+          description: 'Unauthorized'
+
+  /auctions/{auction}/edit:
+    get:
+      operationId: R217
+      summary: 'View My Auction'
+      description: 'Show the auction details for the owner to edit. Access: Owner'
+      tags: ['M02: Auctions']
+      parameters:
+        - name: auction
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: 'Show auction edit UI'
+        '403':
+          description: 'Forbidden – Not the owner'
+        '404':
+          description: 'Auction not found'

@@ -117,8 +117,9 @@
             {{-- Current Bid --}}
             <h3 style="margin-top:20px;">Current Bid</h3>
             <div style="font-size:24px;">
-                {{ $auction->bids()->exists() ? "€ $auction->lastBid()" : "No bids yet" }}
+                {{ $auction->lastBid()?->amount ? '€ '.$auction->lastBid()?->amount : 'No bids yet' }}
             </div>
+
 
             {{-- Max Bid --}}
             <h4 style="margin-top:20px;">Maximum Bid</h4>
