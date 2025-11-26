@@ -15,6 +15,7 @@ use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\OAuthController;
 
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\AdminController;
 
 // Home
 Route::get('/', [AuctionController::class, 'index'])->name('home');
@@ -95,5 +96,5 @@ Route::get('login/google', [OAuthController::class, 'redirectToGoogle'])->name('
 Route::get('login/google/callback', [OAuthController::class, 'handleGoogleCallback']);
 
 Route::middleware('auth')->group(function () {
-    Route::get('/admin/panel', [UserController::class, 'showPanel'])->name('admin.panel'); 
+    Route::get('/admin/panel', [AdminController::class, 'showPanel'])->name('admin.panel'); 
 });

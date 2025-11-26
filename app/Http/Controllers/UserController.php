@@ -74,16 +74,4 @@ class UserController extends Controller
 
         return redirect()->route('users.show', $user)->with('success', 'User updated successfully.');
     }
-
-    public function showPanel(){
-    $users = User::all(); 
-
-    $userCount = $users->count();
-    $adminStatus = 'Yes'; 
-
-    return view('pages.admin.panel', compact('userCount', 'adminStatus', 'users'));
-}
-
-
-
 }

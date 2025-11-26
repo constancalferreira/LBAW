@@ -23,7 +23,6 @@
                                     <th>Username</th>
                                     <th>Email</th>
                                     <th>Status</th>
-                                    <th>Created On</th>
                                     <th>Actions</th>
                                 </tr>
                             </thead>
@@ -34,7 +33,6 @@
                                     <td><a href="{{ route('users.show', $user->id) }}">{{ $user->username }}</a></td>
                                     <td>{{ $user->email }}</td>
                                     <td>{{ $user->status ?? 'Active' }}</td>
-                                    <td>{{ optional($user->creation_date)->format('Y-m-d') }}</td>
                                     <td>
                                         <a href="{{ route('users.edit', $user->id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
                                     </td>
