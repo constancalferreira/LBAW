@@ -18,12 +18,12 @@
                 <button>Edit Auction</button>
             </a>
             <form action="{{ route('auctions.change', $auction->id) }}" method="POST" class="inline-block"
-                onsubmit="return confirm('Are you sure you want to cancel (delete) this auction?');">
+                onsubmit="return confirm('{{ $auction->status == 'Open' ? 'Are you sure you want to temporarily close this auction?' : 'Are you sure you want to reopen your auction?' }}');">
                 @csrf
                 @method('PATCH')
 
                 <button type="submit" class="bg-red-600 text-white px-4 py-2 rounded">
-                    Cancel Auction
+                    {{ $auction->status == 'Open' ? 'Cancel Auction' : 'Reopen Auction' }}
                 </button>
             </form>
             @else
