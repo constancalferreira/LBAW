@@ -256,6 +256,7 @@ class AuctionController extends Controller
         Gate::authorize('update', $auction);
 
         $data = $request->validate([
+            // Auction
             'title' => 'required|string|max:255',
             'description' => 'nullable|string',
             'start_price' => 'required|numeric|min:1',
@@ -281,7 +282,7 @@ class AuctionController extends Controller
         ]);
 
         /* ----------------------------------------------------
-        * 1. Atualizar Auction 
+        * 1. Atualizar Auction
         * ---------------------------------------------------- */
         $auction->update([
             'title'       => $data['title'],
@@ -302,67 +303,74 @@ class AuctionController extends Controller
         ]);
 
         /* ----------------------------------------------------
-        * 3. Remover imagens
+        * 3. Imagens
         * ---------------------------------------------------- */
+        // Remover imagens
         if ($request->filled('remove_images')) {
-            Image::whereIn('id', $request->remove_images)->delete();
+            $item->images()->whereIn('id', $request->remove_images)->delete();
         }
 
-        /* ----------------------------------------------------
-        * 4. Atualizar imagens existentes
-        * ---------------------------------------------------- */
+        // Atualizar imagens existentes
         if ($request->hasFile('images')) {
             foreach ($request->images as $id => $file) {
-                if ($img = Image::find($id)) {
+                $img = $item->images()->find($id);
+                if ($img) {
                     $img->image_ref = FileController::store($file, 'auction');
                     $img->save();
                 }
             }
         }
 
-        /* ----------------------------------------------------
-        * 5. Novas imagens max 10
-        * ---------------------------------------------------- */
+        // Adicionar novas imagens (até máximo 10)
         $existingImages = $item->images()->count();
         if ($request->hasFile('new_images')) {
             foreach ($request->new_images as $file) {
                 if ($existingImages >= 10) break;
-
                 $item->images()->create([
                     'image_ref' => FileController::store($file, 'auction'),
                     'date' => now(),
                 ]);
-
                 $existingImages++;
             }
         }
 
         /* ----------------------------------------------------
-        * 6. Remover atributos
+        * 4. Atributos
         * ---------------------------------------------------- */
-        if ($request->filled('remove_attributes')) {
-            Attribute::whereIn('id', $request->remove_attributes)->delete();
-        }
-
-        /* ----------------------------------------------------
-        * 7. Atualizar atributos existentes
-        * ---------------------------------------------------- */
+        // Atualizar atributos existentes (ignorando os marcados para remoção)
         if ($request->filled('attributes')) {
-            foreach ($request->attributes as $id => $attrData) {
-                Attribute::where('id', $id)->update($attrData);
+            foreach ($request->attributes as $attrId => $attrData) {
+                if (in_array($attrId, $request->remove_attributes ?? [])) continue;
+
+                $attribute = Attribute::where('id', $attrId)
+                                    ->where('id_item', $item->id)
+                                    ->first();
+
+                if ($attribute) {
+                    $attribute->update([
+                        'title' => $attrData['title'] ?? $attribute->title,
+                        'description' => $attrData['description'] ?? $attribute->description,
+                    ]);
+                }
             }
         }
 
-        /* ----------------------------------------------------
-        * 8. Novos atributos
-        * ---------------------------------------------------- */
-        $existingAttrs = $item->attributes()->count();
+
+        // Remover atributos
+        if ($request->filled('remove_attributes')) {
+            $item->attributes()->whereIn('id', $request->remove_attributes)->delete();
+        }
+
+        // Adicionar novos atributos (até máximo 10)
+        $existingCount = $item->attributes()->count();
         if ($request->filled('new_attributes')) {
             foreach ($request->new_attributes as $attrData) {
-                if ($existingAttrs >= 10) break;
-
-                $item->attributes()->create($attrData);
-                $existingAttrs++;
+                if ($existingCount >= 10) break;
+                $item->attributes()->create([
+                    'title' => $attrData['title'] ?? null,
+                    'description' => $attrData['description'] ?? null,
+                ]);
+                $existingCount++;
             }
         }
 
@@ -370,6 +378,8 @@ class AuctionController extends Controller
             ->route('auctions.show', $auction->id)
             ->with('success', 'Auction updated successfully.');
     }
+
+
 
 
 
@@ -395,6 +405,16 @@ class AuctionController extends Controller
 
         return redirect()->route('auctions.show', $auction)
                         ->with('success', 'Auction status updated successfully.');
+    }
+
+    public function destroy(Auction $auction)
+    {
+        Gate::authorize('delete', $auction);
+
+        $auction->delete();
+
+        return redirect()->route('users.show', $auction->id_user)
+                        ->with('success', 'Auction deleted successfully');
     }
 
     

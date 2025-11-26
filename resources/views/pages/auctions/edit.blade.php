@@ -132,6 +132,15 @@
                 {{ $auction->status == 'Open' ? 'Cancel Auction' : 'Reopen Auction' }}
             </button>
         </form>
+        <form action="{{ route('auctions.destroy', $auction->id) }}" method="POST" class="inline-block"
+            onsubmit="return confirm('Are you sure you want to delete this auction permanantly');">
+            @csrf
+            @method('DELETE')
+
+            <button type="submit" class="bg-red-600 text-white px-4 py-2 rounded">
+                Delete Auction
+            </button>
+        </form>
     @endif
 </section>
 
