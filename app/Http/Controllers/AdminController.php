@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Routing\Controller; 
+use Illuminate\Support\Facades\Hash;
 
 class AdminController extends Controller
 {
@@ -38,6 +39,52 @@ class AdminController extends Controller
         $adminStatus = 'Yes'; 
         
         return view('pages.admin.panel', compact('userCount', 'adminStatus', 'users'));
+    }
+
+    public function createUserForm()
+    {
+        if (!$this->isAdmin()) {
+            return $this->unauthorizedResponse();
+        }
+        
+        return view('pages.admin.createuser');
+    }
+
+    public function storeNewUser(Request $request)
+    {
+        if (!$this->isAdmin()) {
+            return $this->unauthorizedResponse();
+        }
+        
+        $request->validate([
+            'name'      => 'required|string|max:250',
+            'username'  => 'required|string|max:250|unique:users',
+            'email'     => 'required|email|max:250|unique:users',
+            'address'   => 'required|string|max:250',
+            'picture'   => 'nullable|image|mimes:png,jpg,jpeg,gif|max:4096',
+            'password'  => 'required|min:8|confirmed',
+        ]);
+
+        $fileName = null;
+
+        if ($request->hasFile('picture') && $request->file('picture')->isValid()) {
+            $fileName = FileController::store($request->file('picture'), 'profile');
+        } else {
+            $fileName = FileController::$default;
+        }
+
+        $user = User::create([
+            'name'     => $request->name,
+            'username' => $request->username,
+            'email'    => $request->email,
+            'address'  => $request->address,
+            'picture'  => $fileName, 
+            'password' => Hash::make($request->password),
+            'status'   => 'Active',
+        ]);
+
+        return redirect()->route('admin.panel')
+            ->with('success', "New user **{$user->name}** has been successfully created (Status: Active).");
     }
 
     public function block(User $user)

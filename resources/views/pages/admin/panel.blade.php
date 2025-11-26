@@ -6,6 +6,8 @@
 
     <h2> Registered Users</h2>
 
+    <a href="{{ route('admin.users.create') }}" >Create New User</a>
+
     @if($userCount > 0)
         @foreach($users as $user)
             @include('partials.adminusers', ['user' => $user])
