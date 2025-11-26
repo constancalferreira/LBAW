@@ -27,18 +27,30 @@ class AdminController extends Controller
     }
 
 
-    public function showPanel()
+    public function showPanel(Request $request) 
     {
         if (!$this->isAdmin()) {
             return $this->unauthorizedResponse();
         }
         
-        $users = User::all(); 
+        $query = $request->input('query'); 
+        
+        $users = User::query();
+
+        if ($query) {
+            $users->where(function ($q) use ($query) {
+                $q->where('name', 'ILIKE', "%{$query}%")
+                  ->orWhere('username', 'ILIKE', "%{$query}%")
+                  ->orWhere('email', 'ILIKE', "%{$query}%");
+            });
+        }
+        
+        $users = $users->orderBy('id', 'asc')->get(); 
         
         $userCount = $users->count();
-        $adminStatus = 'Yes'; 
+        $adminStatus = 'Yes';
         
-        return view('pages.admin.panel', compact('userCount', 'adminStatus', 'users'));
+        return view('pages.admin.panel', compact('userCount', 'adminStatus', 'users', 'query'));
     }
 
     public function createUserForm()
