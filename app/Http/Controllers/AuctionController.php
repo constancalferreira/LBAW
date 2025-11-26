@@ -22,7 +22,7 @@ class AuctionController extends Controller
      */
     public function index(Request $request)
     {
-        $query = \App\Models\Auction::with('user');
+        $query = Auction::with('user');
 
         $search = trim($request->input('search'));
         $advanced = $request->boolean('advanced');
@@ -259,14 +259,19 @@ class AuctionController extends Controller
             'description' => 'nullable|string',
             'start_price' => 'required|numeric|min:1',
             'max_price' => 'nullable|numeric|min:1',
-            'start_date' => 'required|date',
             'end_date' => 'required|date|after:start_date',
             'category_id' => 'required|exists:category,id',
+
+            // Item
             'item_name' => 'required|string|max:255',
             'item_condition' => 'required|string|max:255',
+
+            // Imagens
             'new_images.*' => 'nullable|image|max:4096',
             'images.*' => 'nullable|image|max:4096',
             'remove_images' => 'nullable|array',
+
+            // Atributos
             'remove_attributes' => 'nullable|array',
             'attributes.*.title' => 'nullable|string|max:255',
             'attributes.*.description' => 'nullable|string|max:255',
@@ -274,90 +279,97 @@ class AuctionController extends Controller
             'new_attributes.*.description' => 'nullable|string|max:255',
         ]);
 
-        // Ajustar start_date se estiver no passado
-        $startDate = \Carbon\Carbon::parse($data['start_date']);
-        if ($startDate->isPast()) {
-            $startDate = \Carbon\Carbon::now();
-        }
-        $data['start_date'] = $startDate;
-
-        // Atualizar Auction
-        $auction->update($data + ['id_category' => $request->category_id]);
-
-        // Atualizar ou criar Item
-        $item = $auction->item ?? $auction->item()->create([
-            'name' => $request->item_name,
-            'condition' => $request->item_condition,
+        /* ----------------------------------------------------
+        * 1. Atualizar Auction 
+        * ---------------------------------------------------- */
+        $auction->update([
+            'title'       => $data['title'],
+            'description' => $data['description'],
+            'start_price' => $data['start_price'],
+            'max_price'   => $data['max_price'],
+            'end_date'    => $data['end_date'],
+            'id_category' => $data['category_id'],
         ]);
 
+        /* ----------------------------------------------------
+        * 2. Atualizar Item
+        * ---------------------------------------------------- */
+        $item = $auction->item;
         $item->update([
-            'name' => $request->item_name,
-            'condition' => $request->item_condition,
+            'name' => $data['item_name'],
+            'condition' => $data['item_condition'],
         ]);
 
-        // Remover imagens
+        /* ----------------------------------------------------
+        * 3. Remover imagens
+        * ---------------------------------------------------- */
         if ($request->filled('remove_images')) {
-            \App\Models\Image::whereIn('id', $request->remove_images)->delete();
+            Image::whereIn('id', $request->remove_images)->delete();
         }
 
-        // Atualizar imagens existentes
+        /* ----------------------------------------------------
+        * 4. Atualizar imagens existentes
+        * ---------------------------------------------------- */
         if ($request->hasFile('images')) {
-            foreach ($request->file('images') as $id => $file) {
-                if ($file->isValid() && $img = \App\Models\Image::find($id)) {
-                    $imageData = file_get_contents($file->getRealPath());
-                    if ($imageData) { // garante que não envia nulo
-                        $img->image = 'data:image/jpeg;base64,' . base64_encode($imageData);
-                        $img->save();
-                    }
+            foreach ($request->images as $id => $file) {
+                if ($img = Image::find($id)) {
+                    $img->image_ref = FileController::store($file, 'auction');
+                    $img->save();
                 }
             }
         }
 
-        // Adicionar novas imagens (limite 10)
+        /* ----------------------------------------------------
+        * 5. Novas imagens max 10
+        * ---------------------------------------------------- */
         $existingImages = $item->images()->count();
         if ($request->hasFile('new_images')) {
-            foreach ($request->file('new_images') as $file) {
+            foreach ($request->new_images as $file) {
                 if ($existingImages >= 10) break;
-                if ($file->isValid()) {
-                    $imageData = file_get_contents($file->getRealPath());
-                    if ($imageData) {
-                        $item->images()->create([
-                            'image_ref' => 'data:image/jpeg;base64,' . base64_encode($imageData),
-                            'date' => now(),
-                        ]);
-                        $existingImages++;
-                    }
-                }
+
+                $item->images()->create([
+                    'image_ref' => FileController::store($file, 'auction'),
+                    'date' => now(),
+                ]);
+
+                $existingImages++;
             }
         }
 
-        // Remover atributos
+        /* ----------------------------------------------------
+        * 6. Remover atributos
+        * ---------------------------------------------------- */
         if ($request->filled('remove_attributes')) {
-            \App\Models\Attribute::whereIn('id', $request->remove_attributes)->delete();
+            Attribute::whereIn('id', $request->remove_attributes)->delete();
         }
 
-        // Atualizar atributos existentes
+        /* ----------------------------------------------------
+        * 7. Atualizar atributos existentes
+        * ---------------------------------------------------- */
         if ($request->filled('attributes')) {
             foreach ($request->attributes as $id => $attrData) {
-                if ($attr = \App\Models\Attribute::find($id)) {
-                    $attr->update($attrData);
-                }
+                Attribute::where('id', $id)->update($attrData);
             }
         }
 
-        // Adicionar novos atributos (limite 10)
+        /* ----------------------------------------------------
+        * 8. Novos atributos
+        * ---------------------------------------------------- */
         $existingAttrs = $item->attributes()->count();
         if ($request->filled('new_attributes')) {
             foreach ($request->new_attributes as $attrData) {
                 if ($existingAttrs >= 10) break;
+
                 $item->attributes()->create($attrData);
                 $existingAttrs++;
             }
         }
 
-        return redirect()->route('auctions.show', $auction->id)
+        return redirect()
+            ->route('auctions.show', $auction->id)
             ->with('success', 'Auction updated successfully.');
     }
+
 
 
     /**
