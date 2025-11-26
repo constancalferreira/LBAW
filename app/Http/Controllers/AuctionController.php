@@ -27,7 +27,7 @@ class AuctionController extends Controller
         $search = trim($request->input('search'));
         $advanced = $request->boolean('advanced');
 
-        // Advanced ranges
+        // Advanced fields
         $minStart = $request->input('min_start_price');
         $maxStart = $request->input('max_start_price');
         $minMax   = $request->input('min_max_price');
@@ -35,25 +35,51 @@ class AuctionController extends Controller
         $minBid   = $request->input('min_current_bid');
         $maxBid   = $request->input('max_current_bid');
 
-        /* -----------------------------------
-        * FULL-TEXT SEARCH (GIN index)
-        * ----------------------------------- */
+        /* ---------------------------------------------------
+        * DETECTA SE O ADVANCED TEM ALGUM FILTRO
+        * --------------------------------------------------- */
+        $advancedHasFilters =
+            ($minStart !== null && $minStart !== '') ||
+            ($maxStart !== null && $maxStart !== '') ||
+            ($minMax   !== null && $minMax   !== '') ||
+            ($maxMax   !== null && $maxMax   !== '') ||
+            ($minBid   !== null && $minBid   !== '') ||
+            ($maxBid   !== null && $maxBid   !== '');
+
+        /* ---------------------------------------------------
+        * EXACT MATCH SEARCH (quando advanced=true mas vazio)
+        * --------------------------------------------------- */
+        if ($advanced && !$advancedHasFilters) {
+
+            if ($search) {
+                $query
+                    ->where('title', '=', $search)
+                    ->orWhere('description', '=', $search);
+            }
+
+            $query->orderBy('end_date', 'asc');
+            return view('pages.auctions.index', ['auctions' => $query->get()]);
+        }
+
+        /* ---------------------------------------------------
+        * FULL-TEXT SEARCH (GIN)
+        * --------------------------------------------------- */
         if ($search) {
-            // Usa o tsvector já indexado (auction_search)
-            $tsquery = implode(' & ', array_map(function ($w) {
-                return $w . ':*';
-            }, explode(' ', strtolower($search))));
+            $tsquery = implode(' & ', array_map(
+                fn($w) => $w . ':*',
+                explode(' ', strtolower($search))
+            ));
 
             $query
                 ->whereRaw("tsvectors @@ to_tsquery('english', ?)", [$tsquery])
                 ->orderByRaw("ts_rank(tsvectors, to_tsquery('english', ?)) DESC", [$tsquery])
-                ->orderBy('end_date', 'asc'); // fallback natural
+                ->orderBy('end_date', 'asc');
         }
 
-        /* -----------------------------------
-        * ADVANCED SEARCH
-        * ----------------------------------- */
-        if ($advanced) {
+        /* ---------------------------------------------------
+        * ADVANCED SEARCH (only when filters exist)
+        * --------------------------------------------------- */
+        if ($advanced && $advancedHasFilters) {
 
             if ($minStart !== null && $minStart !== '') {
                 $query->where('start_price', '>=', floatval($minStart));
@@ -77,7 +103,6 @@ class AuctionController extends Controller
                 });
             }
 
-            // Subquery da highest bid para filtrar current bid
             if ($minBid || $maxBid) {
                 $query->where(function ($q) use ($minBid, $maxBid) {
 
@@ -98,17 +123,16 @@ class AuctionController extends Controller
             }
         }
 
-        /* -----------------------------------
-        * ORDER BY DEFAULT (no search)
-        * end_date (uses BRIN index)
-        * ----------------------------------- */
+        /* ORDER BY DEFAULT */
         if (!$search) {
             $query->orderBy('end_date', 'asc');
         }
 
-        $auctions = $query->get();
-        return view('pages.auctions.index', compact('auctions'));
+        return view('pages.auctions.index', [
+            'auctions' => $query->get()
+        ]);
     }
+
 
     /**
      * Show the form for creating a new resource.
@@ -392,7 +416,7 @@ class AuctionController extends Controller
             $auction->save();
         }
         
-        
+
         return redirect()->route('auctions.show', $auction->id);
     }
 }
