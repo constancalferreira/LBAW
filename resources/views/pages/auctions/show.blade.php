@@ -45,14 +45,14 @@
             {{-- IMAGES --}}
             <div style="margin-top:20px;">
                 @if(optional($auction->item)->images && collect($auction->item->images)->count() > 0)
-                @php $images = collect($auction->item->images); @endphp
-                <div id="carousel-wrapper" style="position:relative; width:100%; max-width:450px;">
-                    @foreach($images as $index => $img)
-                    <img src="{{ $img->image_ref }}"
-                        class="carousel-img"
-                        data-index="{{ $index }}"
-                        @if($index !==0) style="display:none;" @endif>
-                    @endforeach
+                    @php $images = collect($auction->item->images); @endphp
+                    <div id="carousel-wrapper" style="position:relative; width:100%; max-width:450px;">
+                        @foreach($images as $index => $img)
+                            <img src="{{ $img->url }}"
+                                 class="carousel-img"
+                                 data-index="{{ $index }}"
+                                  @if($index !== 0) style="display:none;" @endif>
+                        @endforeach
 
                     @if($images->count() > 1)
                     <button id="prevImg" style="position:absolute; left:0; top:50%; transform:translateY(-50%); background:#ddd;">◀</button>

@@ -42,9 +42,7 @@
         <a href="#mypurchases" class="button">My Purchases</a>     
         <a href="#following" class="button">Following</a>        
         <button style="background-color:blue">Add Credit </button>
-        <a href="{{ route('auctions.create') }}">
-            <button style="background-color:orange">Start New Auction</button>
-        </a>
+        <a href="{{ route('auctions.create') }}" style="background-color:orange" class="button">Start New Auction</a>
 
     </div>
     @endif

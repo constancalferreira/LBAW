@@ -6,9 +6,14 @@ use App\Models\Auction;
 use App\Models\Bid;
 use App\Models\Item;
 use App\Models\User;
+use App\Models\Category;
+use App\Models\Image;
+use App\Http\Controllers\FileController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Auth;
+
 
 class AuctionController extends Controller
 {
@@ -106,78 +111,51 @@ class AuctionController extends Controller
     }
 
     /**
-     *  Cria auction
+     * Show the form for creating a new resource.
      */
-    public function create()
-    {
-        $auction = new Auction();
-        $auction->item = null; // impede erros no blade
-        $auction->start_date = now();
-        $auction->end_date = now()->addDay();
+    public function create(){
+        $categories = Category::all();
 
-        return view('pages.auctions.edit', compact('auction'));
+        return view('pages.auctions.create',['categories' => $categories]);
     }
 
     /**
      *  Guarda auction.
      */
-    public function store(Request $request)
-    {
-        $data = $request->validate([
+    public function store(Request $request){
+        $validated = $request->validate([
             'title' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'start_price' => 'required|numeric|min:1',
-            'max_price' => 'nullable|numeric|min:1',
-            'start_date' => 'required|date',
-            'end_date' => 'required|date|after:start_date',
-            'category_id' => 'required|exists:category,id',
+            'description' => 'required|string',
             'item_name' => 'required|string|max:255',
-            'item_condition' => 'required|string|max:255',
-            'new_images.*' => 'nullable|image|max:4096',
+            'condition' => 'required|string',
+            'start_price' => 'required|numeric|min:0.01',
+            'max_price' => 'nullable|numeric|min:' . ($request->input('start_price') + 0.01),            
+            'end_date' => 'required|date|after:start_date',
+            'id_category' => 'required|exists:category,id',
+            'files' => 'required|array|max:10', 
+            'files.*' => 'file|mimes:' . implode(',', FileController::$systemTypes['auction']) . '|max:5120',
             'new_attributes.*.title' => 'nullable|string|max:255',
             'new_attributes.*.description' => 'nullable|string|max:255',
         ]);
 
-        // Ajustar start_date se estiver no passado
-        $startDate = \Carbon\Carbon::parse($data['start_date']);
-        if ($startDate->isPast()) {
-            $startDate = \Carbon\Carbon::now();
-        }
-        $data['start_date'] = $startDate;
+        $item = new Item();
+        $item->name = $validated['item_name'];
+        $item->condition = $validated['condition'];
+        $item->save();
 
-        // Criar Item primeiro
-        $item = Item::create([
-            'name' => $data['item_name'],
-            'condition' => $data['item_condition'],
-        ]);
+        $item_id = $item->id;
+        $uploadedFiles = $request->file('files');
 
-        // Agora criar Auction com id_item
-        $auction = Auction::create([
-            'title' => $data['title'],
-            'description' => $data['description'] ?? null,
-            'start_price' => $data['start_price'],
-            'max_price' => $data['max_price'] ?? null,
-            'start_date' => $data['start_date'],
-            'end_date' => $data['end_date'],
-            'id_category' => $data['category_id'],
-            'id_user' => auth()->id(),
-            'id_item' => $item->id,
-        ]);
+        foreach ($uploadedFiles as $file) {
+            $fileName = FileController::store($file, 'auction'); 
 
-        // Imagens
-        if ($request->hasFile('new_images')) {
-            foreach ($request->file('new_images') as $file) {
-                $imageData = file_get_contents($file->getRealPath());
-                if ($imageData) {
-                    $item->images()->create([
-                        'image_ref' => 'data:image/jpeg;base64,' . base64_encode($imageData),
-                        'date' => now(),
-                    ]);
-                }
-            }
+            $image = new Image();
+            $image->image_ref = $fileName;
+            $image->id_item = $item_id;
+            $image->date = now(); 
+            $image->save();
         }
 
-        // Atributos
         if ($request->filled('new_attributes')) {
             foreach ($request->new_attributes as $attr) {
                 $item->attributes()->create([
@@ -187,8 +165,22 @@ class AuctionController extends Controller
             }
         }
 
-        return redirect()->route('auctions.show', $auction->id)
-            ->with('success', 'Auction created successfully.');
+        $auction = new Auction();
+        $auction->title = $validated['title'];
+        $auction->description = $validated['description'];
+
+        $auction->start_date = now();
+        $auction->end_date = $validated['end_date'];
+        
+        $auction->start_price = $validated['start_price'];
+        $auction->max_price = $validated['max_price'];
+        $auction->id_user = Auth::id();
+        $auction->id_item = $item->id;
+        $auction->id_category = $validated['id_category'];
+        $auction->save();
+
+        return redirect()->route('users.show', Auth::id())
+                         ->with('success', 'Auction "' . $auction->title . '" successfully created');
     }
 
 

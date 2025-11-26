@@ -63,17 +63,16 @@ Route::controller(RegisterController::class)->group(function () {
 Route::get('/users/{user}', [App\Http\Controllers\UserController::class, 'show'])->name('users.show');
 
 
-//auctions
-
+// Auctions (public view + authenticated actions)
 Route::controller(AuctionController::class)->group(function () {
+    Route::get('/auctions/create', 'create')->name('auctions.create')->middleware('auth'); 
     Route::get('/auctions', 'index')->name('auctions.index');
+    Route::get('/auctions/{auction}', 'show')->name('auctions.show');
 });
 
-
+//Post method for bidding
 Route::middleware('auth')->controller(AuctionController::class)->group(function () {
-    Route::get('/auctions/create', 'create')->name('auctions.create');
     Route::post('/auctions', 'store')->name('auctions.store');
-
     Route::pattern('auction', '[0-9]+');
     Route::get('/auctions/{auction}/edit', 'edit')->name('auctions.edit');
     Route::patch('/auctions/{auction}', 'update')->name('auctions.update');

@@ -16,6 +16,7 @@ class FileController extends Controller
     static $systemTypes = [
         'profile' => ['png', 'jpg', 'jpeg', 'gif'],
         'post' => ['mp3', 'mp4', 'gif', 'png', 'jpg', 'jpeg'],
+        'auction' => ['png', 'jpg', 'jpeg', 'gif'],
     ];
 
 
@@ -37,6 +38,8 @@ class FileController extends Controller
             case 'post':
                 // other models
                 break;
+            case 'auction':
+                return null;
             }
 
         return $fileName;
