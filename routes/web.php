@@ -94,3 +94,6 @@ Route::middleware(['auth'])->group(function () {
 Route::get('login/google', [OAuthController::class, 'redirectToGoogle'])->name('login.google');
 Route::get('login/google/callback', [OAuthController::class, 'handleGoogleCallback']);
 
+Route::middleware('auth')->group(function () {
+    Route::get('/admin/panel', [UserController::class, 'showPanel'])->name('admin.panel'); 
+});
