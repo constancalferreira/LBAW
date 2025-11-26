@@ -179,10 +179,9 @@ class AuctionController extends Controller
         $auction->id_category = $validated['id_category'];
         $auction->save();
 
-        return redirect()->route('users.show', Auth::id())
+        return redirect()->route('auctions.show', $auction->id)
                          ->with('success', 'Auction "' . $auction->title . '" successfully created');
     }
-
 
     /**
      * Display the specified auction.
