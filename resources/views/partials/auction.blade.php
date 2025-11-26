@@ -1,55 +1,46 @@
-<article class="card auction">
-    <header>
-        <h2>
-            <a href="{{ route('auctions.show', $auction->id) }}">
+<article class="card auction rounded-lg shadow p-4 mb-4
+    {{ $auction->status === 'Closed' ? 'opacity-70 bg-gray-50' : 'bg-white' }}">
+     
+    <header class="mb-2">
+        <h2 class="text-xl font-semibold">
+            <a href="{{ route('auctions.show', $auction->id) }}" class="hover:underline">
                 {{ $auction->title }}
             </a>
         </h2>
     </header>
 
-    <ul>
-        <li><label><span>{{ Str::limit($auction->description, 100) }}</span></label></li>
+    <ul class="text-gray-700 mb-2 space-y-1">
+        <li>{{ Str::limit($auction->description, 100) }}</li>
         <li>
-            <label><span>
-                Seller: 
-                <a href="{{ route('users.show', $auction->user->id) }}">
-                    {{ $auction->user->username ?? $auction->user->name }}
-                </a>
-            </span></label>
+            Seller: 
+            <a href="{{ route('users.show', $auction->user->id) }}" class="text-blue-500 hover:underline">
+                {{ $auction->user->username ?? $auction->user->name }}
+            </a>
         </li>
-        <li><label><span>Start Price: ${{ number_format($auction->start_price, 2) }}</span></label></li>
-        <li><label><span>{{ $auction->lastBid()?->amount ? 'Current Bid: ' . number_format($auction->lastBid()->amount, 2) : 'No bids yet...'}}</span></label></li>
+        <li>Start Price: ${{ number_format($auction->start_price, 2) }}</li>
         <li>
-            <label>
-                <span>Buy Now Price: 
-                    @if ($auction->max_price)
-                        ${{ number_format($auction->max_price, 2) }}
-                    @else 
-                        None
-                    @endif
-                </span>
-            </label>
+            {{ $auction->lastBid()?->amount ? 'Current Bid: $' . number_format($auction->lastBid()->amount, 2) : 'No bids yet...' }}
         </li>
-        <li><label><span>Ends at: {{ \Carbon\Carbon::parse($auction->end_date)->format('d M Y H:i') }}</span></label></li>
+        <li>
+            Buy Now Price: {{ $auction->max_price ? '$' . number_format($auction->max_price, 2) : 'None' }}
+        </li>
+        <li>Ends at: {{ \Carbon\Carbon::parse($auction->end_date)->format('d M Y H:i') }}</li>
     </ul>
-    <p>
-        <span class="status 
-            @if ($auction->status === 'Open')
-                open
-            @elseif ($auction->status === 'Scheduled')
-                scheduled 
-            @else
-                closed 
-            @endif
-        ">
-            {{ $auction->status }}
-        </span>
-    </p>
 
-    <!--If editable field was passed (see users.show) and a user is logged and the owner is the logged user... -->
-    @if(isset($editable) && $editable && auth()->check() && auth()->id() === $auction->id_user)
-        <a href="{{ route('auctions.edit', $auction->id) }}">
-            <button>Edit Auction</button>
-        </a>
-    @endif
-</article>
+    {{-- Status emphasized --}}
+        <p class="font-bold text-lg mb-2
+            {{ $auction->status === 'Open' ? 'text-green-600' : ($auction->status === 'Canceled' ? 'text-yellow-600' : 'text-red-600') }}">
+            {{ $auction->status }}
+        </p>
+
+        {{-- Edit button if Open or Canceled --}}
+        @if(isset($editable) && $editable && auth()->check() && auth()->id() === $auction->id_user && in_array($auction->status, ['Open', 'Canceled']))
+            <a href="{{ route('auctions.edit', $auction->id) }}">
+                <button class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 transition">
+                    Edit Auction
+                </button>
+            </a>
+        @endif
+    </article>
+</a>
+

@@ -453,6 +453,31 @@ CREATE TRIGGER attribute_before_insert
 BEFORE INSERT ON attribute
 FOR EACH ROW EXECUTE FUNCTION trg_attribute_before_insert();
 
+-- 6) Enforce business rule: when setting auction.start_date ensure it's not in past (if user attempts creation)
+CREATE OR REPLACE FUNCTION trg_auction_start_date_check()
+RETURNS TRIGGER LANGUAGE plpgsql AS $$
+BEGIN
+  -- Only enforce the start_date rule if:
+  -- 1. Status is 'Open'
+  -- 2. start_date is being changed
+  -- 3. There are no bids yet
+  IF NEW.status = 'Open' AND NEW.start_date <> OLD.start_date THEN
+    IF EXISTS (SELECT 1 FROM bid WHERE id_auction = NEW.id) THEN
+      RAISE EXCEPTION 'Cannot change start_date: auction already has bids.';
+    ELSIF NEW.start_date < now() - interval '1 second' THEN
+      RAISE EXCEPTION 'An open auction start_date (%) cannot be in the past.', NEW.start_date;
+    END IF;
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER auction_start_date_before_ins_up
+BEFORE INSERT OR UPDATE ON auction
+FOR EACH ROW EXECUTE FUNCTION trg_auction_start_date_check();
+
+
+
 -- 7) Prevent bids on non-Open auctions
 CREATE OR REPLACE FUNCTION trg_bid_check_auction_open()
 RETURNS TRIGGER LANGUAGE plpgsql AS $$
