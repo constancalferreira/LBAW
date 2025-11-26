@@ -343,9 +343,6 @@ paths:
                   type: number
                 maxPrice:
                   type: number
-                startDate:
-                  type: string
-                  format: date-time
                 endDate:
                   type: string
                   format: date-time
@@ -394,46 +391,27 @@ paths:
         '200':
           description: 'Auction status updated successfully'
 
-  /auctions:
+# ----------------- ADMIN USER MANAGEMENT -----------------
+  /admin/users:
     get:
-      operationId: R212
-      summary: 'Search Auctions'
-      description: 'Search auctions by keywords or exact matches. Access: PUB'
-      tags: ['M02: Auctions']
+      operationId: R301
+      summary: 'List Users'
+      description: 'Admin can list all users. Access: ADM'
+      tags: ['M04: Administration']
       parameters:
         - in: query
-          name: query
+          name: page
           schema:
-            type: string
-          description: 'Keyword search in title/description'
+            type: integer
+          description: 'Page number for pagination'
         - in: query
-          name: title
+          name: perPage
           schema:
-            type: string
-          description: 'Exact title match'
-        - in: query
-          name: owner
-          schema:
-            type: string
-          description: 'Filter by owner'
-        - in: query
-          name: startPrice
-          schema:
-            type: number
-          description: 'Filter by minimum start price'
-        - in: query
-          name: maxPrice
-          schema:
-            type: number
-          description: 'Filter by maximum price'
-        - in: query
-          name: status
-          schema:
-            type: string
-          description: 'Auction status: Open, Closed, Canceled'
+            type: integer
+          description: 'Number of users per page'
       responses:
         '200':
-          description: 'Success'
+          description: 'List of users'
           content:
             application/json:
               schema:
@@ -443,32 +421,69 @@ paths:
                   properties:
                     id:
                       type: integer
-                    title:
+                    username:
                       type: string
-                    description:
+                    email:
                       type: string
-                    startDate:
-                      type: string
-                      format: date-time
-                    endDate:
-                      type: string
-                      format: date-time
-                    startPrice:
-                      type: number
-                    maxPrice:
-                      type: number
-                    curBid:
-                      type: number
-                    owner:
+                    name:
                       type: string
                     status:
                       type: string
+                    role:
+                      type: string
+                    creation_date:
+                      type: string
+                      format: date-time
 
-    post:
-      operationId: R216
-      summary: 'Create Auction'
-      description: 'Create a new auction. Access: Authenticated Users'
-      tags: ['M02: Auctions']
+  /admin/users/{user}:
+    get:
+      operationId: R302
+      summary: 'View User Details'
+      description: 'Admin can view details of a specific user. Access: ADM'
+      tags: ['M04: Administration']
+      parameters:
+        - name: user
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: 'User details'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  username:
+                    type: string
+                  name:
+                    type: string
+                  email:
+                    type: string
+                  status:
+                    type: string
+                  role:
+                    type: string
+                  creation_date:
+                    type: string
+                    format: date-time
+        '404':
+          description: 'User not found'
+
+    patch:
+      operationId: R303
+      summary: 'Edit User'
+      description: 'Admin can edit user information (role, status, name, email). Access: ADM'
+      tags: ['M04: Administration']
+      parameters:
+        - name: user
+          in: path
+          required: true
+          schema:
+            type: integer
       requestBody:
         required: true
         content:
@@ -476,70 +491,45 @@ paths:
             schema:
               type: object
               properties:
-                title:
+                name:
                   type: string
-                  description: 'Title of the auction'
-                description:
+                email:
                   type: string
-                  description: 'Description of the auction item'
-                startPrice:
-                  type: number
-                  description: 'Starting price'
-                maxPrice:
-                  type: number
-                  description: 'Maximum price'
-                startDate:
+                  format: email
+                role:
                   type: string
-                  format: date-time
-                  description: 'Start date/time'
-                endDate:
+                  enum: ['USR', 'MOD', 'ADM']
+                status:
                   type: string
-                  format: date-time
-                  description: 'End date/time'
-                categoryId:
-                  type: integer
-                  description: 'Category ID of the auction'
-                itemAttributes:
-                  type: array
-                  description: 'Optional attributes for the auction item'
-                  items:
-                    type: object
-                    properties:
-                      title:
-                        type: string
-                      description:
-                        type: string
+                  enum: ['Active', 'Suspended', 'Banned']
               required:
-                - title
-                - description
-                - startPrice
-                - startDate
-                - endDate
-                - categoryId
+                - role
+                - status
       responses:
-        '201':
-          description: 'Auction created successfully'
+        '200':
+          description: 'User successfully updated'
         '400':
           description: 'Invalid input data'
-        '401':
-          description: 'Unauthorized'
+        '403':
+          description: 'Forbidden - not allowed'
+        '404':
+          description: 'User not found'
 
-  /auctions/{auction}/edit:
-    get:
-      operationId: R217
-      summary: 'View My Auction'
-      description: 'Show the auction details for the owner to edit. Access: Owner'
-      tags: ['M02: Auctions']
+    delete:
+      operationId: R304
+      summary: 'Delete User'
+      description: 'Admin can delete a user. Access: ADM'
+      tags: ['M04: Administration']
       parameters:
-        - name: auction
+        - name: user
           in: path
           required: true
           schema:
             type: integer
       responses:
         '200':
-          description: 'Show auction edit UI'
+          description: 'User successfully deleted'
         '403':
-          description: 'Forbidden – Not the owner'
+          description: 'Forbidden - not allowed'
         '404':
-          description: 'Auction not found'
+          description: 'User not found'
