@@ -57,6 +57,11 @@ class LoginController extends Controller
             // Redirect the user to their intended destination (default: /cards).
             return redirect()->intended(route('auctions.index'));
         }
+
+        if (Auth::guard('admin')->attempt($credentials, $request->filled('remember'))) {
+            $request->session()->regenerate();
+            return redirect()->intended(route('auctions.index'));
+        }
  
         // Authentication failed: return back with an error message.
         return back()->withErrors([

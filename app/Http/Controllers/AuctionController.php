@@ -216,7 +216,6 @@ class AuctionController extends Controller
             ->with('success', 'Auction "' . $auction->title . '" successfully created');
     }
 
-
     /**
      * Display the specified auction.
      */

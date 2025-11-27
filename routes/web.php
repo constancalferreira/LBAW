@@ -15,6 +15,7 @@ use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\OAuthController;
 
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\AdminController;
 
 // Home
 Route::get('/', [AuctionController::class, 'index'])->name('home');
@@ -77,3 +78,12 @@ Route::middleware(['auth'])->group(function () {
 Route::get('login/google', [OAuthController::class, 'redirectToGoogle'])->name('login.google');
 Route::get('login/google/callback', [OAuthController::class, 'handleGoogleCallback']);
 
+Route::middleware('auth:admin')->group(function () {
+    Route::get('/admin/panel', [AdminController::class, 'showPanel'])->name('admin.panel');
+    Route::get('/admin/users/create', [AdminController::class, 'createUserForm'])->name('admin.users.create');
+    Route::post('/admin/users', [AdminController::class, 'storeNewUser'])->name('admin.users.store');
+    Route::patch('/admin/users/{user}/block', [AdminController::class, 'block'])->name('admin.users.block');
+    Route::patch('/admin/users/{user}/unblock', [AdminController::class, 'unblock'])->name('admin.users.unblock');
+    Route::delete('/admin/users/{user}/delete', [AdminController::class, 'delete'])->name('admin.users.delete');
+    Route::get('/admin/{admin}', [AdminController::class, 'show'])->name('admin.show');
+});

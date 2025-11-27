@@ -721,7 +721,7 @@ EXECUTE FUNCTION trg_transfer_bid_amount_on_close();
 -- =========================
 
 INSERT INTO users (name, password, email, username, picture, creation_date, credit, rating, address, status) VALUES
-('Alice Silva', '$2y$12$r/zQy0Au8od2jeWBL2mHf.f2YgibGT8ZN.BXrVPe2kGAf592p4omy', 'alice.silva@example.com', 'alice.silva', NULL, now(), 1500, 4.5, 'Rua das Flores, 123, Lisboa', 'Active'),
+('Alice Silva', '$2y$12$r/zQy0Au8od2jeWBL2mHf.f2YgibGT8ZN.BXrVPe2kGAf592p4omy', 'alice.silva@example.com', 'alice.silva', NULL, now(), 1500, 4.5, 'Rua das Flores, 123, Lisboa', 'Active'), --pass1
 ('Bruno Costa', '$2y$12$ZEUILRgbGMXxD9fcBzQwuO/NPgdT4LxQii4uHQXQuI.MEP4PrkmLS', 'bruno.costa@example.com', 'bruno.costa', NULL, now(), 1200, 4.0, 'Av. da Liberdade, 45, Lisboa', 'Active'),
 ('Carla Pereira', '$2y$12$2G5C0j34467rlj8U.IRHueEYWaPqeszhNZun1vPkrTg0BtFZ0nxtS', 'carla.pereira@example.com', 'carla.pereira', NULL, now(), 1300, 3.8, 'Rua do Carmo, 89, Porto', 'Active'),
 ('Diogo Fernandes', '$2y$12$PJeQScdcs5d0WLAI1yhkLOpu/nvanDVkgSCpRyEMRZU.kMEs8jVRK', 'diogo.fernandes@example.com', 'diogo.fernandes', NULL, now(), 1400, 4.2, 'Rua 5 de Outubro, 200, Faro', 'Active'),
@@ -734,9 +734,9 @@ INSERT INTO users (name, password, email, username, picture, creation_date, cred
 
 
 INSERT INTO administrator (name, password, email, username, picture, creation_date, role) VALUES
-('Ana Carvalho', '$2y$12$4gmTWXTNOgoOLISaMLxvo.1obpjB3ATPnymUCe4RzHTBTvYuCDele', 'ana.carvalho@example.com', 'ana.carvalho', NULL, now(), 'SuperAdmin'),
-('Bruno Nunes', '$2y$12$7Yj490fCYgPb9NRzC1ojq.wnEQCU1azbmTq8UlzHl3MOZB/dugspe', 'bruno.nunes@example.com', 'bruno.nunes', NULL, now(), 'Moderator'),
-('Carla Ribeiro', '$2y$12$d50mosJWGPnVpzJfeKNXeO353XbNL55k1PN47jhqEKdY7cCtJpSLe', 'carla.ribeiro@example.com', 'carla.ribeiro', NULL, now(), 'Moderator');
+('Ana Carvalho', '$2y$12$1/8YiEfMZTd7fud4FzQFq.thGinjnB6hTZg87zy6pPsdhUiib/lF.', 'ana.carvalho@example.com', 'ana.carvalho', NULL, now(), 'SuperAdmin'), --admin1
+('Bruno Nunes', '$2y$12$TSHeoRTtsYVva2pp1vcwB.BoTPT/AtqZurAqoM3ZPdRCDf5cDaV7.', 'bruno.nunes@example.com', 'bruno.nunes', NULL, now(), 'Moderator'),
+('Carla Ribeiro', '$2y$12$hLtOsk5M4yBoI85TaNHJBO7Srm/VqoMIXpdOLG/PMLTzo/Dvgunui', 'carla.ribeiro@example.com', 'carla.ribeiro', NULL, now(), 'Moderator');
 
 
 

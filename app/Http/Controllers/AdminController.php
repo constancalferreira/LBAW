@@ -1,0 +1,146 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\User; 
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Routing\Controller; 
+use Illuminate\Support\Facades\Hash;
+
+class AdminController extends Controller
+{
+
+    public function show($admin)
+    {
+        $admin = \App\Models\Administrator::findOrFail($admin);
+        return view('pages.admin.show', compact('admin'));
+    }
+
+
+    private function isAdmin(): bool
+    {
+        if (!Auth::check()) {
+            return false;
+        }
+
+        $userId = Auth::id();
+        return DB::table('administrator')->where('id', $userId)->exists();
+    }
+    
+    private function unauthorizedResponse()
+    {
+        return redirect('/')->with('error', 'You do not have administrative privileges.');
+    }
+
+
+    public function showPanel(Request $request) 
+    {
+        if (!$this->isAdmin()) {
+            return $this->unauthorizedResponse();
+        }
+        
+        $query = $request->input('query'); 
+        
+        $users = User::query();
+
+        if ($query) {
+            $users->where(function ($q) use ($query) {
+                $q->where('name', 'ILIKE', "%{$query}%")
+                  ->orWhere('username', 'ILIKE', "%{$query}%")
+                  ->orWhere('email', 'ILIKE', "%{$query}%");
+            });
+        }
+        
+        $users = $users->orderBy('id', 'asc')->get(); 
+        
+        $userCount = $users->count();
+        $adminStatus = 'Yes';
+        
+        return view('pages.admin.panel', compact('userCount', 'adminStatus', 'users', 'query'));
+    }
+
+    public function createUserForm()
+    {
+        if (!$this->isAdmin()) {
+            return $this->unauthorizedResponse();
+        }
+        
+        return view('pages.admin.createuser');
+    }
+
+    public function storeNewUser(Request $request)
+    {
+        if (!$this->isAdmin()) {
+            return $this->unauthorizedResponse();
+        }
+        
+        $request->validate([
+            'name'      => 'required|string|max:250',
+            'username'  => 'required|string|max:250|unique:users',
+            'email'     => 'required|email|max:250|unique:users',
+            'address'   => 'required|string|max:250',
+            'picture'   => 'nullable|image|mimes:png,jpg,jpeg,gif|max:4096',
+            'password'  => 'required|min:8|confirmed',
+        ]);
+
+        $fileName = null;
+
+        if ($request->hasFile('picture') && $request->file('picture')->isValid()) {
+            $fileName = FileController::store($request->file('picture'), 'profile');
+        } else {
+            $fileName = FileController::$default;
+        }
+
+        $user = User::create([
+            'name'     => $request->name,
+            'username' => $request->username,
+            'email'    => $request->email,
+            'address'  => $request->address,
+            'picture'  => $fileName, 
+            'password' => Hash::make($request->password),
+            'status'   => 'Active',
+        ]);
+
+        return redirect()->route('admin.panel')
+            ->with('success', "New user **{$user->name}** has been successfully created (Status: Active).");
+    }
+
+    public function block(User $user)
+    {
+        if (!$this->isAdmin()) {
+            return $this->unauthorizedResponse();
+        }
+        
+        $user->status = 'Blocked'; 
+        $user->save();
+
+        return redirect()->route('admin.panel')->with('success', "User **{$user->name}** has been blocked.");
+    }
+
+    public function unblock(User $user)
+    {
+        if (!$this->isAdmin()) {
+            return $this->unauthorizedResponse();
+        }
+
+        $user->status = 'Active'; 
+        $user->save();
+
+        return redirect()->route('admin.panel')->with('success', "User **{$user->name}** has been unblocked.");
+    }
+
+    public function delete(User $user)
+    {
+        if (!$this->isAdmin()) {
+            return $this->unauthorizedResponse();
+        }
+
+        $user->status = 'Deleted'; 
+        $user->save();
+        $user->delete();
+
+        return redirect()->route('admin.panel')->with('success', "User **{$user->name}** has been deleted.");
+    }
+}
