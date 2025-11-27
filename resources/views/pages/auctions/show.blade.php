@@ -17,6 +17,7 @@
             <a href="{{ route('auctions.edit', $auction->id) }}">
                 <button>Edit Auction</button>
             </a>
+            @if($auction->bids()->count() == 0)
             <form action="{{ route('auctions.change', $auction->id) }}" method="POST" class="inline-block"
                 onsubmit="return confirm('{{ $auction->status == 'Open' ? 'Are you sure you want to temporarily close this auction?' : 'Are you sure you want to reopen your auction?' }}');">
                 @csrf
@@ -26,6 +27,7 @@
                     {{ $auction->status == 'Open' ? 'Cancel Auction' : 'Reopen Auction' }}
                 </button>
             </form>
+            @endif
             @else
             @endif
 

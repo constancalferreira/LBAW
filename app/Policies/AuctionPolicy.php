@@ -25,10 +25,15 @@ class AuctionPolicy
     // maybe later we can make some users not able to see certain auctions.
     public function changeState(User $user, Auction $auction)
     {
-        if($auction->status == 'Open' || $auction->status == 'Canceled')
+        if($auction->bids()->count() > 0){
+            return Response::deny('This auction has bids and its state cannot be changed.');
+        }
+
+        if($auction->status == 'Open' || $auction->status == 'Canceled' )
         {
             return Response::allow();
         }
+
         return Response::deny('nao da');
     }
 
