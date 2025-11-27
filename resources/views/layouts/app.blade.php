@@ -16,6 +16,7 @@
         <script src="{{ asset('js/app.js') }}" defer></script>
         @stack('scripts')
 
+        @vite('resources/css/app.css')
 
     </head>
     <body>
