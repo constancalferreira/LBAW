@@ -1,15 +1,7 @@
-DO $do$
-DECLARE
-  s text := COALESCE(current_setting('app.schema', true), 'thingy');
-BEGIN
-  -- identifiers require dynamic SQL
-  EXECUTE format('DROP SCHEMA IF EXISTS %I CASCADE', s);
-  EXECUTE format('CREATE SCHEMA IF NOT EXISTS %I', s);
+DROP SCHEMA IF EXISTS lbaw2542 CASCADE;
+CREATE SCHEMA lbaw2542;
+SET search_path TO lbaw2542;
 
-  -- set search_path for the rest of the script
-  PERFORM set_config('search_path', format('%I, public', s), false);
-END
-$do$ LANGUAGE plpgsql;
 
 -- Drop indexes
 DROP INDEX IF EXISTS auction_end_date CASCADE;
@@ -19,7 +11,6 @@ DROP INDEX IF EXISTS auction_search CASCADE;
 
 -- Drop functions
 DROP FUNCTION IF EXISTS trg_auction_search_update() CASCADE;
-
 DROP FUNCTION IF EXISTS trg_bid_before_insert_or_update() CASCADE;
 DROP FUNCTION IF EXISTS trg_bid_after_insert() CASCADE;
 DROP FUNCTION IF EXISTS trg_auction_before_update() CASCADE;
@@ -585,7 +576,6 @@ FOR EACH ROW EXECUTE FUNCTION trg_prevent_duplicate_highest_bid();
 
 
 -- 12) Take credit from bidder
--- 12) Take credit from bidder
 CREATE OR REPLACE FUNCTION trg_deduct_credit_on_bid()
 RETURNS TRIGGER AS $$
 DECLARE
@@ -695,11 +685,6 @@ BEGIN
 
     -- Transfer amount if winner exists
     IF v_winner_id IS NOT NULL THEN
-        -- Deduct from winner
-        UPDATE users
-        SET credit = credit - v_bid_amount
-        WHERE id = v_winner_id;
-
         -- Add to auction owner
         UPDATE users
         SET credit = credit + v_bid_amount
@@ -862,7 +847,6 @@ ALTER TABLE bid ENABLE TRIGGER bid_before_check_open;
 
 
 
--- A REVIEW CAN ONLY BE MADE IF AUCTION IS CLOSED RIGHT? DONT WE NEED A TRIGGER FOR THAT?
 INSERT INTO review (title, comment, rating, id_auction, id_sender, id_receiver) VALUES
 ('Great Communication', 'Item as described, quick shipment.', 5, 11, 1, 5),     
 ('Beautiful item', 'The lamp arrived perfectly protected.', 5, 12, 3, 1); 

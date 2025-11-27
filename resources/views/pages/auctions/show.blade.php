@@ -12,31 +12,34 @@
             @php
             $user = Auth::user();
             @endphp
-            @if(!$user)
-            @elseif($auction->user && $auction->user->id === $user->id)
-            <a href="{{ route('auctions.edit', $auction->id) }}">
-                <button>Edit Auction</button>
-            </a>
-            @if($auction->bids()->count() == 0)
-            <form action="{{ route('auctions.destroy', $auction->id) }}" method="POST"
-                onsubmit="return confirm('Are you sure you want to delete this auction?');">
-                @csrf
-                @method('DELETE')
-                <button type="submit" style="background:lightcoral;color:white;border:none;border-radius:4px;">
-                    Delete Auction
-                </button>
-            </form>
-            <form action="{{ route('auctions.change', $auction->id) }}" method="POST" class="inline-block"
-                onsubmit="return confirm('{{ $auction->status == 'Open' ? 'Are you sure you want to temporarily close this auction?' : 'Are you sure you want to reopen your auction?' }}');">
-                @csrf
-                @method('PATCH')
-
-                <button type="submit" class="bg-red-600 text-white px-4 py-2 rounded">
-                    {{ $auction->status == 'Open' ? 'Cancel Auction' : 'Reopen Auction' }}
-                </button>
-            </form>
-            @endif
-            @else
+            @if($user && $auction->user && $auction->user->id === $user->id)
+            <div class="flex gap-3 mb-4">
+                <a href="{{ route('auctions.edit', $auction->id) }}">
+                    <button type="button" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded transition">
+                        Edit Auction
+                    </button>
+                </a>
+                @if($auction->bids()->count() == 0)
+                    <form action="{{ route('auctions.change', $auction->id) }}" method="POST"
+                          onsubmit="return confirm('{{ $auction->status == 'Open' ? 'Are you sure you want to temporarily close this auction?' : 'Are you sure you want to reopen your auction?' }}');"
+                          class="inline-block m-0">
+                        @csrf
+                        @method('PATCH')
+                        <button type="submit" class="bg-yellow-600! hover:bg-yellow-700! text-white font-semibold py-2 px-4 rounded transition">
+                            {{ $auction->status == 'Open' ? 'Cancel Auction' : 'Reopen Auction' }}
+                        </button>
+                    </form>
+                    <form action="{{ route('auctions.destroy', $auction->id) }}" method="POST"
+                          onsubmit="return confirm('Are you sure you want to delete this auction?');"
+                          class="inline-block m-0">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="bg-red-600! hover:bg-red-700! text-white font-semibold py-2 px-4 rounded transition">
+                            Delete Auction
+                        </button>
+                    </form>
+                @endif
+            </div>
             @endif
 
             {{-- Category --}}

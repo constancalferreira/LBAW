@@ -3,26 +3,8 @@
 @section('title', 'Edit Auction | ' . config('app.name'))
 
 @section('content')
-<section id="edit-auction" class="px-6 py-8 max-w-3xl mx-auto">
-    <h1 class="text-2xl font-bold mb-6">Edit Auction</h1>
-
-    {{-- Success Message --}}
-    @if(session('success'))
-        <div class="mb-4 text-green-600 font-semibold">
-            {{ session('success') }}
-        </div>
-    @endif
-
-    {{-- Error Messages --}}
-    @if ($errors->any())
-        <div class="mb-4 text-red-600">
-            <ul class="list-disc pl-5">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
+<section id="edit-auction">
+    <h1 class="page-title">Edit Auction</h1>
 
     <form action="{{ $auction->id ? route('auctions.update', $auction->id) 
                               : route('auctions.store') }}"
@@ -36,24 +18,18 @@
 
         {{-- Auction fields --}}
         <div class="mb-4">
-            <label for="title" class="block font-medium mb-1">Title:</label>
-            <input type="text" name="title" id="title" value="{{ old('title', $auction->title) }}"
-                   class="px-3 py-2 border rounded w-full">
+            <label for="title">Title:</label>
+            <input type="text" name="title" id="title" value="{{ old('title', $auction->title) }}" class="px-3 py-2 border rounded w-full">
         </div>
 
-        {{-- Description --}}
         <div class="mb-4">
-            <label for="description" class="block font-medium mb-1">Description:</label>
-            <textarea name="description" id="description" class="px-3 py-2 border rounded w-full"
-                      rows="4">{{ old('description', $auction->description) }}</textarea>
+            <label for="description">Description:</label>
+            <textarea name="description" id="description" class="px-3 py-2 border rounded w-full">{{ old('description', $auction->description) }}</textarea>
         </div>
 
-        {{-- Start Price --}}
         <div class="mb-4">
-            <label for="start_price" class="block font-medium mb-1">Start Price (€):</label>
-            <input type="number" name="start_price" id="start_price"
-                   value="{{ old('start_price', $auction->start_price) }}" step="0.01"
-                   class="px-3 py-2 border rounded w-full">
+            <label for="start_price">Start Price:</label>
+            <input type="number" name="start_price" id="start_price" value="{{ old('start_price', $auction->start_price) }}" class="px-3 py-2 border rounded w-full">
         </div>
 
         <div class="mb-4">
@@ -64,8 +40,8 @@
         <div class="mb-4">
             <label for="end_date">End Date:</label>
             <input type="datetime-local" name="end_date" id="end_date"
-                   value="{{ old('end_date', $auction->end_date->format('Y-m-d\TH:i')) }}"
-                   class="px-3 py-2 border rounded w-full">
+                value="{{ old('end_date', $auction->end_date->format('Y-m-d\TH:i')) }}"
+                class="px-3 py-2 border rounded w-full">
         </div>
 
         {{-- Category --}}
@@ -144,28 +120,11 @@
             <button type="button" id="add-attribute" class="px-3 py-1 bg-gray-200 rounded">Add Attribute</button>
         </div>
 
-        <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded">Save Changes</button>
+        <div class="flex gap-4 mt-8">
+            <button type="submit" class="bg-green-700! text-white px-4 py-2 rounded w-full">Save Changes</button>
+            <a href="{{ route('auctions.show', $auction->id) }}" class=" button bg-gray-400! hover:bg-gray-400 text-gray-800 px-4 py-2 rounded w-full text-center transition">Cancel</a>
+        </div>
     </form>
-    @if($auction->id)
-        <form action="{{ route('auctions.change', $auction->id) }}" method="POST" class="inline-block"
-            onsubmit="return confirm('{{ $auction->status == 'Open' ? 'Are you sure you want to temporarily close this auction?' : 'Are you sure you want to reopen your auction?' }}');">
-            @csrf
-            @method('PATCH')
-
-            <button type="submit" class="bg-red-600 text-white px-4 py-2 rounded">
-                {{ $auction->status == 'Open' ? 'Cancel Auction' : 'Reopen Auction' }}
-            </button>
-        </form>
-        <form action="{{ route('auctions.destroy', $auction->id) }}" method="POST" class="inline-block"
-            onsubmit="return confirm('Are you sure you want to delete this auction permanantly');">
-            @csrf
-            @method('DELETE')
-
-            <button type="submit" class="bg-red-600 text-white px-4 py-2 rounded">
-                Delete Auction
-            </button>
-        </form>
-    @endif
 </section>
 
 <script>

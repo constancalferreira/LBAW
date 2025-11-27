@@ -11,17 +11,6 @@
     <p class="text-center text-gray-600">Discover amazing auctions and bid on your favorite items!</p>
 </section>
 
-<section id="categories" class="mt-30 text-center">
-    <h1 class="page-title text-2xl font-semibold mb-4">Categories</h1>
-    <div class="flex flex-wrap justify-center gap-3">
-        @foreach(\App\Models\Category::all() as $category)
-            <a href="{{ route('auctions.index', ['category' => $category->id]) }}"
-               class="px-4 py-2 bg-blue-100 text-blue-800 rounded hover:bg-blue-200 transition">
-                {{ $category->name }}
-            </a>
-        @endforeach
-    </div>
-</section>
 
 <section id="search" class="mt-40">
     <h1 class="page-title">Auctions</h1>
