@@ -174,8 +174,9 @@ CREATE TABLE auction (
   max_price        NUMERIC(20,2) CHECK (max_price >= 0),
   status           auction_status NOT NULL DEFAULT 'Open',
   id_user          BIGINT NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
-  id_item          BIGINT NOT NULL REFERENCES item(id) ON DELETE RESTRICT,
+  id_item          BIGINT NOT NULL REFERENCES item(id) ON DELETE CASCADE,
   id_category      BIGINT NOT NULL REFERENCES category(id) ON DELETE RESTRICT,
+  deleted_at       TIMESTAMP NULL,
   CHECK (end_date > start_date),
   CHECK (max_price IS NULL OR max_price > start_price)
 );

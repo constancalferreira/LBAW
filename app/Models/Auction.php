@@ -3,12 +3,14 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 // Import Eloquent relationship classes.
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Auction extends Model
 {
+    use SoftDeletes;
     protected $table = 'auction';
     public $timestamps = false;
 
@@ -51,16 +53,16 @@ class Auction extends Model
         return $this->belongsTo(User::class, 'id_user');
     }
 
-     /**
+    /**
      * Get users that follow this auction.
      *
      * Defines a many-to-many relationship:
      * An auction can be followed by multiple users.
-     */ 
+     */
 
     public function followers()
     {
-        return $this->belongsToMany(User::class, 'follows', 'id_user','id_auction');
+        return $this->belongsToMany(User::class, 'follows', 'id_auction', 'id_user');
     }
 
     /**
@@ -92,11 +94,17 @@ class Auction extends Model
      *
      * Defines a many-to-many relationship:
      * an auction can be managed by multiple admins.
-     */ 
+     */
     public function admins()
     {
-        return $this->belongsToMany(Admin::class);
+        return $this->belongsToMany(
+            Administrator::class,
+            'manage_auction',    // tabela pivot correta
+            'id_auction',        // FK do auction na tabela pivot
+            'id_administrator'   // FK do administrador na tabela pivot
+        );
     }
+
 
     /**
      * Get the reviews owned by the auction.
@@ -107,7 +115,7 @@ class Auction extends Model
 
     public function reviews(): HasMany
     {
-        return $this->hasMany(Review::class);
+        return $this->hasMany(Review::class, 'id_auction');
     }
 
     /**
@@ -139,7 +147,7 @@ class Auction extends Model
      * 
      * An auction can either have or not have a last bid
      */
-    
+
     public function lastBid()
     {
         return $this->bids()->orderByDesc('amount')->first();
@@ -154,7 +162,11 @@ class Auction extends Model
 
     public function notifications(): HasMany
     {
-        return $this->hasMany(Notification::class);
+        return $this->hasMany(AuctionNotification::class, 'id_auction');
     }
 
+    public function reports()
+    {
+        return $this->hasMany(Report::class, 'id_auction');
+    }
 }

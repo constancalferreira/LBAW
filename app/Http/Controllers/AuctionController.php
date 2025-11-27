@@ -14,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 
 class AuctionController extends Controller
@@ -413,6 +414,7 @@ class AuctionController extends Controller
 
     public function destroy(Auction $auction)
     {
+        
         Gate::authorize('delete', $auction);
 
         $auction->delete();

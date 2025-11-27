@@ -43,10 +43,10 @@ class Administrator extends Authenticatable
     public function managedAuctions(): BelongsToMany
     {
         return $this->belongsToMany(
-            Auction::class,      
+            Auction::class,
             'manage_auction',    // Pivot table
-            'id_administrator', 
-            'id_auction' 
+            'id_administrator',
+            'id_auction'
         );
     }
 
@@ -57,6 +57,16 @@ class Administrator extends Authenticatable
             'control_user',
             'id_administrator',
             'id_user'
-    );
+        );
+    }
+
+    public function auctions()
+    {
+        return $this->belongsToMany(
+            Auction::class,
+            'manage_auction',
+            'id_administrator',  // FK do administrador na tabela pivot
+            'id_auction'         // FK do auction na tabela pivot
+        );
     }
 }

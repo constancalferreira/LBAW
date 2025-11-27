@@ -61,7 +61,7 @@ Route::middleware('auth')->controller(AuctionController::class)->group(function 
     Route::patch('/auctions/{auction}', 'update')->name('auctions.update');
     Route::post('/auctions/{auction}/bid', 'placeBid')->name('auctions.bid');
     Route::patch('/auctions/{auction}/change', 'change')->name('auctions.change');
-    Route::delete('/auctions/{auction}/destroy', 'destroy')->name('auctions.destroy');
+    Route::delete('/auctions/{auction}', 'destroy')->name('auctions.destroy');
 });
 
 Route::get('/auctions/{auction}', [AuctionController::class, 'show'])

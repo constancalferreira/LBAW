@@ -13,7 +13,7 @@ class Review extends Model
     protected $table = 'review';
     public $timestamps = false;
 
-    protected $fillable = ["title","comment", "rating"];
+    protected $fillable = ["title", "comment", "rating"];
 
     /**
      * Get the auction that belongs to this review.
