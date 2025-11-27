@@ -41,10 +41,10 @@
         </div>
 
         <!-- ROW 2 -->
-        <div id="reviews" class="">
+        <div id="user-reviews" class="">
             <h4>What do people think of me...</h4>
             <div class="mb-0"><strong>Rating:</strong> {{ $user->rating }}/5</div>
-            <a href=#reviews class="italic text-orange-300">See {{$user->name}} Reviews</a>
+            <a href="#reviews" class="italic text-orange-300!">See {{$user->name}} Reviews</a>
         </div>
 
     </div>
@@ -57,8 +57,8 @@
         <a href="#myauctions" class="button">My Auctions</a> 
         <a href="#mypurchases" class="button">My Purchases</a>     
         <a href="#following" class="button">Following</a>        
-        <button style="background-color:blue">Add Credit </button>
-        <a href="{{ route('auctions.create') }}" style="background-color:orange" class="button">Start New Auction</a>
+        <button class="bg-blue-600! hover:bg-blue-800! text-white font-semibold py-2 px-4 rounded transition">Add Credit</button>
+        <a href="{{ route('auctions.create') }}" class="bg-orange-400! hover:bg-orange-500! text-white font-semibold py-2 px-4 rounded transition button">Start New Auction</a>
 
     </div>
     @endif
