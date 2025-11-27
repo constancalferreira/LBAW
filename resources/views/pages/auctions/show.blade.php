@@ -133,6 +133,11 @@
                 {{ $auction->lastBid()?->amount ? '€ '.$auction->lastBid()?->amount : 'No bids yet' }}
             </div>
 
+             <h4 style="margin-top:20px;">Start Price</h4>
+            <div>
+                {{ $auction->start_price ? "€ ".$auction->start_price : "No value available." }}
+            </div>
+
 
             {{-- Max Bid --}}
             <h4 style="margin-top:20px;">Buy now Price</h4>
