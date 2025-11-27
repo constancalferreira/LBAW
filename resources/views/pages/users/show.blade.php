@@ -58,7 +58,6 @@
         <a href="#mypurchases" class="button">My Purchases</a>     
         <a href="#following" class="button">Following</a>        
         <button style="background-color:blue">Add Credit </button>
-        <a href="{{ route('admin.panel') }}" style="background-color:#dc3545" class="button">Admin Panel</a>
         <a href="{{ route('auctions.create') }}" style="background-color:orange" class="button">Start New Auction</a>
 
     </div>

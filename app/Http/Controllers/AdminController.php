@@ -11,6 +11,14 @@ use Illuminate\Support\Facades\Hash;
 
 class AdminController extends Controller
 {
+
+    public function show($admin)
+    {
+        $admin = \App\Models\Administrator::findOrFail($admin);
+        return view('pages.admin.show', compact('admin'));
+    }
+
+
     private function isAdmin(): bool
     {
         if (!Auth::check()) {
