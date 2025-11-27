@@ -4,7 +4,6 @@
         <h3>
             <a href="{{ route('users.show', $user->id) }}">{{ $user->name }}</a>
         </h3>
-        <a href="{{ route('users.edit', $user->id) }}"> Edit Profile</a>
     </div>
 
     <ul>
