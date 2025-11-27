@@ -26,7 +26,12 @@ RUN apt-get update \
        zip \
        unzip \
        git \
-    && docker-php-ext-install pdo_pgsql \
+       libzip-dev \
+       libonig-dev \
+       libpng-dev \
+       libjpeg-dev \
+       libfreetype6-dev \
+    && docker-php-ext-install pdo_pgsql exif mbstring bcmath gd zip\
     && rm -rf /var/lib/apt/lists/* \
     && rm -f /etc/nginx/sites-enabled/default
 
