@@ -103,4 +103,6 @@ Route::middleware('auth')->group(function () {
 
     Route::patch('/admin/users/{user}/block', [AdminController::class, 'block'])->name('admin.users.block');
     Route::patch('/admin/users/{user}/unblock', [AdminController::class, 'unblock'])->name('admin.users.unblock');
+
+    Route::delete('/admin/users/{user}/delete', [AdminController::class, 'delete'])->name('admin.users.delete');
 });

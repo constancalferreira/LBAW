@@ -122,4 +122,17 @@ class AdminController extends Controller
 
         return redirect()->route('admin.panel')->with('success', "User **{$user->name}** has been unblocked.");
     }
+
+    public function delete(User $user)
+    {
+        if (!$this->isAdmin()) {
+            return $this->unauthorizedResponse();
+        }
+
+        $user->status = 'Deleted'; 
+        $user->save();
+        $user->delete();
+
+        return redirect()->route('admin.panel')->with('success', "User **{$user->name}** has been deleted.");
+    }
 }

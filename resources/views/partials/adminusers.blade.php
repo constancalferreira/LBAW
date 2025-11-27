@@ -23,8 +23,12 @@
         <form method="POST" action="{{ route('admin.users.unblock', $user->id) }}" onsubmit="return confirm('Are you sure you want to UNBLOCK {{ $user->name }}?');">
             @csrf
             @method('PATCH')
-            <button type="submit">Unblock User
-</button>
+            <button type="submit">Unblock User</button>
         </form>
     @endif
+    <form method="POST" action="{{ route('admin.users.delete', $user->id) }}" onsubmit="return confirm('Are you sure you want to DELETE {{ $user->name }}?');">
+        @csrf
+        @method('DELETE')
+        <button>Delete User</button>
+    </form>
 </article>
