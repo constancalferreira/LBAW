@@ -164,7 +164,11 @@ class AuctionController extends Controller
             'condition' => 'required|string',
             'start_price' => 'required|numeric|min:0.01',
             'max_price' => 'nullable|numeric|min:' . ($request->input('start_price') + 0.01),
-            'end_date' => 'required|date|after:start_date',
+            'end_date' => ['required', 'date', function($attribute, $value, $fail) {
+                if (strtotime($value) < time()) {
+                    $fail('The auction end date must be in the future.');
+                }
+            }],
             'id_category' => 'required|exists:category,id',
             'files' => 'required|array|max:10',
             'files.*' => 'file|mimes:' . implode(',', FileController::$systemTypes['auction']) . '|max:5120',
@@ -215,6 +219,7 @@ class AuctionController extends Controller
 
         return redirect()->route('users.show', Auth::id())
             ->with('success', 'Auction "' . $auction->title . '" successfully created');
+    
     }
 
     /**
