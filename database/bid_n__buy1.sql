@@ -721,8 +721,8 @@ EXECUTE FUNCTION trg_transfer_bid_amount_on_close();
 -- =========================
 
 INSERT INTO users (name, password, email, username, picture, creation_date, credit, rating, address, status) VALUES
-('Alice Silva', '$2y$12$r/zQy0Au8od2jeWBL2mHf.f2YgibGT8ZN.BXrVPe2kGAf592p4omy', 'alice.silva@example.com', 'alice.silva', NULL, now(), 1500, 4.5, 'Rua das Flores, 123, Lisboa', 'Active'), --pass1
-('Bruno Costa', '$2y$12$ZEUILRgbGMXxD9fcBzQwuO/NPgdT4LxQii4uHQXQuI.MEP4PrkmLS', 'bruno.costa@example.com', 'bruno.costa', NULL, now(), 1200, 4.0, 'Av. da Liberdade, 45, Lisboa', 'Active'),
+('Alice Silva', '$2y$12$r/zQy0Au8od2jeWBL2mHf.f2YgibGT8ZN.BXrVPe2kGAf592p4omy', 'alice.silva@example.com', 'alice.silva', 'cat.jpg', now(), 1500, 4.5, 'Rua das Flores, 123, Lisboa', 'Active'), --pass1
+('Bruno Costa', '$2y$12$ZEUILRgbGMXxD9fcBzQwuO/NPgdT4LxQii4uHQXQuI.MEP4PrkmLS', 'bruno.costa@example.com', 'bruno.costa', 'camelo.jpg', now(), 1200, 4.0, 'Av. da Liberdade, 45, Lisboa', 'Active'),
 ('Carla Pereira', '$2y$12$2G5C0j34467rlj8U.IRHueEYWaPqeszhNZun1vPkrTg0BtFZ0nxtS', 'carla.pereira@example.com', 'carla.pereira', NULL, now(), 1300, 3.8, 'Rua do Carmo, 89, Porto', 'Active'),
 ('Diogo Fernandes', '$2y$12$PJeQScdcs5d0WLAI1yhkLOpu/nvanDVkgSCpRyEMRZU.kMEs8jVRK', 'diogo.fernandes@example.com', 'diogo.fernandes', NULL, now(), 1400, 4.2, 'Rua 5 de Outubro, 200, Faro', 'Active'),
 ('Elisa Marques', '$2y$12$y72wdMVolKhUQ07Haehwsud/AW8AOuPlHDR6dKK4XZQ2mAIfbEdhe', 'elisa.marques@example.com', 'elisa.marques', NULL, now(), 1100, 3.9, 'Travessa da Alegria, 17, Coimbra', 'Active'),
@@ -754,61 +754,69 @@ INSERT INTO category (name, description, id_administrator) VALUES
 
 
 INSERT INTO item (name, condition) VALUES
-('iPhone 13', 'Excellent'),
+('iPhone 12', 'Good'),
 ('MacBook Pro', 'Good'),
-('Office Chair', 'Good'),
-('T-shirt Adidas', 'Excellent'),
-('Lego Set', 'Excellent'),
-('Football', 'Good'),
-('Acoustic Guitar', 'Excellent'),
-('Oil Painting', 'Good'),
+('Vintage Chair', 'Good'),
+('T-shirt AC/DC', 'Excellent'),
+('Lego Star Wars Set', 'Excellent'),
+('Football Euro 2016', 'Good'),
+('Electric Guitar', 'Excellent'),
+('Pissaro Oil Painting', 'Good'),
 ('Car Tire', 'Good'),
-('Vitamins Pack', 'Excellent'),
+('LOTR Book Trilogy Set', 'Excellent'),
 ('Smart Watch', 'Excellent'),
 ('Designer Lamp', 'Good'); 
 
 
 
 INSERT INTO attribute (title, description, id_item) VALUES
-('Color', 'Black', 1),
+('Color', 'Blue', 1),
 ('Storage', '256GB', 1),
 ('RAM', '16GB', 2),
 ('Screen Size', '13 inch', 2),
-('Material', 'Leather', 3),
+('Material', 'Oak', 3),
 ('Size', 'M', 4),
-('Pieces', '500 pcs', 5),
-('Weight', '450g', 6),
+('Pieces', '7541 pcs', 5),
+('Year', 'From 1954', 6),
 ('Strings', '6 strings', 7),
-('Medium', 'Canvas', 8);
+('Medium', 'Canvas', 8),
+('Type', 'All-season', 9),
+('Author', 'J.R.R. Tolkien', 10),
+('Brand', 'Samsung', 11),
+('Style', 'Mosaic', 12);
 
 
 INSERT INTO image (image_ref, date, id_item) VALUES
-('iphone13.jpg', now(), 1),
-('macbook.jpg', now(), 2),
-('chair.jpg', now(), 3),
+('iphone12.jpeg', now(), 1),
+('macbook1.webp', now(), 2),
+('chair.webp', now(), 3),
 ('tshirt.jpg', now(), 4),
-('lego.jpg', now(), 5),
+('lego.jpeg', now(), 5),
+('lego1.webp', now(), 5),
 ('football.jpg', now(), 6),
-('guitar.jpg', now(), 7),
+('guitar.jpeg', now(), 7),
 ('painting.jpg', now(), 8),
-('tire.jpg', now(), 9),
-('vitamins.jpg', now(), 10);
+('painting2.webp', now(), 8),
+('tiref1.jpeg', now(), 9),
+('lotr.jpg', now(), 10),
+('smartwatch.jpg', now(), 11),
+('lamp.jpg', now(), 12);
 
 
 
 INSERT INTO auction (title, description, start_date, end_date, start_price, max_price, status, id_user, id_item, id_category) VALUES
-('iPhone 13 Auction', 'Brand new iPhone 13', now(), now() + interval '10 days', 700, 1000, 'Open', 1, 1, 1),
+('iPhone 12 Auction', 'Iphone was used with care for 2 years, well preserved and totally functional!', now(), now() + interval '10 days', 700, 1000, 'Open', 1, 1, 1),
 ('MacBook Pro Auction', 'MacBook Pro 2021', now(), now() + interval '25 days', 1200, 2000, 'Open', 2, 2, 1),
-('Office Chair Auction', 'Ergonomic office chair', now(), now() + interval '12 day', 150, 300, 'Open', 3, 3, 3),
-('Adidas T-shirt Auction', 'Brand new Adidas T-shirt', now(), now() + interval '26 days', 20, 50, 'Open', 4, 4, 4),
-('Lego Set Auction', 'Lego 500 pcs', now(), now() + interval '5 days', 50, 150, 'Open', 5, 5, 5),
-('Football Auction', 'Official size 5 football', now(), now() + interval '46 days', 25, 60, 'Open', 6, 6, 6),
-('Guitar Auction', 'Acoustic guitar', now(), now() + interval '28 days', 100, 300, 'Open', 7, 7, 7),
-('Painting Auction', 'Oil painting', now(), now() + interval '116 days', 200, 1000, 'Open', 8, 8, 8),
-('Car Tire Auction', 'Brand new car tire', now(), now() + interval '13 days', 50, 200, 'Open', 9, 9, 9),
-('Vitamins Pack Auction', 'Pack of vitamins', now(), now() + interval '98 days', 30, 80, 'Open', 10, 10, 10),
-('Smart Watch Auction', 'Modern activity tracker.', now() - interval '15 days', now() - interval '5 days', 100, 200, 'Closed', 5, 11, 1),
-('Designer Lamp Auction', 'Unique floor lamp.', now() - interval '15 days', now() - interval '3 days', 300, 600, 'Closed', 1, 12, 3); 
+('Vintage Chair Auction', 'Chair from the 1800s', now(), now() + interval '12 day', 150, 300, 'Open', 3, 3, 3),
+('AC/DC T-shirt Auction', 'Super rare tshirt from the Black Ice Tour', now(), now() + interval '26 days', 20, 50, 'Open', 4, 4, 4),
+('Lego Star Wars Auction', 'The most expensive and discontinued set there is from the lego start wars world: the Millenium Falcon! All pieces included, like new.', now(), now() + interval '5 days', 50, 150, 'Open', 5, 5, 5),
+('Football Euro 2016 Auction', 'Official football from Euro 2016, when Portugal was champion!', now(), now() + interval '46 days', 25, 60, 'Open', 6, 6, 6),
+('Stevie Ray Vaughan electric guitar Auction', 'Electric guitar', now(), now() + interval '28 days', 100, 300, 'Open', 7, 7, 7),
+('Pissaro Oil Painting Auction', 'The Busy Street by Camille Pissaro signed. From the 20th century and in super good condition, frame included.', now(), now() + interval '116 days', 5000, 10000, 'Open', 8, 8, 8),
+('Red Bull Racing Sebastian Vettel Tire Auction', 'Original wheel and tire that was fitted to Sebastian Vettels Red Bull Racing on the F1 Worldchampionship!.', now(), now() + interval '13 days', 50, 200, 'Open', 9, 9, 9),
+('Lord of the Rings Trilogy Books Auction', '1st edition set of books from the most iconic fantasy story of all time. The price includes the 3 books in excellent condition.', now(), now() + interval '98 days', 10000, 50000, 'Open', 10, 10, 10),
+('Smart Watch Auction', 'Samsung Galaxy Watch', now() - interval '15 days', now() - interval '5 days', 60, 200, 'Closed', 5, 11, 1),
+('Designer Lamp Auction', 'Unique mosaic lamp with nature theme', now() - interval '15 days', now() - interval '3 days', 300, 600, 'Closed', 1, 12, 3); 
 
 
 
