@@ -12,7 +12,6 @@ class Auction extends Model
     protected $table = 'auction';
     public $timestamps = false;
 
-
     /**
      * The attributes that are mass assignable.
      *

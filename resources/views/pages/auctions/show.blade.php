@@ -18,6 +18,14 @@
                 <button>Edit Auction</button>
             </a>
             @if($auction->bids()->count() == 0)
+            <form action="{{ route('auctions.destroy', $auction->id) }}" method="POST"
+                onsubmit="return confirm('Are you sure you want to delete this auction?');">
+                @csrf
+                @method('DELETE')
+                <button type="submit" style="background:lightcoral;color:white;border:none;border-radius:4px;">
+                    Delete Auction
+                </button>
+            </form>
             <form action="{{ route('auctions.change', $auction->id) }}" method="POST" class="inline-block"
                 onsubmit="return confirm('{{ $auction->status == 'Open' ? 'Are you sure you want to temporarily close this auction?' : 'Are you sure you want to reopen your auction?' }}');">
                 @csrf

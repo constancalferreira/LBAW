@@ -382,10 +382,6 @@ class AuctionController extends Controller
             ->with('success', 'Auction updated successfully.');
     }
 
-
-
-
-
     /**
      * Remove the specified resource from storage.
      */
@@ -417,11 +413,8 @@ class AuctionController extends Controller
         $auction->delete();
 
         return redirect()->route('users.show', $auction->id_user)
-            ->with('success', 'Auction deleted successfully');
+            ->with('success', 'Auction and all related data deleted successfully.');
     }
-
-
-
 
     public function placeBid(Request $request, Auction $auction)
     {

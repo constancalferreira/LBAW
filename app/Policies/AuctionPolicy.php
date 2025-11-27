@@ -40,7 +40,7 @@ class AuctionPolicy
     public function delete(User $user, Auction $auction)
     {
         // apenas o dono e se não houver bids
-        if ($auction->id_user === $user->id && !$auction->lastBid()) {
+        if ($auction->id_user === $user->id && $auction->bids()->count() == 0) {
             return Response::allow();
         }
 
