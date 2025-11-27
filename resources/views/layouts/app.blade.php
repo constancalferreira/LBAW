@@ -19,8 +19,8 @@
         @vite('resources/css/app.css')
 
     </head>
-    <body>
-        <main>
+    <body class="min-h-screen flex flex-col">        
+        <main class="flex-1">
             <header>
                 <h1><a href="{{ route('auctions.index') }}">Bid n' Buy</a></h1>
                 <nav>
