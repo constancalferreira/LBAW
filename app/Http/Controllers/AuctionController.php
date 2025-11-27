@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Auction;
+use App\Models\Attribute;
 use App\Models\Bid;
 use App\Models\Item;
 use App\Models\User;
@@ -137,26 +138,28 @@ class AuctionController extends Controller
     /**
      * Show the form for creating a new resource.
      */
-    public function create(){
+    public function create()
+    {
         $categories = Category::all();
 
-        return view('pages.auctions.create',['categories' => $categories]);
+        return view('pages.auctions.create', ['categories' => $categories]);
     }
 
     /**
      *  Guarda auction.
      */
-    public function store(Request $request){
+    public function store(Request $request)
+    {
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'description' => 'required|string',
             'item_name' => 'required|string|max:255',
             'condition' => 'required|string',
             'start_price' => 'required|numeric|min:0.01',
-            'max_price' => 'nullable|numeric|min:' . ($request->input('start_price') + 0.01),            
+            'max_price' => 'nullable|numeric|min:' . ($request->input('start_price') + 0.01),
             'end_date' => 'required|date|after:start_date',
             'id_category' => 'required|exists:category,id',
-            'files' => 'required|array|max:10', 
+            'files' => 'required|array|max:10',
             'files.*' => 'file|mimes:' . implode(',', FileController::$systemTypes['auction']) . '|max:5120',
             'new_attributes.*.title' => 'nullable|string|max:255',
             'new_attributes.*.description' => 'nullable|string|max:255',
@@ -171,12 +174,12 @@ class AuctionController extends Controller
         $uploadedFiles = $request->file('files');
 
         foreach ($uploadedFiles as $file) {
-            $fileName = FileController::store($file, 'auction'); 
+            $fileName = FileController::store($file, 'auction');
 
             $image = new Image();
             $image->image_ref = $fileName;
             $image->id_item = $item_id;
-            $image->date = now(); 
+            $image->date = now();
             $image->save();
         }
 
@@ -195,7 +198,7 @@ class AuctionController extends Controller
 
         $auction->start_date = now();
         $auction->end_date = $validated['end_date'];
-        
+
         $auction->start_price = $validated['start_price'];
         $auction->max_price = $validated['max_price'];
         $auction->id_user = Auth::id();
@@ -204,7 +207,7 @@ class AuctionController extends Controller
         $auction->save();
 
         return redirect()->route('users.show', Auth::id())
-                         ->with('success', 'Auction "' . $auction->title . '" successfully created');
+            ->with('success', 'Auction "' . $auction->title . '" successfully created');
     }
 
 
@@ -337,41 +340,41 @@ class AuctionController extends Controller
         /* ----------------------------------------------------
         * 4. Atributos
         * ---------------------------------------------------- */
-        // Atualizar atributos existentes (ignorando os marcados para remoção)
-        if ($request->filled('attributes')) {
-            foreach ($request->attributes as $attrId => $attrData) {
-                if (in_array($attrId, $request->remove_attributes ?? [])) continue;
-
-                $attribute = Attribute::where('id', $attrId)
-                                    ->where('id_item', $item->id)
-                                    ->first();
-
-                if ($attribute) {
-                    $attribute->update([
-                        'title' => $attrData['title'] ?? $attribute->title,
-                        'description' => $attrData['description'] ?? $attribute->description,
-                    ]);
-                }
-            }
+        // --- REMOVER ATRIBUTOS PRIMEIRO ---
+        $removeIds = $request->input('remove_attributes', []);
+        if (!empty($removeIds)) {
+            $item->attributes()->whereIn('id', $removeIds)->delete();
         }
 
+        // --- ATUALIZAR ATRIBUTOS EXISTENTES ---
+        $existingAttributes = $request->input('attributes', []);
+        foreach ($existingAttributes as $attrId => $attrData) {
+            // Garantir que o atributo não foi removido
+            if (in_array($attrId, $removeIds)) continue;
 
-        // Remover atributos
-        if ($request->filled('remove_attributes')) {
-            $item->attributes()->whereIn('id', $request->remove_attributes)->delete();
-        }
-
-        // Adicionar novos atributos (até máximo 10)
-        $existingCount = $item->attributes()->count();
-        if ($request->filled('new_attributes')) {
-            foreach ($request->new_attributes as $attrData) {
-                if ($existingCount >= 10) break;
-                $item->attributes()->create([
-                    'title' => $attrData['title'] ?? null,
-                    'description' => $attrData['description'] ?? null,
+            $attribute = $item->attributes()->where('id', $attrId)->first();
+            if ($attribute) {
+                $attribute->update([
+                    'title' => $attrData['title'] ?? $attribute->title,
+                    'description' => $attrData['description'] ?? $attribute->description,
                 ]);
-                $existingCount++;
             }
+        }
+
+        // --- ADICIONAR NOVOS ATRIBUTOS ---
+        $existingCount = $item->attributes()->count();
+        $newAttributes = $request->input('new_attributes', []);
+        foreach ($newAttributes as $attrData) {
+            if ($existingCount >= 10) break;
+
+            // Evitar criar atributos vazios
+            if (empty($attrData['title']) && empty($attrData['description'])) continue;
+
+            $item->attributes()->create([
+                'title' => $attrData['title'] ?? null,
+                'description' => $attrData['description'] ?? null,
+            ]);
+            $existingCount++;
         }
 
         return redirect()
@@ -393,7 +396,7 @@ class AuctionController extends Controller
         if ($startDate->isPast()) {
             $startDate = \Carbon\Carbon::now();
         }
-        $auction['start_date'] = $startDate;    
+        $auction['start_date'] = $startDate;
 
         if ($auction->status === 'Open') {
             $auction->status = 'Canceled';
@@ -401,10 +404,10 @@ class AuctionController extends Controller
             $auction->status = 'Open';
         }
 
-        $auction->save(); 
+        $auction->save();
 
         return redirect()->route('auctions.show', $auction)
-                        ->with('success', 'Auction status updated successfully.');
+            ->with('success', 'Auction status updated successfully.');
     }
 
     public function destroy(Auction $auction)
@@ -414,10 +417,10 @@ class AuctionController extends Controller
         $auction->delete();
 
         return redirect()->route('users.show', $auction->id_user)
-                        ->with('success', 'Auction deleted successfully');
+            ->with('success', 'Auction deleted successfully');
     }
 
-    
+
 
 
     public function placeBid(Request $request, Auction $auction)
@@ -443,12 +446,11 @@ class AuctionController extends Controller
 
         $bid->save();
 
-        if($auction->max_price && $bid->amount >= $auction->max_price)
-        {
+        if ($auction->max_price && $bid->amount >= $auction->max_price) {
             $auction->status = 'Closed';
             $auction->save();
         }
-        
+
 
         return redirect()->route('auctions.show', $auction->id);
     }
