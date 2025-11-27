@@ -3,9 +3,29 @@
 @section('title', 'Auctions | ' . config('app.name'))
 
 @section('content')
-<section id="auctions">
-    <h1 class="page-title">All Auctions</h1>
 
+
+
+<section id=title-section" class="mt-30">
+    <h1 class="text-center mt-25">Welcome to Bid n' Buy</h1>
+    <p class="text-center text-gray-600">Discover amazing auctions and bid on your favorite items!</p>
+</section>
+
+<section id="categories" class="mt-30 text-center">
+    <h1 class="page-title text-2xl font-semibold mb-4">Categories</h1>
+    <div class="flex flex-wrap justify-center gap-3">
+        @foreach(\App\Models\Category::all() as $category)
+            <a href="{{ route('auctions.index', ['category' => $category->id]) }}"
+               class="px-4 py-2 bg-blue-100 text-blue-800 rounded hover:bg-blue-200 transition">
+                {{ $category->name }}
+            </a>
+        @endforeach
+    </div>
+</section>
+
+<section id="search" class="mt-40">
+    <h1 class="page-title">Auctions</h1>
+    
     {{-- Default search form partial match --}}
     <form action="{{ route('auctions.index') }}" method="GET" class="mb-4" id="search-form">
         <input type="text" name="search" placeholder="Search auctions..." value="{{ request('search') }}" class="px-3 py-2 border rounded">
@@ -48,8 +68,9 @@
         <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded">Search</button>
         <a href="#" id="toggle-advanced" class="ml-2 text-blue-500 underline">Advanced Search</a>
     </form>
+</section>
 
-
+<section id="auctions">
     {{-- Render each auction using the partial --}}
     @each('partials.auction', $auctions, 'auction')
 </section>

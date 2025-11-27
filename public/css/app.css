@@ -1,12 +1,12 @@
 body {
     background-color: #ffffff;
     color: #4d75ca;
-    display: flex;
-    justify-content: center;
   }
   main {
     width: 1200px; /* fixed width */
     max-width: 100%; /* prevents overflow on small screens */
+    margin-left: auto;
+    margin-right: auto;
   }
   main > header {
     display: grid;

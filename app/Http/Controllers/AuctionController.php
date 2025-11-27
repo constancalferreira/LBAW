@@ -25,6 +25,12 @@ class AuctionController extends Controller
     {
         $query = Auction::with('user');
 
+        $query->where('status', '!=', 'Closed');
+
+        if ($user = auth()->user()) {
+            $query->where('id_user', '!=', $user->id);
+        }
+
         $search = trim($request->input('search'));
         $advanced = $request->boolean('advanced');
 
