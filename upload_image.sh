@@ -31,6 +31,7 @@ php artisan clear-compiled
 php artisan optimize
 npm run build
 
+
 # Build & push image
 docker buildx build \
   --platform linux/amd64 \
