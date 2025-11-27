@@ -6,7 +6,7 @@
         
     <div style=" display: flex; align-items: center; justify-content: space-between;">
         <h2>Users</h2>
-        <button href="{{ route('admin.users.create') }}">Create New User</button>
+        <a href="{{ route('admin.users.create') }}" class="btn">Create New User</a>    
     </div>
 
     <form action="{{ route('admin.panel') }}" method="GET" class="mb-4">
