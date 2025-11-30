@@ -80,8 +80,14 @@ Route::get('login/google/callback', [OAuthController::class, 'handleGoogleCallba
 
 Route::middleware('auth:admin')->group(function () {
     Route::get('/admin/panel', [AdminController::class, 'showPanel'])->name('admin.panel');
+
     Route::get('/admin/users/create', [AdminController::class, 'createUserForm'])->name('admin.users.create');
     Route::post('/admin/users', [AdminController::class, 'storeNewUser'])->name('admin.users.store');
+
+
+    Route::get('/admin/users/{user}/edit', [AdminController::class, 'edit'])->name('admin.users.edit');
+    Route::put('/admin/users/{user}', [AdminController::class, 'update'])->name('admin.users.update');
+
     Route::patch('/admin/users/{user}/block', [AdminController::class, 'block'])->name('admin.users.block');
     Route::patch('/admin/users/{user}/unblock', [AdminController::class, 'unblock'])->name('admin.users.unblock');
     Route::delete('/admin/users/{user}/delete', [AdminController::class, 'delete'])->name('admin.users.delete');
