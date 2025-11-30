@@ -108,6 +108,40 @@ class AdminController extends Controller
             ->with('success', "New user **{$user->name}** has been successfully created (Status: Active).");
     }
 
+    public function edit(User $user)
+    {
+        if (!$this->isAdmin()) {
+            return $this->unauthorizedResponse();
+        }
+
+        return view('pages.admin.edituser', compact('user'));
+    }
+
+    public function update(Request $request, User $user)
+    {
+        if (!$this->isAdmin()) {
+            return $this->unauthorizedResponse();
+        }
+
+        $data = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email,' . $user->id,
+            'username' => 'required|string|max:255|unique:users,username,' . $user->id,
+            'address' => 'nullable|string|max:500',
+            'profile_image' => 'nullable|mimes:png,jpg,jpeg,gif|max:2048',
+        ]);
+
+        if ($request->hasFile('profile_image')) {
+            $fileName = FileController::store($request->file('profile_image'), 'profile');
+            $user->picture = $fileName;
+        }
+
+        $user->fill($data);
+        $user->save();
+
+        return redirect()->route('admin.panel')->with('success', "User **{$user->name}** (Status: {$user->status}) updated successfully by Admin.");
+    }
+
     public function block(User $user)
     {
         if (!$this->isAdmin()) {
