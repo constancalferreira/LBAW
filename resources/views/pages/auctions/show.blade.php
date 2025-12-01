@@ -20,24 +20,24 @@
                     </button>
                 </a>
                 @if($auction->bids()->count() == 0)
-                    <form action="{{ route('auctions.change', $auction->id) }}" method="POST"
-                          onsubmit="return confirm('{{ $auction->status == 'Open' ? 'Are you sure you want to temporarily close this auction?' : 'Are you sure you want to reopen your auction?' }}');"
-                          class="inline-block m-0">
-                        @csrf
-                        @method('PATCH')
-                        <button type="submit" class="bg-yellow-600! hover:bg-yellow-700! text-white font-semibold py-2 px-4 rounded transition">
-                            {{ $auction->status == 'Open' ? 'Cancel Auction' : 'Reopen Auction' }}
-                        </button>
-                    </form>
-                    <form action="{{ route('auctions.destroy', $auction->id) }}" method="POST"
-                          onsubmit="return confirm('Are you sure you want to delete this auction?');"
-                          class="inline-block m-0">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="bg-red-600! hover:bg-red-700! text-white font-semibold py-2 px-4 rounded transition">
-                            Delete Auction
-                        </button>
-                    </form>
+                <form action="{{ route('auctions.change', $auction->id) }}" method="POST"
+                    onsubmit="return confirm('{{ $auction->status == 'Open' ? 'Are you sure you want to temporarily close this auction?' : 'Are you sure you want to reopen your auction?' }}');"
+                    class="inline-block m-0">
+                    @csrf
+                    @method('PATCH')
+                    <button type="submit" class="bg-yellow-600! hover:bg-yellow-700! text-white font-semibold py-2 px-4 rounded transition">
+                        {{ $auction->status == 'Open' ? 'Cancel Auction' : 'Reopen Auction' }}
+                    </button>
+                </form>
+                <form action="{{ route('auctions.destroy', $auction->id) }}" method="POST"
+                    onsubmit="return confirm('Are you sure you want to delete this auction?');"
+                    class="inline-block m-0">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="bg-red-600! hover:bg-red-700! text-white font-semibold py-2 px-4 rounded transition">
+                        Delete Auction
+                    </button>
+                </form>
                 @endif
             </div>
             @endif
@@ -45,6 +45,33 @@
             {{-- Category --}}
             <div style="font-size:18px; font-weight:bold; color:#888;">
                 {{ $auction->category->name ?? 'No category' }}
+            </div>
+
+            {{-- Follow --}}
+            <div style="margin-top:15px; display:flex; gap:10px;">
+                <h4>{{ $auction->followers->count() }} Follower{{ $auction->followers->count() == 1 ? '' : 's' }}</h4>
+
+                @auth
+                @if($auction->user->id != Auth::user()->id && $auction->status == 'Open')
+                @if(!$auction->isFollowedBy(Auth::user()))
+                <form action="{{ route('auctions.follow', $auction) }}" method="POST">
+                    @csrf
+                    <button type="submit" style="background:#007b66; color:white; border:none;">
+                        Follow
+                    </button>
+                </form>
+                @else
+                <form action="{{ route('auctions.unfollow', $auction) }}" method="POST">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" style="background:#aa3545; color:white; border:none;">
+                        Unfollow
+                    </button>
+                </form>
+                @endif
+                @endif
+                @endauth
+
             </div>
 
             {{-- Title --}}
@@ -128,7 +155,7 @@
             <div id="countdown" data-end="{{ $auction->end_date }}" style="font-size:20px;"></div>
 
 
-             <h4 style="margin-top:20px;">Start Price</h4>
+            <h4 style="margin-top:20px;">Start Price</h4>
             <div>
                 {{ $auction->start_price ? "€ ".$auction->start_price : "No value available." }}
             </div>

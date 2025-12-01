@@ -96,10 +96,15 @@
                 <p class="col-span-full text-primary-darker">You haven't purchased anything yet.</p>
             @endforelse
         </section>
+
         <hr class="my-8">
         <h2 class="text-2xl font-bold mb-4">Following</h2>
         <section id="following" class="mb-8">
-            <p class="text-primary-darker">You aren't following any auctions yet.</p>
+            @forelse($followedAuctions as $auction)
+                @include('partials.auction', ['auction' => $auction, 'editable' => false])
+            @empty
+                <p class="text-primary-darker">You aren't following any auctions yet.</p>
+            @endforelse
         </section>
 
     <!-- if i am seeing other profile... -->

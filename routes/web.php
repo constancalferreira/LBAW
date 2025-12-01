@@ -63,6 +63,8 @@ Route::middleware('auth')->controller(AuctionController::class)->group(function 
     Route::post('/auctions/{auction}/bid', 'placeBid')->name('auctions.bid');
     Route::patch('/auctions/{auction}/change', 'change')->name('auctions.change');
     Route::delete('/auctions/{auction}', 'destroy')->name('auctions.destroy');
+    Route::post('/auctions/{auction}/follow', 'follow')->name('auctions.follow');
+    Route::delete('/auctions/{auction}/unfollow', 'unfollow')->name('auctions.unfollow');
 });
 
 Route::get('/auctions/{auction}', [AuctionController::class, 'show'])

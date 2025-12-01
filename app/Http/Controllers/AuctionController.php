@@ -9,6 +9,7 @@ use App\Models\Item;
 use App\Models\User;
 use App\Models\Category;
 use App\Models\Image;
+use App\Models\Follow;
 use App\Http\Controllers\FileController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -227,7 +228,7 @@ class AuctionController extends Controller
             'condition' => 'required|string',
             'start_price' => 'required|numeric|min:0.01',
             'max_price' => 'nullable|numeric|min:' . ($request->input('start_price') + 0.01),
-            'end_date' => ['required', 'date', function($attribute, $value, $fail) {
+            'end_date' => ['required', 'date', function ($attribute, $value, $fail) {
                 if (strtotime($value) < time()) {
                     $fail('The auction end date must be in the future.');
                 }
@@ -282,7 +283,6 @@ class AuctionController extends Controller
 
         return redirect()->route('users.show', Auth::id())
             ->with('success', 'Auction "' . $auction->title . '" successfully created');
-    
     }
 
     /**
@@ -296,7 +296,8 @@ class AuctionController extends Controller
             'user',
             'item.images',
             'item.attributes',
-            'bids.user'
+            'bids.user',
+            'followers',
         ]);
 
         // Últimos bids
@@ -312,6 +313,30 @@ class AuctionController extends Controller
             'currentBid',
             'maxBid',
         ));
+    }
+
+    /**
+     * Follow or unfollow an auction.
+     */
+    public function follow(Request $request, Auction $auction)
+    {
+        $user = $request->user();
+
+        if (!$auction->isFollowedBy($user)) {
+            $auction->followers()->attach($user->id);
+        }
+
+        return back();
+    }
+    public function unfollow(Request $request, Auction $auction)
+    {
+        $user = $request->user();
+
+        if ($auction->isFollowedBy($user)) {
+            $auction->followers()->detach($user->id);
+        }
+
+        return back();
     }
 
     /**
@@ -482,7 +507,7 @@ class AuctionController extends Controller
 
     public function destroy(Auction $auction)
     {
-        
+
         Gate::authorize('delete', $auction);
 
         $auction->delete();

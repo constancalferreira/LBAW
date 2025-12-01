@@ -95,14 +95,22 @@
 
     <div>
       <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
-      <input
-        id="password"
-        type="password"
-        name="password"
-        required
-        autocomplete="new-password"
-        class="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-primary text-sm"
-      >
+      <div class="relative">
+        <input
+          id="password"
+          name="password"
+          type="password"
+          required
+          autocomplete="new-password"
+          class="w-full px-3 py-2 pr-10 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-primary text-sm"
+        >
+        <img
+          id="togglePassword"
+          src="/img/eye_closed.png"
+          alt="Show Password"
+          class="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 cursor-pointer select-none"
+        >
+      </div>
       @error('password')
         <span class="text-xs text-red-500 mt-1 block">{{ $message }}</span>
       @enderror
@@ -142,23 +150,13 @@ document.getElementById('picture').addEventListener('change', function (event) {
 
   reader.readAsDataURL(file);
 });
-</script>
-
-<script>
-//preview
-document.getElementById('picture').addEventListener('change', function (event) {
-    const file = event.target.files[0];
-    if (!file) return;
-
-    const reader = new FileReader();
-
-    reader.onload = function (e) {
-        const img = document.getElementById('preview');
-        img.src = e.target.result;
-        document.getElementById('preview-container').style.display = 'block';
-    };
-
-    reader.readAsDataURL(file);
+//toggle password visibility
+const input = document.getElementById('password');
+const toggle = document.getElementById('togglePassword');
+toggle.addEventListener('click', () => {
+  const hidden = input.type === 'password';
+  input.type = hidden ? 'text' : 'password';
+  toggle.src = hidden ? '/img/eye_open.png' : '/img/eye_closed.png';
 });
 </script>
 @endsection

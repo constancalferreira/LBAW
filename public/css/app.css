@@ -211,14 +211,7 @@ body {
       margin-bottom: 2em;
   }
 
-
-
-  #auctions, #myauctions {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-  }
-
-  #mybids, #mypurchases {
+  #auctions, #myauctions, #following, #mybids, #mypurchases {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
   }

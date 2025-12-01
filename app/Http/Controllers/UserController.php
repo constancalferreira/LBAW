@@ -41,8 +41,9 @@ class UserController extends Controller
             return $auction->status === 'Closed' && $bid->amount == $highestBidAmount;
         })->sortByDesc('auction.end_date')->values();
 
-        
-        return view('pages.users.show', compact('user', 'latestBids', 'purchases'));
+        $followedAuctions = $user->follows()->with('item', 'category')->get();
+
+        return view('pages.users.show', compact('user', 'latestBids', 'purchases', 'followedAuctions'));
     }
 
 
