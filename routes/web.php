@@ -22,6 +22,9 @@ use App\Http\Controllers\ReportController;
 // Home
 Route::get('/', [AuctionController::class, 'index'])->name('home');
 
+Route::get('/pages/about', function () {
+    return view('/pages/about');
+})->name('about');
 
 
 Route::middleware('auth')->controller(AuctionController::class)->group(function () {
