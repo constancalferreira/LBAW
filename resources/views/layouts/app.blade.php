@@ -60,8 +60,7 @@
                 </div>
                 <div class="flex-1 flex flex-col items-end mt-5">
                     <div class="grid grid-cols-2 gap-4 w-full max-w-xl mb-7">
-                        <a href="#" class="bg-white/20 hover:bg-white/30 text-white text-center py-4 rounded transition block w-full font-semibold h-16">About Us</a>
-                        <a href="#" class="bg-white/20 hover:bg-white/30 text-white text-center py-4 rounded transition block w-full font-semibold h-16">Contacts</a>
+                        <a href="{{ route('about') }}" class="bg-white/20 hover:bg-white/30 text-white text-center py-4 rounded transition block w-full font-semibold h-16">About Us</a>                        <a href="#" class="bg-white/20 hover:bg-white/30 text-white text-center py-4 rounded transition block w-full font-semibold h-16">Contacts</a>
                         <a href="#" class="bg-white/20 hover:bg-white/30 text-white text-center py-4 rounded transition block w-full font-semibold h-16">Main Features</a>
                         <a href="#" class="bg-white/20 hover:bg-white/30 text-white text-center py-4 rounded transition block w-full font-semibold h-16">Help</a>
                     </div>

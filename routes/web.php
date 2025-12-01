@@ -20,6 +20,9 @@ use App\Http\Controllers\AdminController;
 // Home
 Route::get('/', [AuctionController::class, 'index'])->name('home');
 
+Route::get('/pages/about', function () {
+    return view('/pages/about');
+})->name('about');
 
 
 Route::middleware('auth')->controller(AuctionController::class)->group(function () {
