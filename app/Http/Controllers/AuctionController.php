@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Models\Category;
 use App\Models\Image;
 use App\Models\Follow;
+use \App\Models\Review;
 use App\Http\Controllers\FileController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -306,12 +307,22 @@ class AuctionController extends Controller
         $currentBid = $allBids->max('amount') ?? $auction->start_price;
         $maxBid = $auction->max_price;
 
+        //reviews
+        $existingReview = null;
+        if ($user = auth()->user() && $auction->user->id !== auth()->id()) {
+            $existingReview = Review::where('id_sender', auth()->id())
+                ->where('id_receiver', $auction->user->id)
+                ->where('id_auction', $auction->id)
+                ->first();
+        }
+
         return view('pages.auctions.show', compact(
             'auction',
             'latestBids',
             'allBids',
             'currentBid',
             'maxBid',
+            'existingReview',
         ));
     }
 

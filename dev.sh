@@ -5,5 +5,7 @@
 # chmod +x dev.sh
 docker compose up -d
 npm run dev > /dev/null &
+php artisan route:clear &
+php artisan route:cache &
 php artisan db:seed &
 php artisan serve

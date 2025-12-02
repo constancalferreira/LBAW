@@ -7,6 +7,7 @@ use App\Http\Controllers\ImageController;
 use App\Http\Controllers\CardController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\AuctionController;
+use App\Http\Controllers\ReviewController;
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -71,6 +72,12 @@ Route::get('/auctions/{auction}', [AuctionController::class, 'show'])
     ->where('auction', '[0-9]+')
     ->name('auctions.show');
     
+
+Route::middleware('auth')->group(function () {
+    Route::post('/reviews/{auction}/create', [ReviewController::class, 'store'])->name('reviews.store');
+    Route::patch('/reviews/{review}/edit', [ReviewController::class, 'update'])->name('reviews.update');
+    Route::delete('/reviews/{review}/delete', [ReviewController::class, 'destroy'])->name('reviews.destroy');
+});
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');

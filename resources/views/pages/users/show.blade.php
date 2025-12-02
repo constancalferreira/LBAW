@@ -45,7 +45,19 @@
         <!-- ROW 2 -->
         <div id="user-reviews" class="">
             <h4 class="text-lg font-semibold mb-1">What do people think of me...</h4>
-            <div class="mb-0"><span class="font-semibold">Rating:</span> {{ $user->rating }}/5</div>
+            <div class="mb-0">
+                <strong>Rating:</strong>
+                @if($user->rating==0)
+                    Null
+                @else
+                <span style="color:#ffcc00; font-size:18px;">
+                    {{ str_repeat('★', $user->rating) }}
+                </span>
+                <span style="color:#ccc; font-size:18px;">
+                    {{ str_repeat('★', 5 - $user->rating) }}
+                </span>
+                @endif
+            </div>
             <a href="#reviews" class="italic text-orange-400 hover:text-orange-500 transition">See {{$user->name}} Reviews</a>
         </div>
 
@@ -124,31 +136,7 @@
     <h2 class="text-2xl font-bold mb-4">{{ $user->name }}'s Reviews</h2>
     <section id="reviews" class="flex flex-wrap justify-start gap-4 mx-auto max-w-[1200px] mb-8">
         @forelse($user->reviewsReceived as $review)
-            <div class="border rounded-lg p-4 shadow-sm bg-white">
-                <p>
-                    <span class="font-semibold">From:</span>
-                    @if($review->sender)
-                        <a href="{{ route('users.show', $review->sender->id) }}" class="text-primary hover:underline">
-                            {{ $review->sender->name }}
-                        </a>
-                    @else
-                        <span class="text-gray-400">Deleted user</span>
-                    @endif
-                </p>
-
-                <p>
-                    <span class="font-semibold">Auction:</span>
-                    @if($review->auction)
-                        <a href="{{ route('auctions.show', $review->auction->id) }}" class="text-primary hover:underline">
-                            {{ $review->auction->title }}
-                        </a>
-                    @else
-                        <span class="text-gray-400">[Deleted auction]</span>
-                    @endif
-                </p>
-                <p><span class="font-semibold">Rating:</span> {{ $review->rating }}/5</p>
-                <p class="mt-2 text-primary-darker">{{ $review->comment }}</p>
-            </div>
+            @include('partials.review', ['review' => $review])
         @empty
             <p class="col-span-full text-primary-darker">{{ $user->name }} has no reviews yet.</p>
         @endforelse

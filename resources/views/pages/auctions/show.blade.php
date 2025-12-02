@@ -48,7 +48,7 @@
             </div>
 
             {{-- Follow --}}
-            <div style="margin-top:15px; display:flex; gap:10px;">
+            <div style="margin-top:15px; display:flex; gap:15px;">
                 <h4>{{ $auction->followers->count() }} Follower{{ $auction->followers->count() == 1 ? '' : 's' }}</h4>
 
                 @auth
@@ -128,6 +128,10 @@
             <p style="color:#999;">No attributes available.</p>
             @endif
 
+            @php
+                $hasReview = $existingReview !== null;
+            @endphp
+
             {{-- Seller --}}
             <h3 style="margin-top:30px;">Seller</h3>
             @if($auction->user)
@@ -137,10 +141,85 @@
                 <a href="{{ route('users.show', $auction->user->id) }}">
                     {{ $auction->user->username ?? $auction->user->name }}
                 </a>
+
+                @auth
+                @if($auction->user->id != Auth::user()->id)
+                
+                <button
+                    onclick="document.getElementById('review-box').style.display = document.getElementById('review-box').style.display === 'none' ? 'block' : 'none'"
+                    style="background:#0077cc; color:white; border:none; border-radius:5px;">
+                    {{ $hasReview ? 'Edit Review' : 'Review' }}
+                </button>
+
+                @endif
+                @endauth
             </div>
             @else
             <p style="color:#999;">No seller information available.</p>
             @endif
+
+            {{-- Review --}}
+            <div id="review-box" style="display:none; margin-top:20px; padding:15px; border:1px solid #ccc; border-radius:6px;">
+
+                <form
+                    action="{{ $hasReview ? route('reviews.update', $existingReview->id) : route('reviews.store', $auction->id) }}"
+                    method="POST">
+
+                    @csrf
+                    @if($hasReview)
+                    @method('PATCH')
+                    @endif
+
+                    {{-- Title --}}
+                    <input type="text" name="title" required
+                        placeholder="Title of your review"
+                        value="{{ $hasReview ? $existingReview->title : '' }}"
+                        style="width:100%; padding:10px; margin-bottom:10px;">
+
+                    {{-- Rating (5 stars) --}}
+                    <div style="font-size:30px; margin-bottom:10px;">
+                        @for($i = 1; $i <= 5; $i++)
+                            <span class="star"
+                            data-value="{{ $i }}"
+                            style="cursor:pointer; color:{{ $hasReview && $i <= $existingReview->rating ? '#ffcc00' : '#ccc' }};">
+                            ★
+                            </span>
+                            @endfor
+                    </div>
+                    <input type="number" name="rating" id="rating-input"
+                        value="{{ $hasReview ? $existingReview->rating : 0 }}"
+                        min="1" max="5"
+                        required
+                        style="opacity:0; width:1px; height:1px; position:absolute;">
+
+                    {{-- Comment --}}
+                    <textarea name="comment" rows="3" style="width:100%; padding:10px;"
+                        placeholder="Write a comment (optional)...">{{ $hasReview ? $existingReview->comment : '' }}</textarea>
+
+                    <div style="margin-top:10px; display:flex; gap:10px;">
+                        <button type="submit" style="background:#28a745; color:white; border:none; border-radius:5px;">
+                            Submit
+                        </button>
+
+                        <button type="button" onclick="document.getElementById('review-box').style.display='none';"
+                            style="background:#aaa; color:white; border:none; border-radius:5px;">
+                            Cancel
+                        </button>
+
+
+                    </div>
+
+                </form>
+                @if($hasReview)
+                <form action="{{ route('reviews.destroy', $existingReview->id) }}" method="POST" style="display:inline;">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" style="background:#dc3545; color:white; border:none; border-radius:5px;">
+                        Delete
+                    </button>
+                </form>
+                @endif
+            </div>
 
         </div>
 
@@ -325,4 +404,22 @@
     updateCountdown();
     setInterval(updateCountdown, 1000);
 </script>
+
+{{-- Stars --}}
+<script>
+    const stars = document.querySelectorAll('.star');
+    const ratingInput = document.getElementById('rating-input');
+
+    stars.forEach(star => {
+        star.addEventListener('click', () => {
+            const value = star.dataset.value;
+            ratingInput.value = value;
+
+            stars.forEach(s => {
+                s.style.color = s.dataset.value <= value ? '#ffcc00' : '#ccc';
+            });
+        });
+    });
+</script>
+
 @endsection

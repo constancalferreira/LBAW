@@ -33,6 +33,7 @@ DROP FUNCTION IF EXISTS trg_deduct_credit_on_bid() CASCADE;
 DROP FUNCTION IF EXISTS trg_refund_previous_bidder() CASCADE;
 DROP FUNCTION IF EXISTS trg_close_auction_on_end_date() CASCADE;
 DROP FUNCTION IF EXISTS trg_transfer_bid_amount_on_close() CASCADE;
+DROP FUNCTION IF EXISTS trg_update_user_rating() CASCADE;
 
 -- Drop triggers
 DROP TRIGGER IF EXISTS auction_search_update ON auction CASCADE;
@@ -51,6 +52,9 @@ DROP TRIGGER IF EXISTS deduct_credit_on_bid ON bid CASCADE;
 DROP TRIGGER IF EXISTS refund_previous_bidder ON bid CASCADE;
 DROP TRIGGER IF EXISTS close_auction_on_end_date ON auction CASCADE;
 DROP TRIGGER IF EXISTS transfer_bid_amount_on_close ON auction CASCADE;
+DROP TRIGGER IF EXISTS review_after_insert ON review CASCADE;
+DROP TRIGGER IF EXISTS review_after_update ON review CASCADE;
+DROP TRIGGER IF EXISTS review_after_delete ON review CASCADE;
 
 -- Drop tables
 DROP TABLE IF EXISTS auto_bid CASCADE;
@@ -458,6 +462,7 @@ CREATE TRIGGER attribute_before_insert
 BEFORE INSERT ON attribute
 FOR EACH ROW EXECUTE FUNCTION trg_attribute_before_insert();
 
+
 -- 6) Enforce business rule: when setting auction.start_date ensure it's not in past (if user attempts creation)
 CREATE OR REPLACE FUNCTION trg_auction_start_date_check()
 RETURNS TRIGGER LANGUAGE plpgsql AS $$
@@ -480,7 +485,6 @@ $$;
 CREATE TRIGGER auction_start_date_before_ins_up
 BEFORE INSERT OR UPDATE ON auction
 FOR EACH ROW EXECUTE FUNCTION trg_auction_start_date_check();
-
 
 
 -- 7) Prevent bids on non-Open auctions
@@ -750,9 +754,6 @@ WHEN (NEW.status = 'Closed' AND OLD.status <> 'Closed')
 EXECUTE FUNCTION trg_transfer_bid_amount_on_close();
 
 
-
-
-
 CREATE OR REPLACE FUNCTION trg_notify_auction_owner_on_bid()
 RETURNS TRIGGER LANGUAGE plpgsql AS $$
 DECLARE
@@ -776,9 +777,45 @@ BEGIN
 END;
 $$;
 
+
 CREATE TRIGGER notify_auction_owner_on_bid
 AFTER INSERT ON bid
 FOR EACH ROW EXECUTE FUNCTION trg_notify_auction_owner_on_bid();
+-- 16) Update user rating by review edit
+CREATE OR REPLACE FUNCTION trg_update_user_rating()
+RETURNS TRIGGER AS $$
+DECLARE
+    new_rating NUMERIC(2,1);
+BEGIN
+    -- Recalculate
+    SELECT ROUND(AVG(r.rating)::NUMERIC, 1)
+    INTO new_rating
+    FROM review r
+    WHERE r.id_receiver = COALESCE(NEW.id_receiver, OLD.id_receiver);
+
+    -- Update
+    UPDATE users
+    SET rating = new_rating
+    WHERE id = COALESCE(NEW.id_receiver, OLD.id_receiver);
+
+    RETURN NULL;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER review_after_insert
+AFTER INSERT ON review
+FOR EACH ROW
+EXECUTE FUNCTION trg_update_user_rating();
+
+CREATE TRIGGER review_after_update
+AFTER UPDATE ON review
+FOR EACH ROW
+EXECUTE FUNCTION trg_update_user_rating();
+
+CREATE TRIGGER review_after_delete
+AFTER DELETE ON review
+FOR EACH ROW
+EXECUTE FUNCTION trg_update_user_rating();
 
 
 -- =========================
