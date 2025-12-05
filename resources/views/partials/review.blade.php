@@ -10,7 +10,7 @@
         <strong>From:</strong>
         @if($review->sender)
             <a href="{{ route('users.show', $review->sender->id) }}" class="text-blue-500 hover:underline">
-                {{ $review->sender->name }} ({{ $review->sender->username }})
+                {{ $review->sender->username }}
             </a>
         @else
             <span class="text-gray-500">[Deleted User]</span>

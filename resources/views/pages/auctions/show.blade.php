@@ -129,7 +129,7 @@
             @endif
 
             @php
-                $hasReview = $existingReview !== null;
+            $hasReview = $existingReview !== null;
             @endphp
 
             {{-- Seller --}}
@@ -144,7 +144,7 @@
 
                 @auth
                 @if($auction->user->id != Auth::user()->id)
-                
+
                 <button
                     onclick="document.getElementById('review-box').style.display = document.getElementById('review-box').style.display === 'none' ? 'block' : 'none'"
                     style="background:#0077cc; color:white; border:none; border-radius:5px;">
@@ -220,6 +220,65 @@
                 </form>
                 @endif
             </div>
+
+            {{--See Reviews--}}
+            <h3 style="margin-top:40px;">Latest Reviews</h3>
+
+            @if($latestReviews->count() > 0)
+
+            {{-- Mostrar só as duas mais recentes --}}
+            <div id="latest-reviews">
+                @foreach($latestReviews as $review)
+                <div style="border:1px solid #ddd; padding:12px; margin-bottom:10px; border-radius:6px;">
+                    <h4>{{ $review->title }}</h4>
+
+                    <a href="{{ route('users.show', $review->sender->id) }}">
+                        {{ $review->sender->username ?? $review->sender->name }}
+                    </a>
+
+                    <div style="color:#ffcc00; font-size:20px;">
+                        @for($i = 1; $i <= 5; $i++)
+                            <span>{{ $i <= $review->rating ? '★' : '☆' }}</span>
+                            @endfor
+                    </div>
+
+                    <p style="margin-top:5px;">{{ $review->comment }}</p>
+                </div>
+                @endforeach
+            </div>
+
+            {{-- Todas as reviews (inicialmente escondidas) --}}
+            <div id="all-reviews" style="display:none;">
+                @foreach($allReviews as $review)
+                <div style="border:1px solid #ddd; padding:12px; margin-bottom:10px; border-radius:6px;">
+                    <h4>{{ $review->title }}</h4>
+
+                    <a href="{{ route('users.show', $review->sender->id) }}">
+                        {{ $review->sender->username ?? $review->sender->name }}
+                    </a>
+
+                    <div style="color:#ffcc00; font-size:20px;">
+                        @for($i = 1; $i <= 5; $i++)
+                            <span>{{ $i <= $review->rating ? '★' : '☆' }}</span>
+                            @endfor
+                    </div>
+
+                    <p style="margin-top:5px;">{{ $review->comment }}</p>
+                </div>
+                @endforeach
+            </div>
+
+            {{-- Botão para mostrar tudo --}}
+            @if($allReviews->count() > 2)
+            <button id="toggle-reviews"
+                style="background:#007bff; color:white; border:none; margin-top:10px; border-radius:5px;">
+                Show All Reviews
+            </button>
+            @endif
+
+            @else
+            <p style="color:#999;">No reviews yet.</p>
+            @endif
 
         </div>
 
@@ -379,6 +438,24 @@
             latest.style.display = isHidden ? 'none' : 'block';
 
             btn.textContent = isHidden ? 'Show Less' : 'Show All Bids';
+        });
+    }
+</script>
+
+{{-- All Reviews --}}
+<script>
+    const btnRev = document.getElementById('toggle-reviews');
+    if (btnRev) {
+        btnRev.addEventListener('click', () => {
+            const all = document.getElementById('all-reviews');
+            const latest = document.getElementById('latest-reviews');
+
+            const isHidden = all.style.display === 'none';
+
+            all.style.display = isHidden ? 'block' : 'none';
+            latest.style.display = isHidden ? 'none' : 'block';
+
+            btnRev.textContent = isHidden ? 'Show Less' : 'Show All Reviews';
         });
     }
 </script>

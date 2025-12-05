@@ -315,6 +315,11 @@ class AuctionController extends Controller
                 ->where('id_auction', $auction->id)
                 ->first();
         }
+        $allReviews = Review::where('id_receiver', $auction->user->id)
+            ->where('id_auction', $auction->id)
+            ->with('sender')
+            ->get();
+        $latestReviews = $allReviews->take(2);
 
         return view('pages.auctions.show', compact(
             'auction',
@@ -323,6 +328,8 @@ class AuctionController extends Controller
             'currentBid',
             'maxBid',
             'existingReview',
+            'allReviews',
+            'latestReviews',
         ));
     }
 
