@@ -96,6 +96,7 @@ Route::middleware('auth:admin')->group(function () {
     Route::patch('/admin/users/{user}/block', [AdminController::class, 'block'])->name('admin.users.block');
     Route::patch('/admin/users/{user}/unblock', [AdminController::class, 'unblock'])->name('admin.users.unblock');
     Route::delete('/admin/users/{user}/delete', [AdminController::class, 'delete'])->name('admin.users.delete');
+    Route::get('/admin/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
     Route::get('/admin/{admin}', [AdminController::class, 'show'])->name('admin.show');
 });
 
@@ -107,3 +108,11 @@ Route::post('/notifications/{notification}/mark-read', [App\Http\Controllers\Use
 Route::get('/notifications/past', [UserController::class, 'pastNotifications'])->name('notifications.past');
 Route::post('/notifications/{notification}/mark-unread', [UserController::class, 'markNotificationUnread'])->name('notifications.markUnread');
 
+
+// Admin routes for managing auctions
+Route::middleware('auth:admin')->prefix('admin')->group(function () {
+    Route::get('auctions/{auction}/edit', [AuctionController::class, 'edit'])->name('admin.auctions.edit');
+    Route::patch('auctions/{auction}', [AuctionController::class, 'update'])->name('admin.auctions.update');
+    Route::patch('auctions/{auction}/change', [AuctionController::class, 'change'])->name('admin.auctions.change');
+    Route::delete('auctions/{auction}', [AuctionController::class, 'destroy'])->name('admin.auctions.destroy');
+});

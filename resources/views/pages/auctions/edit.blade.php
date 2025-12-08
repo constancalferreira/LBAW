@@ -3,11 +3,20 @@
 @section('title', 'Edit Auction | ' . config('app.name'))
 
 @section('content')
+
+@php
+    $isAdmin = Auth::guard('admin')->check();
+    $formRoute = $isAdmin
+        ? ($auction->exists ? route('admin.auctions.update', $auction->id)
+                            : route('admin.auctions.store'))
+        : ($auction->exists ? route('auctions.update', $auction->id)
+                            : route('auctions.store'));
+@endphp
+
 <section id="edit-auction">
     <h1 class="page-title">Edit Auction</h1>
 
-    <form action="{{ $auction->id ? route('auctions.update', $auction->id) 
-                              : route('auctions.store') }}"
+    <form action="{{$formRoute}}"
         method="POST"
         enctype="multipart/form-data">
         @csrf

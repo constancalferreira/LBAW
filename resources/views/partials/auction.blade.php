@@ -1,6 +1,9 @@
+@php
+$admin = Auth::guard('admin')->user();
+@endphp
 
 <a href="{{ route('auctions.show', $auction->id) }}" class="block group" style="width:12rem;height:12rem;">
-<article class="card auction rounded-lg shadow mb-4 {{ $auction->status === 'Closed' ? 'opacity-70 bg-gray-50' : 'bg-white' }} flex flex-col transition ring-2 ring-transparent group-hover:ring-gray-300 cursor-pointer" style="width:100%;height:100%;">
+<article class="card auction rounded-lg shadow {{ $auction->status === 'Closed' ? 'opacity-70 bg-gray-50' : 'bg-white' }} flex flex-col transition ring-2 ring-transparent group-hover:ring-gray-300 cursor-pointer" style="width:100%;height:100%;">
 
     @php
         $firstImage = optional(collect(optional($auction->item)->images)->first())->url;
@@ -45,4 +48,33 @@
 </article>
 </a>
 
-
+{{-- Admin controls (shown outside the card link) --}}
+@if($admin)
+<div class="mt-2 flex gap-2">
+    <a href="{{ route('admin.auctions.edit', $auction->id) }}">
+        <button class="px-3 py-1 bg-blue-500 text-white text-xs rounded hover:bg-blue-600 transition">
+            Edit
+        </button>
+    </a>
+    @if($auction->bids()->count() == 0)
+    <form action="{{ route('admin.auctions.change', $auction->id) }}" method="POST"
+        onsubmit="return confirm('{{ $auction->status == 'Open' ? 'Are you sure you want to temporarily close this auction?' : 'Are you sure you want to reopen your auction?' }}');"
+        class="inline-block m-0">
+        @csrf
+        @method('PATCH')
+        <button type="submit" class="bg-yellow-600 hover:bg-yellow-700 text-white font-semibold py-1 px-3 text-xs rounded transition">
+            {{ $auction->status == 'Open' ? 'Cancel' : 'Reopen' }}
+        </button>
+    </form>
+    <form action="{{ route('admin.auctions.destroy', $auction->id) }}" method="POST"
+        onsubmit="return confirm('Are you sure you want to delete this auction?');"
+        class="inline-block m-0 p-0">
+        @csrf
+        @method('DELETE')
+        <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-semibold py-1 px-3 text-xs rounded transition">
+            Delete
+        </button>
+    </form>
+    @endif
+</div>
+@endif

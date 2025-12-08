@@ -500,7 +500,7 @@ class AuctionController extends Controller
     }
 
     /**
-     * Remove the specified resource from storage.
+     *  Change state
      */
     public function change(Auction $auction)
     {
@@ -519,8 +519,7 @@ class AuctionController extends Controller
 
         $auction->save();
 
-        return redirect()->route('auctions.show', $auction)
-            ->with('success', 'Auction status updated successfully.');
+        return back()->with('success', 'Auction status updated successfully.');
     }
 
     public function destroy(Auction $auction)

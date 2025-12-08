@@ -300,3 +300,22 @@ body {
   .bid-actions .raise-bid:hover {
       background-color: #c62828;
   }
+
+.button-group {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.button-group > a,
+.button-group > form {
+    display: flex;
+    margin: 0;
+    padding: 0;
+}
+
+.button-group button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}

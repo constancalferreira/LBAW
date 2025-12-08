@@ -11,31 +11,34 @@
         <div style="width:60%;">
             @php
             $user = Auth::user();
+            $isOwner = $user && $auction->user && $auction->user->id === $user->id;
+            $base = $isOwner ? 'auctions' : 'admin.auctions';
+            $admin = Auth::guard('admin')->user();
             @endphp
-            @if($user && $auction->user && $auction->user->id === $user->id)
-            <div class="flex gap-3 mb-4">
-                <a href="{{ route('auctions.edit', $auction->id) }}">
+            @if($isOwner || $admin)
+            <div class="button-group mb-4">
+                <a href="{{ route($base.'.edit', $auction->id) }}">
                     <button type="button" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded transition">
-                        Edit Auction
+                        Edit
                     </button>
                 </a>
                 @if($auction->bids()->count() == 0)
-                <form action="{{ route('auctions.change', $auction->id) }}" method="POST"
+                <form action="{{ route($base.'.change', $auction->id) }}" method="POST"
                     onsubmit="return confirm('{{ $auction->status == 'Open' ? 'Are you sure you want to temporarily close this auction?' : 'Are you sure you want to reopen your auction?' }}');"
                     class="inline-block m-0">
                     @csrf
                     @method('PATCH')
                     <button type="submit" class="bg-yellow-600! hover:bg-yellow-700! text-white font-semibold py-2 px-4 rounded transition">
-                        {{ $auction->status == 'Open' ? 'Cancel Auction' : 'Reopen Auction' }}
+                        {{ $auction->status == 'Open' ? 'Close' : 'Reopen' }}
                     </button>
                 </form>
-                <form action="{{ route('auctions.destroy', $auction->id) }}" method="POST"
+                <form action="{{ route($base.'.destroy', $auction->id) }}" method="POST"
                     onsubmit="return confirm('Are you sure you want to delete this auction?');"
-                    class="inline-block m-0">
+                    class="inline-block m-0 p-0">
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="bg-red-600! hover:bg-red-700! text-white font-semibold py-2 px-4 rounded transition">
-                        Delete Auction
+                        Delete
                     </button>
                 </form>
                 @endif
