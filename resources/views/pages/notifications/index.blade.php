@@ -4,9 +4,12 @@
 
 @section('content')
 <div class="max-w-2xl mx-auto mt-8">
-    <h1 class="text-2xl font-bold mb-4">Notifications</h1>
+    <div class="flex justify-between items-center mb-4">
+        <h1 class="text-2xl font-bold">Notifications</h1>
+        <a href="{{ route('notifications.past') }}" class="px-4 py-2">View Past Notifications</a>
+    </div>
     <ul class="bg-white shadow rounded divide-y divide-gray-200">
-        @forelse($auctionNotifications as $notification)
+        @forelse($newNotifications as $notification)
             @include('partials.notification', ['notification' => $notification])
         @empty
             <li class="p-4 text-gray-500">No notifications found.</li>

@@ -8,10 +8,17 @@
         </div>
         <div class="text-xs mt-1">{{ $notification->notification->date->format('d M Y H:i') }}</div>
     </div>
-    @if(!$notification->notification->is_read)
-        <form method="POST" action="{{ route('notifications.markRead', $notification->notification->id) }}" class="inline">
-            @csrf
-            <button type="submit">Mark as Read</button>
-        </form>
-    @endif
+    <div class="flex items-center">
+        @if($notification->notification->is_read)
+            <form method="POST" action="{{ route('notifications.markUnread', $notification->notification->id) }}" class="inline">
+                @csrf
+                <button type="submit">Mark as Unread</button>
+            </form>
+        @else
+            <form method="POST" action="{{ route('notifications.markRead', $notification->notification->id) }}" class="inline">
+                @csrf
+                <button type="submit">Mark as Read</button>
+            </form>
+        @endif
+    </div>
 </div>

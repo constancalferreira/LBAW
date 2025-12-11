@@ -80,12 +80,28 @@ class UserController extends Controller
 
     public function notifications(User $user)
     {
-        $auctionNotifications = \App\Models\AuctionNotification::with(['notification', 'auction'])
+        $newNotifications = \App\Models\AuctionNotification::with(['notification', 'auction'])
             ->where('id_receiver', $user->id)
+            ->whereHas('notification', function ($query) {
+                $query->where('is_read', false);
+            })
             ->orderByDesc('id_notification')
             ->get();
 
-        return view('pages.notifications.index', compact('auctionNotifications'));
+        return view('pages.notifications.index', compact('newNotifications'));
+    }
+
+    public function pastNotifications(Request $request)
+    {
+        $readNotifications = \App\Models\AuctionNotification::with(['notification', 'auction'])
+            ->where('id_receiver', $request->user()->id)
+            ->whereHas('notification', function ($query) {
+                $query->where('is_read', true);
+            })
+            ->orderByDesc('id_notification')
+            ->get();
+
+        return view('pages.notifications.past', compact('readNotifications'));
     }
 
     public function markNotificationRead($notificationId)
@@ -95,5 +111,14 @@ class UserController extends Controller
         $notification->save();
 
         return back()->with('success', 'Notification marked as read.');
+    }
+
+    public function markNotificationUnread($notificationId)
+    {
+        $notification = \App\Models\Notification::findOrFail($notificationId);
+        $notification->is_read = false;
+        $notification->save();
+
+        return redirect()->route('users.notifications', ['user' => auth()->id()])->with('success', 'Notification marked as unread.');
     }
 }
