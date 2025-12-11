@@ -36,6 +36,7 @@
                             <a href="{{ route('admin.show', ['admin' => $user->id]) }}" title="Admin profile">{{ $user->username ?? $user->name }}</a> |
                             <a href="{{ route('logout') }}">Logout</a>
                         @else
+                            <a href="{{ route('users.notifications', $user->id) }}" class="font-semibold">Notifications</a> |
                             <a href="{{ route('users.show', $user->id) }}">
                                 {{ $user->username ?? $user->name }}
                             </a> |

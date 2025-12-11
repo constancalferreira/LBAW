@@ -18,7 +18,7 @@ class Notification extends Model
     // Campos que podem ser preenchidos via mass assignment
     protected $fillable = [
         'date',
-        'isRead'
+        'is_read'
     ];
 
     // Desabilitar timestamps automáticos (created_at, updated_at), já que sua tabela não tem
@@ -27,7 +27,7 @@ class Notification extends Model
     // Casts para tipos nativos
     protected $casts = [
         'date' => 'datetime',
-        'isRead' => 'boolean',
+        'is_read' => 'boolean',
     ];
 
     /**

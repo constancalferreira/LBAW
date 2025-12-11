@@ -87,3 +87,10 @@ Route::middleware('auth:admin')->group(function () {
     Route::delete('/admin/users/{user}/delete', [AdminController::class, 'delete'])->name('admin.users.delete');
     Route::get('/admin/{admin}', [AdminController::class, 'show'])->name('admin.show');
 });
+
+
+
+// Notifications page for user
+Route::get('/users/{user}/notifications', [App\Http\Controllers\UserController::class, 'notifications'])->name('users.notifications');
+Route::post('/notifications/{notification}/mark-read', [App\Http\Controllers\UserController::class, 'markNotificationRead'])->name('notifications.markRead');
+

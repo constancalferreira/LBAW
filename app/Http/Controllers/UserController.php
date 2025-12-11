@@ -6,6 +6,9 @@ use Illuminate\Support\Facades\Storage;
 use App\Models\User;
 use Illuminate\Http\Request;
 
+use App\Models\AuctionNotification;
+
+
 class UserController extends Controller
 {
     public function show(User $user)
@@ -73,5 +76,24 @@ class UserController extends Controller
         //WHAT ABOUT THE DB???
 
         return redirect()->route('users.show', $user)->with('success', 'User updated successfully.');
+    }
+
+    public function notifications(User $user)
+    {
+        $auctionNotifications = \App\Models\AuctionNotification::with(['notification', 'auction'])
+            ->where('id_receiver', $user->id)
+            ->orderByDesc('id_notification')
+            ->get();
+
+        return view('pages.notifications.index', compact('auctionNotifications'));
+    }
+
+    public function markNotificationRead($notificationId)
+    {
+        $notification = \App\Models\Notification::findOrFail($notificationId);
+        $notification->is_read = true;
+        $notification->save();
+
+        return back()->with('success', 'Notification marked as read.');
     }
 }
