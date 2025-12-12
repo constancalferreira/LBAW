@@ -82,7 +82,10 @@
     <!-- if i am seeing my profile... -->
     @if(auth()->check() && auth()->id() === $user->id)
         <hr class="my-8">
-        <h2 class="text-2xl font-bold mb-4">My Bids</h2>
+        <div class="flex items-center justify-between mb-4 max-w-[1200px] mx-auto">
+            <h2 class="text-2xl font-bold mb-0">My Bids</h2>
+            <a href="{{ route('users.bids', $user) }}" class="text-primary hover:text-primary-dark underline font-semibold">View My Bidding History</a>
+        </div>
         <section id="mybids" class="flex flex-wrap justify-start gap-4 mx-auto max-w-[1200px] mb-8">
             @forelse($latestBids as $bid)
                 @include('partials.userbid', ['bid' => $bid])

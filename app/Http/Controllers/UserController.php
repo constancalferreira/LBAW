@@ -181,4 +181,18 @@ class UserController extends Controller
 
         return redirect()->route('users.show', $user->id)->with('status', 'Password updated successfully!');
     }
+    
+    public function showBiddingHistory(User $user)
+    {
+        $bids = $user->bids()
+                    ->with('auction')
+                    ->orderBy('date', 'desc')
+                    ->get();
+
+        return view('pages.bids.history', [
+            'user' => $user,
+            'bids' => $bids
+        ]);
+    }
+
 }
