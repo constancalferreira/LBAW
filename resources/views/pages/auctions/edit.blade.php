@@ -3,169 +3,306 @@
 @section('title', 'Edit Auction | ' . config('app.name'))
 
 @section('content')
+<section class="page-title">
+    <h1>Edit Auction</h1>
+</section>
 
-@php
+<div class="form-container" style="max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #ccc;">
+    @php
     $isAdmin = Auth::guard('admin')->check();
     $formRoute = $isAdmin
-        ? ($auction->exists ? route('admin.auctions.update', $auction->id)
-                            : route('admin.auctions.store'))
-        : ($auction->exists ? route('auctions.update', $auction->id)
-                            : route('auctions.store'));
-@endphp
+    ? ($auction->exists ? route('admin.auctions.update', $auction->id)
+    : route('admin.auctions.store'))
+    : ($auction->exists ? route('auctions.update', $auction->id)
+    : route('auctions.store'));
+    @endphp
 
-<section id="edit-auction">
-    <h1 class="page-title">Edit Auction</h1>
-
-    <form action="{{$formRoute}}"
-        method="POST"
-        enctype="multipart/form-data">
+    <form action="{{ $formRoute }}" method="POST" enctype="multipart/form-data">
         @csrf
-
         @if($auction->id)
         @method('PATCH')
         @endif
 
-        {{-- Auction fields --}}
-        <div class="mb-4">
-            <label for="title">Title:</label>
-            <input type="text" name="title" id="title" value="{{ old('title', $auction->title) }}" class="px-3 py-2 border rounded w-full">
-        </div>
+        {{-- Auction Details --}}
 
-        <div class="mb-4">
-            <label for="description">Description:</label>
-            <textarea name="description" id="description" class="px-3 py-2 border rounded w-full">{{ old('description', $auction->description) }}</textarea>
-        </div>
+        <h2 style="margin-top: 25px; border-bottom: 1px solid #ddd; padding-bottom: 5px;">Auction Details</h2>
 
-        <div class="mb-4">
-            <label for="start_price">Start Price:</label>
-            <input type="number" name="start_price" id="start_price" value="{{ old('start_price', $auction->start_price) }}" class="px-3 py-2 border rounded w-full">
-        </div>
+        <label for="title">Auction Title</label>
+        <input id="title" type="text" name="title" value="{{ old('title', $auction->title) }}" required>
+        @error('title') <span class="error" style="color: red;">{{ $message }}</span> @enderror
 
-        <div class="mb-4">
-            <label for="max_price">Buy Now / Maximum Bid:</label>
-            <input type="number" name="max_price" id="max_price" value="{{ old('max_price', $auction->max_price) }}" class="px-3 py-2 border rounded w-full">
-        </div>
+        <label for="description">Description</label>
+        <textarea id="description" name="description" rows="5" required>{{ old('description', $auction->description) }}</textarea>
+        @error('description') <span class="error" style="color: red;">{{ $message }}</span> @enderror
 
-        <div class="mb-4">
-            <label for="end_date">End Date:</label>
-            <input type="datetime-local" name="end_date" id="end_date"
-                value="{{ old('end_date', $auction->end_date->format('Y-m-d\TH:i')) }}"
-                class="px-3 py-2 border rounded w-full">
-        </div>
+        <label for="id_category">Category</label>
+        <select id="id_category" name="id_category" required>
+            <option value="" disabled>Select a Category</option>
+            @foreach($categories ?? \App\Models\Category::all() as $category)
+            <option value="{{ $category->id }}" {{ old('id_category', $auction->id_category) == $category->id ? 'selected' : '' }}>
+                {{ $category->name }}
+            </option>
+            @endforeach
+        </select>
+        @error('id_category') <span class="error" style="color: red;">{{ $message }}</span> @enderror
 
-        {{-- Category --}}
-        <div class="mb-4">
-            <label for="category_id">Category:</label>
-            <select name="category_id" id="category_id" class="px-3 py-2 border rounded w-full">
-                @foreach(\App\Models\Category::all() as $category)
-                <option value="{{ $category->id }}"
-                    {{ $auction->id_category == $category->id ? 'selected' : '' }}>
-                    {{ $category->name }}
-                </option>
-                @endforeach
-            </select>
-        </div>
+        <label for="start_price">Start Price (€)</label>
+        <input id="start_price" type="number" name="start_price" value="{{ old('start_price', $auction->start_price) }}" min="0.01" step="0.01" required>
+        @error('start_price') <span class="error" style="color: red;">{{ $message }}</span> @enderror
 
-        {{-- Item fields --}}
-        <h3 class="mt-6">Item</h3>
-        <div class="mb-4">
-            <label for="item_name">Item Name:</label>
-            <input type="text" name="item_name" id="item_name" value="{{ old('item_name', $auction->item->name ?? '') }}" class="px-3 py-2 border rounded w-full">
-        </div>
+        <label for="max_price">Max Price (Optional, Must be higher than Start Price)</label>
+        <input id="max_price" type="number" name="max_price" value="{{ old('max_price', $auction->max_price) }}" min="0.01" step="0.01">
+        @error('max_price') <span class="error" style="color: red;">{{ $message }}</span> @enderror
 
-        <div class="mb-4">
-            <label for="item_condition">Item Condition:</label>
-            <select name="item_condition" id="item_condition" class="px-3 py-2 border rounded w-full">
-                @php
-                $conditions = ['Bad', 'Good', 'Excellent'];
-                $current = old('item_condition', $auction->item->condition ?? '');
-                @endphp
-                @foreach($conditions as $condition)
-                <option value="{{ $condition }}" {{ $current === $condition ? 'selected' : '' }}>
-                    {{ $condition }}
-                </option>
-                @endforeach
-            </select>
-        </div>
+        <label for="end_date">Auction End Time</label>
+        <input id="end_date" type="datetime-local" name="end_date" value="{{ old('end_date', $auction->end_date->format('Y-m-d\TH:i')) }}" required>
+        @error('end_date') <span class="error" style="color: red;">{{ $message }}</span> @enderror
+
+        {{-- Item Details --}}
+
+        <h2 style="margin-top: 25px; border-bottom: 1px solid #ddd; padding-bottom: 5px;">Item Details</h2>
+
+        <label for="item_name">Item Name</label>
+        <input id="item_name" type="text" name="item_name" value="{{ old('item_name', $auction->item->name ?? '') }}" required>
+        @error('item_name') <span class="error" style="color: red;">{{ $message }}</span> @enderror
+
+        <label for="item_condition">Condition</label>
+        <select id="item_condition" name="condition" required>
+            <option value="" disabled>Select Item Condition</option>
+            @php $conditions = ['Excellent', 'Good', 'Bad']; $current = old('condition', $auction->item->condition ?? ''); @endphp
+            @foreach($conditions as $condition)
+            <option value="{{ $condition }}" {{ $current === $condition ? 'selected' : '' }}>{{ $condition }}</option>
+            @endforeach
+        </select>
+        @error('condition') <span class="error" style="color: red;">{{ $message }}</span> @enderror
 
         {{-- Images --}}
-        <h3 class="mt-6">Images (Max 10)</h3>
-        @if($auction->item && $auction->item->images->count() > 0)
-        <ul>
+        <h2 style="margin-top: 25px; border-bottom: 1px solid #ddd; padding-bottom: 5px;">Images</h2>
+
+        <label for="files">Upload Images (Max 10 total)</label>
+        <input
+            id="files"
+            type="file"
+            name="new_images[]"
+            accept=".png,.jpg,.jpeg,.gif"
+            multiple>
+
+        <div
+            id="image-preview-container"
+            style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px;">
+            {{-- Existing images --}}
+            @if($auction->item && $auction->item->images->count())
             @foreach($auction->item->images as $img)
-            <li class="flex items-center gap-2 mb-2">
-                <img src="{{ $img->image }}" style="width:80px;height:80px;object-fit:cover;">
-                <label>
-                    Replace:
-                    <input type="file" name="images[{{ $img->id }}]">
-                </label>
-                <label>
-                    <input type="checkbox" name="remove_images[]" value="{{ $img->id }}"> Remove
-                </label>
-            </li>
+            <div
+                class="existing-image"
+                data-id="{{ $img->id }}"
+                style="position: relative; width: 120px; height: 120px;
+                       border: 1px solid #ccc; border-radius: 6px; overflow: hidden;">
+                <img
+                    src="{{ $img->url }}"
+                    style="width:100%; height:100%; object-fit:cover;">
+
+                {{-- Remove existing image --}}
+                <button
+                    type="button"
+                    class="remove-existing-image"
+                    style="position:absolute; top:2px; right:2px;
+                           background:rgba(255,255,255,0.8);
+                           border:none; color:red; font-weight:bold;
+                           width:0px; height:20px;
+                           border-radius:50%; cursor:pointer; display:flex; line-height:20px; justify-content:center;">
+                           X
+                </button>
+
+                <input type="hidden" name="existing_images[]" value="{{ $img->id }}">
+            </div>
             @endforeach
-        </ul>
-        @endif
-        <div class="mb-4">
-            <label>Add New Images:</label>
-            <input type="file" name="new_images[]" id="new_images" multiple accept="image/*">
-            <div id="new-images-preview" class="flex gap-2 mt-2"></div>
+            @endif
         </div>
 
         {{-- Attributes --}}
-        <h3 class="mt-6">Attributes (Max 10)</h3>
-        @if($auction->item && $auction->item->attributes->count() > 0)
-        @foreach($auction->item->attributes as $attr)
-        <div class="mb-2 flex items-center gap-2">
-            <input type="text" name="attributes[{{ $attr->id }}][title]" value="{{ $attr->title }}" placeholder="Title" class="px-2 py-1 border rounded">
-            <input type="text" name="attributes[{{ $attr->id }}][description]" value="{{ $attr->description }}" placeholder="Description" class="px-2 py-1 border rounded">
-            <label><input type="checkbox" name="remove_attributes[]" value="{{ $attr->id }}"> Remove</label>
-        </div>
-        @endforeach
-        @endif
-        <div class="mb-4">
-            <label>Add New Attribute:</label>
-            <div id="new-attributes"></div>
-            <button type="button" id="add-attribute" class="px-3 py-1 bg-gray-200 rounded">Add Attribute</button>
-        </div>
 
-        <div class="flex gap-4 mt-8">
-            <button type="submit" class="bg-green-700! text-white px-4 py-2 rounded w-full">Save Changes</button>
-            <a href="{{ route('auctions.show', $auction->id) }}" class=" button bg-gray-400! hover:bg-gray-400 text-gray-800 px-4 py-2 rounded w-full text-center transition">Cancel</a>
+        <h2 style="margin-top: 25px; border-bottom: 1px solid #ddd; padding-bottom: 5px;">Attributes (Optional, Max 10)</h2>
+
+        <div id="new-attributes-container">
+            @if($auction->item && $auction->item->attributes->count() > 0)
+            @foreach($auction->item->attributes as $attr)
+            <div class="attribute-row" style="margin-bottom:10px; padding:10px; border:1px dashed #ccc;">
+                <div style="display:flex; justify-content: space-between; align-items:center;">
+                    <label style="font-weight: bold;">Attribute</label>
+                    <button type="button" class="remove-attribute" style="background:none; border:none; color:red; cursor:pointer;">X Remove</button>
+                </div>
+                <label>Title</label>
+                <input type="text" name="attributes[{{ $attr->id }}][title]" value="{{ $attr->title }}" required>
+                <label>Description</label>
+                <input type="text" name="attributes[{{ $attr->id }}][description]" value="{{ $attr->description }}" required>
+            </div>
+            @endforeach
+            @endif
+        </div>
+        <button type="button" id="add-attribute" style="background-color: #007bff; color: white; margin-top: 10px;">+ Add Attribute</button>
+
+        {{-- Submit --}}
+        <div style="margin-top: 20px;">
+            <button type="button" onclick="history.back()" style="background-color: gray; color: white;">Cancel</button>
+            <button type="submit" style="background-color: green; color: white;">Save Changes</button>
         </div>
     </form>
-</section>
+</div>
+@endsection
+
+@push('scripts')
+
+{{-- Attributes --}}
 
 <script>
-    let attrIndex = 0;
-    document.getElementById('add-attribute').addEventListener('click', function() {
-        const container = document.getElementById('new-attributes');
-        const div = document.createElement('div');
-        div.classList.add('mb-2');
-        div.innerHTML = `
-        <input type="text" name="new_attributes[${attrIndex}][title]" placeholder="Title" class="px-2 py-1 border rounded">
-        <input type="text" name="new_attributes[${attrIndex}][description]" placeholder="Description" class="px-2 py-1 border rounded">
-    `;
-        container.appendChild(div);
-        attrIndex++;
-    });
+    let attrIndex = {{ $auction->item ? $auction->item->attributes->count() : 0 }};
 
-    document.getElementById('new_images').addEventListener('change', function(e) {
-        const preview = document.getElementById('new-images-preview');
-        preview.innerHTML = '';
-        const files = e.target.files;
-        Array.from(files).forEach(file => {
-            const reader = new FileReader();
-            reader.onload = function(ev) {
-                const img = document.createElement('img');
-                img.src = ev.target.result;
-                img.style.width = '80px';
-                img.style.height = '80px';
-                img.style.objectFit = 'cover';
-                preview.appendChild(img);
+    const maxAttributes = 10;
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const container = document.getElementById('new-attributes-container');
+        const addButton = document.getElementById('add-attribute');
+
+        function createAttributeRow(title = '', description = '') {
+            if (container.children.length >= maxAttributes) {
+                alert(`You can only add a maximum of ${maxAttributes} attributes.`);
+                return;
             }
-            reader.readAsDataURL(file);
+            const index = attrIndex++;
+            const div = document.createElement('div');
+            div.classList.add('attribute-row');
+            div.style.marginBottom = '10px';
+            div.style.padding = '10px';
+            div.style.border = '1px dashed #ccc';
+
+            div.innerHTML = `
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <label style="font-weight:bold;">Attribute ${container.children.length + 1}</label>
+                <button type="button" class="remove-attribute" style="background:none; border:none; color:red; cursor:pointer;">X Remove</button>
+            </div>
+            <label>Title</label>
+            <input type="text" name="new_attributes[${index}][title]" value="${title}" required>
+            <label>Description</label>
+            <input type="text" name="new_attributes[${index}][description]" value="${description}" required>
+        `;
+            div.querySelector('.remove-attribute').addEventListener('click', () => {
+                div.remove();
+                Array.from(container.children).forEach((row, i) => {
+                    row.querySelector('label').textContent = `Attribute ${i+1}`;
+                });
+            });
+            container.appendChild(div);
+        }
+
+        addButton.addEventListener('click', () => createAttributeRow());
+
+    });
+</script>
+
+{{-- Images --}}
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const input = document.getElementById('files');
+        const preview = document.getElementById('image-preview-container');
+        const maxImages = 10;
+
+        let newFiles = [];
+
+        function countTotalImages() {
+            return preview.querySelectorAll('.existing-image').length + newFiles.length;
+        }
+
+        function updateNewFilesInput() {
+            const dt = new DataTransfer();
+            newFiles.forEach(f => dt.items.add(f));
+            input.files = dt.files;
+        }
+
+        function renderNewImages() {
+            // Remove old new previews
+            preview.querySelectorAll('.new-image').forEach(e => e.remove());
+
+            newFiles.forEach((file, index) => {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    const wrapper = document.createElement('div');
+                    wrapper.classList.add('new-image');
+                    wrapper.style.position = "relative";
+                    wrapper.style.width = "120px";
+                    wrapper.style.height = "120px";
+                    wrapper.style.border = "1px solid #ccc";
+                    wrapper.style.borderRadius = "6px";
+                    wrapper.style.overflow = "hidden";
+                    wrapper.style.boxShadow = "0 2px 4px rgba(0,0,0,0.15)";
+
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.style.width = "100%";
+                    img.style.height = "100%";
+                    img.style.objectFit = "cover";
+
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.textContent = 'X';
+                    btn.style.position = "absolute";
+                    btn.style.top = "2px";
+                    btn.style.right = "2px";
+                    btn.style.background = "rgba(255,255,255,0.7)";
+                    btn.style.border = "none";
+                    btn.style.color = "red";
+                    btn.style.cursor = "pointer";
+                    btn.style.fontWeight = "bold";
+                    btn.style.borderRadius = "50%";
+                    btn.style.width = "20px";
+                    btn.style.height = "20px";
+                    btn.style.display = "flex";
+                    btn.style.justifyContent = "center";
+                    btn.style.alignItems = "center";
+                    btn.addEventListener('click', () => {
+                        newFiles.splice(index, 1);
+                        updateNewFilesInput();
+                        renderNewImages();
+                    });
+
+                    wrapper.appendChild(img);
+                    wrapper.appendChild(btn);
+                    preview.appendChild(wrapper);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        input.addEventListener('change', function() {
+            Array.from(input.files).forEach(file => {
+                if (
+                    file.type.startsWith('image/') &&
+                    countTotalImages() < maxImages
+                ) {
+                    newFiles.push(file);
+                }
+            });
+
+            updateNewFilesInput();
+            renderNewImages();
+        });
+
+        // Remove existing images
+        preview.addEventListener('click', function(e) {
+            if (e.target.classList.contains('remove-existing-image')) {
+                const wrapper = e.target.closest('.existing-image');
+                const id = wrapper.dataset.id;
+
+                const hidden = document.createElement('input');
+                hidden.type = 'hidden';
+                hidden.name = 'remove_images[]';
+                hidden.value = id;
+                document.querySelector('form').appendChild(hidden);
+
+                wrapper.remove();
+            }
         });
     });
 </script>
-@endsection
+@endpush

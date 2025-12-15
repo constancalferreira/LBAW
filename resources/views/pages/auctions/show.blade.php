@@ -301,7 +301,6 @@
                 {{ $auction->start_price ? "€ ".$auction->start_price : "No value available." }}
             </div>
 
-
             {{-- Max Bid --}}
             <h4 style="margin-top:20px;">Buy now Price</h4>
             <div>
@@ -314,6 +313,9 @@
             <div style="font-size:24px;">
                 {{ $auction->lastBid()?->amount ? '€ '.$auction->lastBid()?->amount : 'No bids yet' }}
             </div>
+            @php
+            $userIsWinning = Auth::check() && $auction->lastBid() && $auction->lastBid()->id_user === Auth::id();
+            @endphp
 
             {{-- Bid form --}}
             <form action="{{ route('auctions.bid', $auction) }}" method="POST">
@@ -336,7 +338,8 @@
                     @if(
                     $auction->status !== 'Open' ||
                     !$user ||
-                    ($auction->user && $auction->user->id === $user->id)
+                    ($auction->user && $auction->user->id === $user->id) ||
+                    $userIsWinning
                     )disabled @endif>
                     Bid
                 </button>
@@ -348,6 +351,8 @@
                 <div style="color:red; margin-top:8px;">You must log in to bid.</div>
                 @elseif($auction->user && $auction->user->id === $user->id)
                 <div style="color:red; margin-top:8px;">You are the owner; you cannot bid.</div>
+                @elseif($userIsWinning)
+                <div style="color:green; margin-top:8px;">You are winning! No need to bid.</div>
                 @endif
             </form>
 

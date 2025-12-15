@@ -309,7 +309,8 @@ class AuctionController extends Controller
 
         //reviews
         $existingReview = null;
-        if ($user = auth()->user() && $auction->user->id !== auth()->id()) {
+        $user = auth()->user();
+        if ($user && $auction->user->id !== auth()->id()) {
             $existingReview = Review::where('id_sender', auth()->id())
                 ->where('id_receiver', $auction->user->id)
                 ->where('id_auction', $auction->id)
@@ -382,11 +383,11 @@ class AuctionController extends Controller
             'start_price' => 'required|numeric|min:1',
             'max_price' => 'nullable|numeric|min:1',
             'end_date' => 'required|date|after:start_date',
-            'category_id' => 'required|exists:category,id',
+            'id_category' => 'required|exists:category,id',
 
             // Item
             'item_name' => 'required|string|max:255',
-            'item_condition' => 'required|string|max:255',
+            'condition' => 'required|string|max:255',
 
             // Imagens
             'new_images.*' => 'nullable|image|max:4096',
@@ -410,7 +411,7 @@ class AuctionController extends Controller
             'start_price' => $data['start_price'],
             'max_price'   => $data['max_price'],
             'end_date'    => $data['end_date'],
-            'id_category' => $data['category_id'],
+            'id_category' => $data['id_category'],
         ]);
 
         /* ----------------------------------------------------
@@ -419,7 +420,7 @@ class AuctionController extends Controller
         $item = $auction->item;
         $item->update([
             'name' => $data['item_name'],
-            'condition' => $data['item_condition'],
+            'condition' => $data['condition'],
         ]);
 
         /* ----------------------------------------------------
