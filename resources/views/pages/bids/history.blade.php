@@ -21,9 +21,19 @@
         <tbody>
             @foreach($bids as $bid)
                 <tr>
-                    <td>{{ $bid->auction->title }}</td>
+                    <td>
+                        <a href="{{ route('auctions.show', $bid->auction->id) }}"
+                            class="text-blue-600 hover:text-blue-800 underline">
+                            {{ $bid->auction->title }}
+                        </a>
+                    </td>
                     <td>{{ $bid->auction->status}}</td>
-                    <td>{{ $bid->auction->user->name}}</td>
+                    <td>
+                        <a href="{{ route('users.show', $bid->auction->user->id) }}"
+                            class="text-blue-600 hover:text-blue-800 underline">
+                            {{ $bid->auction->user->name }}
+                        </a>
+                    </td>
                     <td>{{ $bid->amount}} €</td>
                     <td>{{ \Carbon\Carbon::parse($bid->date)->format('Y/m/d H:i:s') }}</td>
                 </tr>
