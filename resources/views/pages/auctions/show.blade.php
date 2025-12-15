@@ -288,12 +288,15 @@
         {{-- RIGHT COLUMN --}}
         <div style="width:35%; border-left:1px solid #ddd; padding-left:20px;">
 
-            <h3>Ends on:</h3>
-            <div>{{ $auction->end_date }}</div>
-
+            @if($auction->start_date > now())
+            {{-- start Date --}}
+            <h3>Starts on:</h3>
+            <div>{{ $auction->start_date }}</div>
+            @else
             {{-- Countdown --}}
             <h3 style="margin-top:20px;">Time remaining</h3>
             <div id="countdown" data-end="{{ $auction->end_date }}" style="font-size:20px;"></div>
+            @endif
 
 
             <h4 style="margin-top:20px;">Start Price</h4>
@@ -339,7 +342,8 @@
                     $auction->status !== 'Open' ||
                     !$user ||
                     ($auction->user && $auction->user->id === $user->id) ||
-                    $userIsWinning
+                    $userIsWinning ||
+                    $auction->start_date>now()
                     )disabled @endif>
                     Bid
                 </button>
@@ -347,6 +351,8 @@
                 {{-- Mensage --}}
                 @if($auction->status !== 'Open')
                 <div style="color:red; margin-top:8px;">This auction is not open.</div>
+                @elseif($auction->start_date>now())
+                <div style="color:red; margin-top:8px;">This auction has not started yet.</div>
                 @elseif(!$user)
                 <div style="color:red; margin-top:8px;">You must log in to bid.</div>
                 @elseif($auction->user && $auction->user->id === $user->id)

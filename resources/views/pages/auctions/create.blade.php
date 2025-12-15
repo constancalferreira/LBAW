@@ -44,26 +44,11 @@
         <input id="max_price" type="number" name="max_price" value="{{ old('max_price') }}" min="0.01" step="0.01">
         @error('max_price') <span class="error" style="color: red;">{{ $message }}</span> @enderror
 
-        <label for="duration_value">Auction Duration</label>
-        <div style="display:flex; gap:10px; align-items:center;">
-            <input
-                id="duration_value"
-                type="number"
-                name="duration_value"
-                min="1"
-                value="{{ old('duration_value', 1) }}"
-                required>
+        <label for="auction_range">Auction Duration</label>
+        <input type="text" id="auction_range" placeholder="Select start and end date" style="width:100%; margin-bottom:10px;" required>
 
-            <select id="duration_unit" name="duration_unit" required>
-                @php
-                $units = ['hours', 'days', 'weeks', 'months', 'years'];
-                @endphp
-                @foreach($units as $unit)
-                <option value="{{ $unit }}" {{ old('duration_unit') === $unit ? 'selected' : '' }}>{{ ucfirst($unit) }}</option>
-                @endforeach
-            </select>
-        </div>
-
+        <!-- real start_date -->
+        <input type="hidden" id="start_date" name="start_date" value="{{ now()->addDay()->format('Y-m-d\TH:i') }}">
         <!-- real end_date -->
         <input type="hidden" id="end_date" name="end_date" value="{{ now()->addDay()->format('Y-m-d\TH:i') }}">
         @error('end_date') <span class="error" style="color: red;">{{ $message }}</span> @enderror
@@ -137,36 +122,35 @@
 
 @push('scripts')
 
-{{--End Date--}}
+{{-- Duration --}}
+
+<!-- Flatpickr CSS e JS -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
 <script>
-    document.querySelector('form').addEventListener('submit', function(e) {
-        const durationValue = parseInt(document.getElementById('duration_value').value);
-        const durationUnit = document.getElementById('duration_unit').value;
-        const endDateInput = document.getElementById('end_date');
+    document.addEventListener('DOMContentLoaded', function() {
+        flatpickr("#auction_range", {
+            mode: "range",
+            enableTime: true,
+            dateFormat: "Y-m-d H:i",
+            minDate: "today",
+            onClose: function(selectedDates) {
+                if (selectedDates.length === 2) {
+                    const start = selectedDates[0];
+                    const end = selectedDates[1];
+                    const pad = n => String(n).padStart(2, '0');
 
-        const now = new Date();
+                    // Start date
+                    document.getElementById('start_date').value =
+                        `${start.getFullYear()}-${pad(start.getMonth()+1)}-${pad(start.getDate())}T${pad(start.getHours())}:${pad(start.getMinutes())}`;
 
-        switch (durationUnit) {
-            case 'hours':
-                now.setHours(now.getHours() + durationValue);
-                break;
-            case 'days':
-                now.setDate(now.getDate() + durationValue);
-                break;
-            case 'weeks':
-                now.setDate(now.getDate() + durationValue * 7);
-                break;
-            case 'months':
-                now.setMonth(now.getMonth() + durationValue);
-                break;
-            case 'years':
-                now.setFullYear(now.getFullYear() + durationValue);
-                break;
-        }
-
-        // Formato compatível com datetime-local
-        const formatted = now.toISOString().slice(0, 16);
-        endDateInput.value = formatted;
+                    // End date
+                    document.getElementById('end_date').value =
+                        `${end.getFullYear()}-${pad(end.getMonth()+1)}-${pad(end.getDate())}T${pad(end.getHours())}:${pad(end.getMinutes())}`;
+                }
+            }
+        });
     });
 </script>
 

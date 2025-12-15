@@ -54,8 +54,12 @@
         <input id="max_price" type="number" name="max_price" value="{{ old('max_price', $auction->max_price) }}" min="0.01" step="0.01">
         @error('max_price') <span class="error" style="color: red;">{{ $message }}</span> @enderror
 
-        <label for="end_date">Auction End Time</label>
-        <input id="end_date" type="datetime-local" name="end_date" value="{{ old('end_date', $auction->end_date->format('Y-m-d\TH:i')) }}" required>
+        <label for="auction_range">Auction Duration</label>
+        <input type="text" id="auction_range" placeholder="Select start and end date" style="width:100%; margin-bottom:10px;" required>
+
+        <input type="hidden" id="start_date" name="start_date" value="{{ old('start_date', $auction->start_date->format('Y-m-d\TH:i')) }}">
+        <input type="hidden" id="end_date" name="end_date" value="{{ old('end_date', $auction->end_date->format('Y-m-d\TH:i')) }}">
+        @error('start_date') <span class="error" style="color: red;">{{ $message }}</span> @enderror
         @error('end_date') <span class="error" style="color: red;">{{ $message }}</span> @enderror
 
         {{-- Item Details --}}
@@ -111,7 +115,7 @@
                            border:none; color:red; font-weight:bold;
                            width:0px; height:20px;
                            border-radius:50%; cursor:pointer; display:flex; line-height:20px; justify-content:center;">
-                           X
+                    X
                 </button>
 
                 <input type="hidden" name="existing_images[]" value="{{ $img->id }}">
@@ -152,6 +156,39 @@
 @endsection
 
 @push('scripts')
+
+{{-- Duration --}}
+
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const startInput = document.getElementById('start_date');
+    const endInput = document.getElementById('end_date');
+
+    const currentStart = new Date(startInput.value);
+    const currentEnd = new Date(endInput.value);
+
+    flatpickr("#auction_range", {
+        mode: "range",
+        enableTime: true,
+        dateFormat: "Y-m-d H:i",
+        minDate: "today",
+        defaultDate: [currentStart, currentEnd],
+        onClose: function(selectedDates) {
+            if (selectedDates.length === 2) {
+                const start = selectedDates[0];
+                const end = selectedDates[1];
+                const pad = n => String(n).padStart(2,'0');
+
+                startInput.value = `${start.getFullYear()}-${pad(start.getMonth()+1)}-${pad(start.getDate())}T${pad(start.getHours())}:${pad(start.getMinutes())}`;
+                endInput.value = `${end.getFullYear()}-${pad(end.getMonth()+1)}-${pad(end.getDate())}T${pad(end.getHours())}:${pad(end.getMinutes())}`;
+            }
+        }
+    });
+});
+</script>
 
 {{-- Attributes --}}
 

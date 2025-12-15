@@ -229,11 +229,8 @@ class AuctionController extends Controller
             'condition' => 'required|string',
             'start_price' => 'required|numeric|min:0.01',
             'max_price' => 'nullable|numeric|min:' . ($request->input('start_price') + 0.01),
-            'end_date' => ['required', 'date', function ($attribute, $value, $fail) {
-                if (strtotime($value) < time()) {
-                    $fail('The auction end date must be in the future.');
-                }
-            }],
+            'start_date' => ['required', 'date', 'after_or_equal:now'],
+            'end_date' => ['required', 'date', 'after:start_date'],
             'id_category' => 'required|exists:category,id',
             'files' => 'required|array|max:10',
             'files.*' => 'file|mimes:' . implode(',', FileController::$systemTypes['auction']) . '|max:5120',
@@ -272,7 +269,7 @@ class AuctionController extends Controller
         $auction->title = $validated['title'];
         $auction->description = $validated['description'];
 
-        $auction->start_date = now();
+        $auction->start_date = $validated['start_date'];
         $auction->end_date = $validated['end_date'];
 
         $auction->start_price = $validated['start_price'];
@@ -382,6 +379,7 @@ class AuctionController extends Controller
             'description' => 'nullable|string',
             'start_price' => 'required|numeric|min:1',
             'max_price' => 'nullable|numeric|min:1',
+            'start_date' => ['required', 'date', 'after_or_equal:now'],
             'end_date' => 'required|date|after:start_date',
             'id_category' => 'required|exists:category,id',
 
@@ -410,6 +408,7 @@ class AuctionController extends Controller
             'description' => $data['description'],
             'start_price' => $data['start_price'],
             'max_price'   => $data['max_price'],
+            'start_date' => $data['start_date'],
             'end_date'    => $data['end_date'],
             'id_category' => $data['id_category'],
         ]);
