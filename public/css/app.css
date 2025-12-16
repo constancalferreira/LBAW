@@ -211,12 +211,24 @@ body {
       margin-bottom: 2em;
   }
 
-  #auctions, #myauctions, #following, #mybids, #mypurchases, #reviews {
+  #auctions, #myauctions, #following, #mybids, #mypurchases, #reviews, #reports {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
   }
 
   .auction.card {
+      border: 2px solid #facc98;
+      padding: 1em;    
+      margin: 1em;
+      border-radius: 10px;
+      margin-bottom: 1em;
+      background-color: #ffe5c7;
+      display: flex;
+      flex-direction: column;
+  }
+
+  .report.card {
       border: 2px solid #facc98;
       padding: 1em;    
       margin: 1em;

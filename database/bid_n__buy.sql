@@ -977,3 +977,11 @@ SET rating = (
     WHERE r.id_receiver = u.id
 );
 
+INSERT INTO report (reason, id_creator, id_auction, status)
+VALUES
+('Suspicious bidding activity detected.', 1, 3, 'Pending');
+
+INSERT INTO report (reason, id_creator, id_auction, status, id_analyser)
+VALUES
+('Auction description is misleading.', 2, 4, 'Resolved', 1),
+('Seller is not responding after payment.', 3, 1, 'Dismissed', 2);
