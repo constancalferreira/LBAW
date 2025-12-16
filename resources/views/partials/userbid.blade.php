@@ -1,10 +1,14 @@
 @php
-    $highestBid = $bid->auction->bids->max('amount');
+    $highestBid = $bid->auction->lastBid()?->amount ?? $bid->auction->start_price;
     $isHighest = $bid->amount == $highestBid;
     $isClosed = $bid->auction->status === 'Closed';
+    $isCanceled = $bid->auction->status === 'Canceled';
+    $isDeletedBidder = isset($bid->user) && ($bid->user->status ?? null) === 'Deleted';
 
-    // Determine card class
-    if ($isHighest && $isClosed) {
+    // Determine card class (canceled and deleted have highest priority)
+    if ($isCanceled) {
+        $cardClass = 'greyed-out';
+    } elseif ($isHighest && $isClosed) {
         $cardClass = 'gold';
     } elseif ($isHighest) {
         $cardClass = 'highest';
@@ -39,7 +43,11 @@
     </ul>
     
     <div class="bid-actions">
-        @if($isClosed)
+        @if($isCanceled)
+            <a href="{{ route('auctions.show', $bid->auction->id) }}" class="button canceled">
+                Auction Canceled
+            </a>
+        @elseif($isClosed)
             <a href="{{ route('auctions.show', $bid->auction->id) }}" class="button">
                 {{ $isHighest ? 'You won!' : 'Auction Closed' }}
             </a>

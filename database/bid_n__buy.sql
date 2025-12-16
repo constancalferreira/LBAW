@@ -389,12 +389,18 @@ CREATE OR REPLACE FUNCTION trg_auction_before_update()
 RETURNS TRIGGER LANGUAGE plpgsql AS $$
 DECLARE
   bids_count INTEGER;
+  owner_status user_status;
 BEGIN
   IF TG_OP = 'UPDATE' THEN
     -- if changing to Canceled
     IF NEW.status = 'Canceled' AND OLD.status IS DISTINCT FROM NEW.status THEN
       SELECT count(*) INTO bids_count FROM bid WHERE id_auction = NEW.id;
-      IF bids_count > 0 THEN
+      -- allow cancellation if the auction owner has already been marked as 'Deleted'
+      SELECT status INTO owner_status FROM users WHERE id = NEW.id_user;
+      IF owner_status IS NULL THEN
+        owner_status := 'Active';
+      END IF;
+      IF bids_count > 0 AND owner_status IS DISTINCT FROM 'Deleted' THEN
         RAISE EXCEPTION 'Cannot cancel auction % because it has % bids', NEW.id, bids_count;
       END IF;
     END IF;
@@ -501,20 +507,52 @@ FOR EACH ROW EXECUTE FUNCTION trg_bid_check_auction_open();
 -- 8) Upon account deletion, shared user data is kept but made anonymous
 CREATE OR REPLACE FUNCTION trg_anonymize_user_data()
 RETURNS TRIGGER AS $$
+DECLARE
+  auc RECORD;
+  v_winner_id BIGINT;
+  v_bid_amount NUMERIC(20,2);
 BEGIN
-    -- remove personal data from user
-    UPDATE users
-    SET name = '[deleted]',
-        email = CONCAT('deleted_user_', id, '@example.com'),
-        username = CONCAT('deleted_user_', id),
-        picture = NULL
-    WHERE id = OLD.id;
-    RETURN OLD;
+  -- anonymize the user row (mark as Deleted) 
+  UPDATE users
+  SET name = '[deleted]',
+      email = CONCAT('deleted_user_', OLD.id, '@example.com'),
+      username = CONCAT('deleted_user_', OLD.id),
+      picture = NULL,
+      status = 'Deleted'
+  WHERE id = OLD.id;
+
+  -- For each Open auction owned by this user: refund the current highest bidder (if any) and close the auction.
+  FOR auc IN SELECT id FROM auction WHERE id_user = OLD.id AND status = 'Open' FOR UPDATE LOOP
+    -- get highest bid for this auction
+    SELECT b.id_user, b.amount
+    INTO v_winner_id, v_bid_amount
+    FROM bid b
+    WHERE b.id_auction = auc.id
+    ORDER BY b.amount DESC, b.date ASC
+    LIMIT 1;
+
+    -- refund the highest bidder if present
+    IF v_winner_id IS NOT NULL THEN
+      UPDATE users
+      SET credit = credit + v_bid_amount
+      WHERE id = v_winner_id;
+    END IF;
+
+    -- mark auction as Canceled (no winner) and avoid any transfer-to-owner
+    UPDATE auction
+    SET status = 'Canceled'
+    WHERE id = auc.id;
+  END LOOP;
+
+  -- Returning NULL cancels the DELETE; the row remains anonymized.
+  RETURN NULL;
 END;
 $$ LANGUAGE plpgsql;
 
+DROP TRIGGER IF EXISTS anonymize_user_data ON users;
+
 CREATE TRIGGER anonymize_user_data
-AFTER DELETE ON users
+BEFORE DELETE ON users
 FOR EACH ROW EXECUTE FUNCTION trg_anonymize_user_data();
 
 
@@ -604,18 +642,10 @@ BEGIN
     FROM bid
     WHERE id_user = NEW.id_user AND id_auction = NEW.id_auction;
 
-    -- Calculate the difference to deduct (if user is increasing bid)
-    IF NEW.amount > previous_bid THEN
-        IF current_credit < (NEW.amount - previous_bid) THEN
-            RAISE EXCEPTION 'Insufficient credit (%.2f) for additional bid amount (%.2f)',
-                current_credit, (NEW.amount - previous_bid);
-        END IF;
-
-        -- Deduct only the difference
-        UPDATE users
-        SET credit = credit - (NEW.amount - previous_bid)
-        WHERE id = NEW.id_user;
-    END IF;
+    -- Calculate the required credit deduction
+    UPDATE users
+    SET credit = credit - NEW.amount
+    WHERE id = NEW.id_user;
     
     RETURN NEW;
 END;
@@ -679,26 +709,36 @@ EXECUTE FUNCTION trg_close_auction_on_end_date();
 CREATE OR REPLACE FUNCTION trg_transfer_bid_amount_on_close()
 RETURNS TRIGGER AS $$
 DECLARE
-    v_winner_id BIGINT;
-    v_bid_amount NUMERIC(20,2);
+  v_winner_id BIGINT;
+  v_bid_amount NUMERIC(20,2);
+  owner_status user_status;
 BEGIN
-    -- Get the winner (highest bid)
+  -- Get the winner (highest bid)
+    -- Select highest bid whose bidder is not Deleted
     SELECT b.id_user, b.amount
     INTO v_winner_id, v_bid_amount
     FROM bid b
+    JOIN users u ON u.id = b.id_user
     WHERE b.id_auction = NEW.id
+      AND (u.status IS NULL OR u.status <> 'Deleted')
     ORDER BY b.amount DESC, b.date ASC
     LIMIT 1;
 
-    -- Transfer amount if winner exists
-    IF v_winner_id IS NOT NULL THEN
-        -- Add to auction owner
-        UPDATE users
-        SET credit = credit + v_bid_amount
-        WHERE id = NEW.id_user;
+  -- Transfer amount to auction owner only if owner is not Deleted
+  IF v_winner_id IS NOT NULL THEN
+    SELECT status INTO owner_status FROM users WHERE id = NEW.id_user;
+    IF owner_status IS NULL THEN
+      owner_status := 'Active';
     END IF;
 
-    RETURN NEW;
+    IF owner_status IS DISTINCT FROM 'Deleted' THEN
+      UPDATE users
+      SET credit = credit + v_bid_amount
+      WHERE id = NEW.id_user;
+    END IF;
+  END IF;
+
+  RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
 

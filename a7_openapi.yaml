@@ -187,6 +187,23 @@ paths:
         '403': {description: 'Forbidden'}
         '404': {description: 'User not found'}
 
+    delete:
+          operationId: R109
+          summary: 'Delete User'
+          description: 'Delete a user account. Access: OWN, ADM'
+          tags: ['M01: Authentication/Individual Profile']
+          parameters:
+            - name: user
+              in: path
+              required: true
+              description: 'User ID'
+              schema: {type: string}
+          responses:
+            '200': {description: 'User deleted'}
+            '403': {description: 'Forbidden'}
+            '404': {description: 'User not found'}
+
+
   # ----------------- AUCTIONS -----------------
   /auctions:
     get:

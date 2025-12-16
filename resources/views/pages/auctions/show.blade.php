@@ -127,11 +127,6 @@
             <h3 style="margin-top:20px;">Time remaining</h3>
             <div id="countdown" data-end="{{ $auction->end_date }}" style="font-size:20px;"></div>
 
-            {{-- Current Bid --}}
-            <h3 style="margin-top:20px;">Current Bid</h3>
-            <div style="font-size:24px;">
-                {{ $auction->lastBid()?->amount ? '€ '.$auction->lastBid()?->amount : 'No bids yet' }}
-            </div>
 
              <h4 style="margin-top:20px;">Start Price</h4>
             <div>
@@ -143,6 +138,13 @@
             <h4 style="margin-top:20px;">Buy now Price</h4>
             <div>
                 {{ $maxBid ? "€ $maxBid" : "No value available." }}
+            </div>
+
+
+            {{-- Current Bid --}}
+            <h3 style="margin-top:20px;">Current Bid</h3>
+            <div style="font-size:24px;">
+                {{ $auction->lastBid()?->amount ? '€ '.$auction->lastBid()?->amount : 'No bids yet' }}
             </div>
 
             {{-- Bid form --}}
@@ -188,14 +190,28 @@
             {{-- Lista curta (5) --}}
             <ul id="latest-bids">
                 @foreach($latestBids as $bid)
-                <li>{{ $bid->user->name ?? 'Unknown user' }} — € {{ $bid->amount }}</li>
+                @php $isDeletedBidder = $bid->user && $bid->user->status === 'Deleted'; @endphp
+                <li>
+                    @if($isDeletedBidder)
+                        <em class="text-gray-300">{{ $bid->user->name ?? 'Deleted user' }} — € {{ $bid->amount }}</em>
+                    @else
+                        {{ $bid->user->name ?? 'Unknown user' }} — € {{ $bid->amount }}
+                    @endif
+                </li>
                 @endforeach
             </ul>
 
             {{-- Lista completa (escondida no início) --}}
             <ul id="all-bids" style="display:none;">
                 @foreach($allBids as $bid)
-                <li>{{ $bid->user->name ?? 'Unknown user' }} — € {{ $bid->amount }}</li>
+                @php $isDeletedBidder = $bid->user && $bid->user->status === 'Deleted'; @endphp
+                <li>
+                    @if($isDeletedBidder)
+                        <em class="text-gray-500">{{ $bid->user->name ?? 'Deleted user' }} — € {{ $bid->amount }}</em>
+                    @else
+                        {{ $bid->user->name ?? 'Unknown user' }} — € {{ $bid->amount }}
+                    @endif
+                </li>
                 @endforeach
             </ul>
 
