@@ -54,8 +54,8 @@
             </div>
         </div>
 
-        <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded">Search</button>
-        <a href="#" id="toggle-advanced" class="text-blue-500 underline">Advanced Search</a>
+        <button type="submit" class="bg-primary text-white px-4 py-2 rounded">Search</button>
+        <a href="#" id="toggle-advanced" class="text-primary underline">Advanced Search</a>
     </form>
 </section>
 

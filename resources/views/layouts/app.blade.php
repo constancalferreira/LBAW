@@ -38,7 +38,7 @@
                         @php $user = Auth::user() ?? Auth::guard('admin')->user(); @endphp
                         @if(!$user)
                             <a href="{{ route('login') }}" class="text-sm text-gray-700 hover:text-gray-900">Login</a>
-                            <a href="{{ route('register') }}" class="text-sm text-white bg-blue-600 hover:bg-blue-700 px-3 py-1 rounded">Register</a>
+                            <a href="{{ route('register') }}" class="text-sm text-white bg-primary hover:bg-primary-dark px-3 py-1 rounded">Register</a>
                         @else
                             @if(Auth::guard('admin')->check())
                                 <a href="{{ route('admin.show', ['admin' => $user->id]) }}" title="Admin profile" class="text-sm text-gray-700 hover:text-gray-900">{{ $user->username ?? $user->name }}</a>

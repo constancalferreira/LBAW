@@ -4,7 +4,7 @@
 
 @section('content')
 
-<section class="max-w-6xl w-full mx-auto px-4 mt-12 flex items-center gap-5">
+<section class="max-w-[1200px] w-full mx-auto px-4 mt-12 flex items-center gap-5">
     <h1 class="text-3xl font-bold">{{ $user->name }} <span class="text-gray-500 font-normal">({{ $user->username }})</span></h1>
     <!-- if i am seeing my profile... -->
     @if(auth()->check() && auth()->id() === $user->id)
@@ -13,7 +13,7 @@
 </section>
 
 
-<section class="max-w-6xl w-full mx-auto px-4 flex flex-wrap gap-12 my-8">
+<section class="max-w-[1200px] w-full mx-auto px-4 flex flex-wrap gap-12 my-8">
     
     <!-- COLUMN 1 -->
     <div class="flex-1 min-w-[300px] flex flex-col gap-10">
@@ -66,7 +66,7 @@
 
 </section>
 
-<section id="user-things" class="max-w-6xl w-full mx-auto px-4">
+<section id="user-things" class="max-w-[1200px] w-full mx-auto px-4">
     <!-- if i am seeing my profile... -->
     @if(auth()->check() && auth()->id() === $user->id)
         <hr class="my-8">

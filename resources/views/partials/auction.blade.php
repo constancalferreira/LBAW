@@ -1,6 +1,6 @@
 
-<article class="card auction rounded-lg shadow mb-4 {{ $auction->status === 'Closed' ? 'opacity-70 bg-gray-50' : 'bg-white' }} flex flex-col"
-         style="width:12rem;height:12rem;">
+<a href="{{ route('auctions.show', $auction->id) }}" class="block group" style="width:12rem;height:12rem;">
+<article class="card auction rounded-lg shadow mb-4 {{ $auction->status === 'Closed' ? 'opacity-70 bg-gray-50' : 'bg-white' }} flex flex-col transition ring-2 ring-transparent group-hover:ring-gray-300 cursor-pointer" style="width:100%;height:100%;">
 
     @php
         $firstImage = optional(collect(optional($auction->item)->images)->first())->url;
@@ -13,7 +13,7 @@
     {{-- Top: image (2/3 of card) --}}
     <div class="w-full" style="height:66%; overflow:hidden; background:#f3f4f6; display:flex; align-items:center; justify-content:center;">
         @if($firstImage)
-            <img src="{{ $firstImage }}" alt="{{ $auction->title }}" class="w-full h-full object-cover" style="display:block;">
+            <img src="{{ $firstImage }}" alt="{{ $auction->title }}" class="w-full h-full object-cover rounded-lg" style="display:block;">
         @else
             <span class="text-gray-400">No image</span>
         @endif
@@ -22,9 +22,7 @@
     {{-- Bottom: info (1/3 of card) --}}
     <div class="p-2" style="height:34%; display:flex; flex-direction:column; justify-content:space-between;">
         <div>
-            <h2 class="text-sm font-semibold truncate">
-                <a href="{{ route('auctions.show', $auction->id) }}" class="text-gray-800 hover:underline">{{ $auction->title }}</a>
-            </h2>
+            <h2 class="text-sm font-semibold truncate text-gray-800 group-hover:underline">{{ $auction->title }}</h2>
         </div>
 
         <div class="flex items-center justify-between mt-1 text-xs text-gray-700">
