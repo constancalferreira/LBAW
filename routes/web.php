@@ -19,6 +19,8 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\ReportController;
 
+use App\Http\Controllers\MailController;
+
 // Home
 Route::get('/', [AuctionController::class, 'index'])->name('home');
 
@@ -128,3 +130,10 @@ Route::middleware('auth:admin')->prefix('admin')->group(function () {
     
     Route::get('{admin}', [AdminController::class, 'show'])->whereNumber('admin')->name('admin.show');
 });
+
+
+Route::get('/recover-password', function () {
+    return view('pages.recover.recover');
+})->name('password.request');
+
+Route::post('/send', [MailController::class, 'send'])->name('mail.send');
