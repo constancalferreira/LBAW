@@ -24,13 +24,28 @@ class AuctionController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Auction::with('user');
+        $query = Auction::with(['user', 'item.images', 'bids']);
 
-        $query->where('status', '!=', 'Closed');
+        // Exclude closed and canceled auctions from homepage
+        $query->where('status', 'Open');
 
+        // Exclude current user's auctions
         if ($user = auth()->user()) {
             $query->where('id_user', '!=', $user->id);
         }
+
+        $categories = Category::all();
+        $auctions = $query->get();
+
+        return view('pages.auctions.index', compact('auctions', 'categories'));
+    }
+
+    /**
+     * Search page with filters
+     */
+    public function search(Request $request)
+    {
+        $query = Auction::with(['user', 'item', 'bids']);
 
         $search = trim($request->input('search'));
         $advanced = $request->boolean('advanced');
@@ -131,14 +146,62 @@ class AuctionController extends Controller
             }
         }
 
+        // Category filter
+        if ($category = $request->input('category')) {
+            $query->where('id_category', $category);
+        }
+
+        // Price range (simple)
+        if ($minPrice = $request->input('min_price')) {
+            $query->where('start_price', '>=', floatval($minPrice));
+        }
+        if ($maxPrice = $request->input('max_price')) {
+            $query->where('start_price', '<=', floatval($maxPrice));
+        }
+
+        // Status filter - default to "Open" if no status is provided
+        if ($statuses = $request->input('status')) {
+            $query->whereIn('status', $statuses);
+        } else {
+            $query->where('status', 'Open');
+        }
+
+        // Condition filter
+        if ($conditions = $request->input('condition')) {
+            $query->whereHas('item', function($q) use ($conditions) {
+                $q->whereIn('condition', $conditions);
+            });
+        }
+
+        // Sorting
+        $sort = $request->input('sort', 'ending_soon');
+        switch ($sort) {
+            case 'ending_soon':
+                $query->where('status', 'Open')->orderBy('end_date', 'asc');
+                break;
+            case 'newest':
+                $query->orderBy('start_date', 'desc');
+                break;
+            case 'popular':
+                $query->withCount('bids')->orderBy('bids_count', 'desc');
+                break;
+            case 'price_low':
+                $query->orderBy('start_price', 'asc');
+                break;
+            case 'price_high':
+                $query->orderBy('start_price', 'desc');
+                break;
+        }
+
         /* ORDER BY DEFAULT */
-        if (!$search) {
+        if (!$search && !$sort) {
             $query->orderBy('end_date', 'asc');
         }
 
-        return view('pages.auctions.index', [
-            'auctions' => $query->get()
-        ]);
+        $categories = Category::all();
+        $auctions = $query->get();
+
+        return view('pages.auctions.search', compact('auctions', 'categories'));
     }
 
 

@@ -6,88 +6,89 @@
 
 
 
-<section id="title-section" class="mt-20">
+<section id="title-section" class="mt-20 mb-20">
     <h1 class="text-center mt-6 text-3xl font-semibold">Welcome to Bid n' Buy</h1>
     <p class="text-center text-gray-600">Discover amazing auctions and bid on your favorite items!</p>
 </section>
 
 
-<section id="search" class="mt-20 mb-10">
-    <h1 class="text-center text-2xl font-semibold mb-4">Auctions</h1>
+<section id="auctions" class="max-w-[1200px] mx-auto px-4 mb-12">
     
-    {{-- Default search form partial match --}}
-    <form action="{{ route('auctions.index') }}" method="GET" class="mb-8 mx-auto flex items-center gap-3 justify-center" id="search-form">
-        <input type="text" name="search" placeholder="Search auctions..." value="{{ request('search') }}" class="px-3 py-2 border rounded w-80">
-
-        {{-- Hidden advanced flag --}}
-        <input type="hidden" name="advanced" id="advanced-field" value="{{ request('advanced', 0) }}">
-
-        <div id="advanced-search" class="hidden mb-2 space-y-2">
-            {{-- Start Price --}}
-            <div class="flex items-center space-x-1">
-                <label>Start Price:</label>
-                <input type="number" name="min_start_price" value="{{ request('min_start_price') }}"
-                    class="px-2 py-1 border rounded w-[10ch] max-w-[20ch] shrink-0" placeholder="Min">
-                <span>to</span>
-                <input type="number" name="max_start_price" value="{{ request('max_start_price') }}"
-                    class="px-2 py-1 border rounded w-[10ch] max-w-[20ch] shrink-0" placeholder="Max">
-            </div>
-
-            {{-- Max Price --}}
-            <div class="flex items-center space-x-1">
-                <label>Max Price:</label>
-                <input type="number" name="min_max_price" value="{{ request('min_max_price') }}"
-                    class="px-2 py-1 border rounded w-[10ch] max-w-[10ch] shrink-0" placeholder="Min">
-                <span>to</span>
-                <input type="number" name="max_max_price" value="{{ request('max_max_price') }}"
-                    class="px-2 py-1 border rounded w-[10ch] max-w-[10ch] shrink-0" placeholder="Max">
-            </div>
-
-            {{-- Current Max Bid --}}
-            <div class="flex items-center space-x-1">
-                <label>Current Max Bid:</label>
-                <input type="number" name="min_current_bid" value="{{ request('min_current_bid') }}"
-                    class="px-2 py-1 border rounded w-[10ch] max-w-[10ch] shrink-0" placeholder="Min">
-                <span>to</span>
-                <input type="number" name="max_current_bid" value="{{ request('max_current_bid') }}"
-                    class="px-2 py-1 border rounded w-[10ch] max-w-[10ch] shrink-0" placeholder="Max">
-            </div>
+    {{-- Categories Section --}}
+    <div class="mb-10">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-2xl font-bold">Browse by Category</h2>
         </div>
+        <div class="flex overflow-x-auto gap-3 pb-4">
+            @foreach($categories as $category)
+                <a href="{{ route('auctions.search', ['category' => $category->id]) }}" 
+                   class="shrink-0 block group w-35 h-15">
+                    <div class="bg-primary-lighter rounded-lg shadow hover:shadow-lg transition flex flex-col items-center justify-center gap-3 border-2 border-transparent group-hover:border-primary ring-2 ring-transparent group-hover:ring-gray-300 cursor-pointer" style="width:100%;height:100%;">
+                        <h3 class="font-semibold text-lg text-center px-4">{{ $category->name }}</h3>
+                    </div>
+                </a>
+            @endforeach
+        </div>
+    </div>
 
-        <button type="submit" class="bg-primary text-white px-4 py-2 rounded">Search</button>
-        <a href="#" id="toggle-advanced" class="text-primary underline">Advanced Search</a>
-    </form>
-</section>
+    {{-- Ending Soon Section --}}
+    <div class="mb-10">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-2xl font-bold">Ending Soon</h2>
+            <a href="{{ route('auctions.search', ['sort' => 'ending_soon']) }}" class="text-primary hover:text-primary-dark font-semibold flex items-center gap-1">
+                Show all
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                </svg>
+            </a>
+        </div>
+        <div class="flex overflow-x-auto gap-3 pb-4">
+            @foreach($auctions->where('status', 'Open')->sortBy(function($auction) { return $auction->end_date; })->take(6) as $auction)
+                <div class="shrink-0 w-50">
+                    @include('partials.auction', ['auction' => $auction])
+                </div>
+            @endforeach
+        </div>
+    </div>
 
-<section id="auctions">
-    {{-- Render each auction using the partial inside a wrapping flex container so cards line up --}}
-    <div class="flex flex-wrap justify-center gap-4 mx-auto max-w-[1200px]">
-        @each('partials.auction', $auctions, 'auction')
+    {{-- Recently Added Section --}}
+    <div class="mb-10">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-2xl font-bold">Recently Added</h2>
+            <a href="{{ route('auctions.search', ['sort' => 'newest']) }}" class="text-primary hover:text-primary-dark font-semibold flex items-center gap-1">
+                Show all
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                </svg>
+            </a>
+        </div>
+        <div class="flex overflow-x-auto gap-3 pb-4">
+            @foreach($auctions->sortByDesc('start_date')->take(6) as $auction)
+                <div class="shrink-0 w-50">
+                    @include('partials.auction', ['auction' => $auction])
+                </div>
+            @endforeach
+        </div>
+    </div>
+
+    {{-- Popular Section --}}
+    <div class="mb-10">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-2xl font-bold">Popular Auctions</h2>
+            <a href="{{ route('auctions.search', ['sort' => 'popular']) }}" class="text-primary hover:text-primary-dark font-semibold flex items-center gap-1">
+                Show all
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                </svg>
+            </a>
+        </div>
+        <div class="flex overflow-x-auto gap-3 pb-4">
+            @foreach($auctions->sortByDesc(function($auction) { return $auction->bids->count(); })->take(6) as $auction)
+                <div class="shrink-0 w-50">
+                    @include('partials.auction', ['auction' => $auction])
+                </div>
+            @endforeach
+        </div>
     </div>
 </section>
-
-{{-- Inline JS --}}
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const toggleBtn = document.getElementById('toggle-advanced');
-        const adv = document.getElementById('advanced-search');
-        const advField = document.getElementById('advanced-field');
-
-        if (toggleBtn && adv && advField) {
-            toggleBtn.addEventListener('click', function(e) {
-                e.preventDefault();
-
-                // Toggle visibility
-                const isVisible = adv.style.display !== 'none';
-                adv.style.display = isVisible ? 'none' : 'block';
-
-                // Update hidden field value
-                advField.value = isVisible ? '0' : '1';
-
-                // Feedback on link
-                toggleBtn.textContent = isVisible ? 'Advanced Search' : 'Hide Advanced Search';
-            });
-        }
-    });
-</script>
 @endsection

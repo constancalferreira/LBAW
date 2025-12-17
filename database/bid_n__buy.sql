@@ -806,7 +806,7 @@ INSERT INTO auction (title, description, start_date, end_date, start_price, max_
 ('Stevie Ray Vaughan electric guitar Auction', 'Electric guitar', now(), now() + interval '28 days', 100, 300, 'Open', 7, 7, 7),
 ('Pissaro Oil Painting Auction', 'The Busy Street by Camille Pissaro signed. From the 20th century and in super good condition, frame included.', now(), now() + interval '116 days', 5000, 10000, 'Open', 8, 8, 8),
 ('Red Bull Racing Sebastian Vettel Tire Auction', 'Original wheel and tire that was fitted to Sebastian Vettels Red Bull Racing on the F1 Worldchampionship!.', now(), now() + interval '13 days', 50, 200, 'Open', 9, 9, 9),
-('Lord of the Rings Trilogy Books Auction', '1st edition set of books from the most iconic fantasy story of all time. The price includes the 3 books in excellent condition.', now(), now() + interval '98 days', 10000, 50000, 'Open', 10, 10, 10),
+('Lord of the Rings Trilogy Books Auction', '1st edition set of books from the most iconic fantasy story of all time. The price includes the 3 books in excellent condition.', now(), now() + interval '98 days', 10000, 50000, 'Open', 10, 10, 2),
 ('Smart Watch Auction', 'Samsung Galaxy Watch', now() - interval '15 days', now() - interval '5 days', 60, 200, 'Closed', 5, 11, 1),
 ('Designer Lamp Auction', 'Unique mosaic lamp with nature theme', now() - interval '15 days', now() - interval '3 days', 300, 600, 'Closed', 1, 12, 3); 
 
