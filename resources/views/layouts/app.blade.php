@@ -24,11 +24,10 @@
     <body class="min-h-screen flex flex-col text-primary-darker">        
         <main class="flex-1">
             <header class="bg-white shadow-sm">
-                <div class="max-w-[1200px] mx-auto px-6 py-3 flex items-center justify-between gap-4">
+                <div class="max-w-[1200px] mx-auto px-4 py-3 flex items-center justify-between gap-4">
                     {{-- Left: logo/title --}}
                     <div class="flex items-center gap-3">
                         <a href="{{ route('auctions.index') }}" class="flex items-center gap-3">
-                            <img src="{{ asset('auction/assets/logo.png') }}" alt="Logo" class="w-10 h-10 object-cover rounded-sm" onerror="this.style.display='none'">
                             <span class="text-xl font-bold text-primary-darker hover:text-primary">Bid n' Buy</span>
                         </a>
                     </div>
