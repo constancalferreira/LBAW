@@ -7,10 +7,45 @@
 <div class="max-w-[1200px] mx-auto px-4 py-8">
     <h1 class="text-3xl font-bold mb-6 mt-2">All Items</h1>
     
-    <div class="flex gap-6">
+    <div class="flex flex-col lg:flex-row gap-6">
         {{-- Left Sidebar - Filters --}}
-        <aside class="w-64 shrink-0">
-            <div class="bg-gray-50 rounded-lg p-4 sticky top-4">
+        <aside class="w-full lg:w-64 shrink-0">
+            {{-- Mobile Filter Toggle --}}
+            <button type="button" id="mobile-filter-toggle" class="lg:hidden w-full bg-primary text-white py-2 px-4 rounded mb-4 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span>Filters</span>
+                    @php
+                        $activeFilters = [];
+                        if(request('search')) $activeFilters[] = 'Search';
+                        if(request('category')) {
+                            $cat = $categories->firstWhere('id', request('category'));
+                            $activeFilters[] = $cat?->name ?? 'Category';
+                        }
+                        if(request('min_price') || request('max_price')) $activeFilters[] = 'Price';
+                        if(request('min_start_price') || request('max_start_price') || request('min_max_price') || request('max_max_price')) $activeFilters[] = 'Advanced Price';
+                        $statuses = request('status', ['Open']);
+                        if($statuses != ['Open']) $activeFilters[] = 'Status';
+                        if(request('condition')) $activeFilters[] = 'Condition';
+                    @endphp
+                    @if(count($activeFilters) > 0)
+                        <span class="bg-white text-primary text-xs font-bold px-2 py-0.5 rounded-full">{{ count($activeFilters) }}</span>
+                    @endif
+                </div>
+                <svg class="w-5 h-5 transition-transform" id="filter-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                </svg>
+            </button>
+            
+            {{-- Active Filters Summary (Mobile) --}}
+            @if(count($activeFilters) > 0)
+                <div class="lg:hidden mb-4 flex flex-wrap gap-2">
+                    @foreach($activeFilters as $filter)
+                        <span class="bg-primary/10 text-primary text-xs px-2 py-1 rounded">{{ $filter }}</span>
+                    @endforeach
+                </div>
+            @endif
+            
+            <div id="filter-sidebar" class="hidden lg:block bg-gray-50 rounded-lg p-4 lg:sticky lg:top-4">
                 <form action="{{ route('auctions.search') }}" method="GET" id="filter-form">
                     {{-- Preserve sort parameter --}}
                     @if(request('sort'))
@@ -188,6 +223,19 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
+    // Mobile filter toggle
+    const mobileToggle = document.getElementById('mobile-filter-toggle');
+    const filterSidebar = document.getElementById('filter-sidebar');
+    const filterIcon = document.getElementById('filter-icon');
+
+    if (mobileToggle && filterSidebar) {
+        mobileToggle.addEventListener('click', function() {
+            filterSidebar.classList.toggle('hidden');
+            filterIcon.classList.toggle('rotate-180');
+        });
+    }
+
+    // Advanced price filters toggle
     const toggleBtn = document.getElementById('toggle-advanced');
     const advFilters = document.getElementById('advanced-price-filters');
 
