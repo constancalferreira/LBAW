@@ -80,6 +80,8 @@ Route::get('/auctions/{auction}', [AuctionController::class, 'show'])
 Route::middleware(['auth'])->group(function () {
     Route::get('/users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
     Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
+    Route::get('/users/{user}/password', [UserController::class, 'editPassword'])->name('users.password.edit');
+    Route::put('/users/{user}/password', [UserController::class, 'updatePassword'])->name('users.password.update');
 });
 
 
