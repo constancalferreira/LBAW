@@ -1,14 +1,21 @@
 @extends('layouts.app')
 
-@section('Recover Password')
-
 @section('content')
-<form method="POST" action="{{ route('mail.send') }}">
-    @csrf
-    <label for="name">Your name</label>
-    <input id="name" type="text" name="name" placeholder="Name" required>
-    <label for="email">Your email</label>
-    <input id="email" type="email" name="email" placeholder="Email" required>
-    <button type="submit">Send</button>
-</form>
+<div class="container">
+    <h2>Reset Password</h2>
+    
+    @if (session('status'))
+        <p class="success">{{ session('status') }}</p>
+    @endif
+
+    <form method="POST" action="{{ route('password.email') }}">
+        @csrf
+        <label for="email">Your registered email</label>
+        <input id="email" type="email" name="email" placeholder="Email" required autofocus>
+        @error('email')
+            <span class="error">{{ $message }}</span>
+        @enderror
+        <button type="submit">Send Reset Link</button>
+    </form>
+</div>
 @endsection

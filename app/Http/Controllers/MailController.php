@@ -6,7 +6,6 @@ use Illuminate\Http\Request;
 use App\Mail\MailModel;
 use Illuminate\Support\Facades\Mail;
 use App\Models\User;
-
 class MailController extends Controller
 {
     public function send(Request $request) {
