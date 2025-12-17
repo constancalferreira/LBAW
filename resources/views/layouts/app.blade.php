@@ -21,7 +21,7 @@
         @vite('resources/css/app.css')
 
     </head>
-    <body class="min-h-screen flex flex-col">        
+    <body class="min-h-screen flex flex-col text-primary-darker">        
         <main class="flex-1">
             <header class="bg-white shadow-sm">
                 <div class="max-w-[1200px] mx-auto px-6 py-3 flex items-center justify-between gap-4">
@@ -29,7 +29,7 @@
                     <div class="flex items-center gap-3">
                         <a href="{{ route('auctions.index') }}" class="flex items-center gap-3">
                             <img src="{{ asset('auction/assets/logo.png') }}" alt="Logo" class="w-10 h-10 object-cover rounded-sm" onerror="this.style.display='none'">
-                            <span class="text-xl font-bold text-gray-800">Bid n' Buy</span>
+                            <span class="text-xl font-bold text-primary-darker hover:text-primary">Bid n' Buy</span>
                         </a>
                     </div>
 
@@ -37,18 +37,18 @@
                     <div class="flex items-center gap-4">
                         @php $user = Auth::user() ?? Auth::guard('admin')->user(); @endphp
                         @if(!$user)
-                            <a href="{{ route('login') }}" class="text-sm text-gray-700 hover:text-gray-900">Login</a>
+                            <a href="{{ route('login') }}" class="text-sm text-primary-darker hover:text-primary">Login</a>
                             <a href="{{ route('register') }}" class="text-sm text-white bg-primary hover:bg-primary-dark px-3 py-1 rounded">Register</a>
                         @else
                             @if(Auth::guard('admin')->check())
-                                <a href="{{ route('admin.show', ['admin' => $user->id]) }}" title="Admin profile" class="text-sm text-gray-700 hover:text-gray-900">{{ $user->username ?? $user->name }}</a>
-                                <a href="{{ route('logout') }}" class="text-sm text-gray-700 hover:text-gray-900">Logout</a>
+                                <a href="{{ route('admin.show', ['admin' => $user->id]) }}" title="Admin profile" class="text-sm text-primary-darker hover:text-primary">{{ $user->username ?? $user->name }}</a>
+                                <a href="{{ route('logout') }}" class="text-sm text-primary-darker hover:text-primary">Logout</a>
                             @else
                                 <a href="{{ route('users.show', $user->id) }}" class="flex items-center gap-2">
                                     <img src="{{ $user->getProfileImage() }}" alt="" class="w-8 h-8 rounded-full object-cover">
-                                    <span class="text-sm text-gray-700">{{ $user->username ?? $user->name }}</span>
+                                    <span class="text-sm text-primary-darker hover:text-primary">{{ $user->username ?? $user->name }}</span>
                                 </a>
-                                <a href="{{ route('logout') }}" class="text-sm text-gray-700 hover:text-gray-900">Logout</a>
+                                <a href="{{ route('logout') }}" class="text-sm text-primary-darker hover:text-primary">Logout</a>
                             @endif
                         @endif
                     </div>

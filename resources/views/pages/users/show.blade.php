@@ -55,10 +55,10 @@
     <!-- COLUMN 2 -->
     @if(auth()->check() && auth()->id() === $user->id)
     <div class="flex flex-col gap-2 shrink-0 min-w-[180px]">
-        <a href="#mybids" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-4 rounded transition text-center">My Bids</a> 
-        <a href="#myauctions" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-4 rounded transition text-center">My Auctions</a> 
-        <a href="#mypurchases" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-4 rounded transition text-center">My Purchases</a>     
-        <a href="#following" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-4 rounded transition text-center">Following</a>        
+        <a href="#mybids" class="bg-gray-200 hover:bg-gray-300 text-primary-darker font-semibold py-2 px-4 rounded transition text-center">My Bids</a> 
+        <a href="#myauctions" class="bg-gray-200 hover:bg-gray-300 text-primary-darker font-semibold py-2 px-4 rounded transition text-center">My Auctions</a> 
+        <a href="#mypurchases" class="bg-gray-200 hover:bg-gray-300 text-primary-darker font-semibold py-2 px-4 rounded transition text-center">My Purchases</a>     
+        <a href="#following" class="bg-gray-200 hover:bg-gray-300 text-primary-darker font-semibold py-2 px-4 rounded transition text-center">Following</a>        
         <button class="bg-primary hover:bg-primary-dark text-white font-semibold py-2 px-4 rounded transition">Add Credit</button>
         <a href="{{ route('auctions.create') }}" class="bg-orange-400 hover:bg-orange-500 text-white font-semibold py-2 px-4 rounded transition text-center">Start New Auction</a>
     </div>
@@ -75,7 +75,7 @@
             @forelse($latestBids as $bid)
                 @include('partials.userbid', ['bid' => $bid])
             @empty
-                <p class="col-span-full text-gray-500">You haven't placed any bids yet.</p>
+                <p class="col-span-full text-primary-darker">You haven't placed any bids yet.</p>
             @endforelse
         </section>
         <hr class="my-8">
@@ -84,7 +84,7 @@
             @forelse($user->auctions as $auction)
                 @include('partials.auction', ['auction' => $auction, 'editable' => true])
             @empty
-                <p class="col-span-full text-gray-500">You have no auctions yet.</p>
+                <p class="col-span-full text-primary-darker">You have no auctions yet.</p>
             @endforelse
         </section>
         <hr class="my-8">
@@ -93,13 +93,13 @@
             @forelse($purchases as $bid)
                 @include('partials.userbid', ['bid' => $bid])
             @empty
-                <p class="col-span-full text-gray-500">You haven't purchased anything yet.</p>
+                <p class="col-span-full text-primary-darker">You haven't purchased anything yet.</p>
             @endforelse
         </section>
         <hr class="my-8">
         <h2 class="text-2xl font-bold mb-4">Following</h2>
         <section id="following" class="mb-8">
-            <p class="text-gray-500">You aren't following any auctions yet.</p>
+            <p class="text-primary-darker">You aren't following any auctions yet.</p>
         </section>
 
     <!-- if i am seeing other profile... -->
@@ -142,10 +142,10 @@
                     @endif
                 </p>
                 <p><span class="font-semibold">Rating:</span> {{ $review->rating }}/5</p>
-                <p class="mt-2 text-gray-700">{{ $review->comment }}</p>
+                <p class="mt-2 text-primary-darker">{{ $review->comment }}</p>
             </div>
         @empty
-            <p class="col-span-full text-gray-500">{{ $user->name }} has no reviews yet.</p>
+            <p class="col-span-full text-primary-darker">{{ $user->name }} has no reviews yet.</p>
         @endforelse
     </section>
 
