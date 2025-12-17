@@ -44,6 +44,8 @@
     
     <a href="{{ route('login.google') }}" class="button button-google">Login with Google</a>
 
+    <a href="/recover-password">Forgot Password?</a>
+
     @if (session('status'))
         <p class="success" role="status">{{ session('status') }}</p>
     @endif

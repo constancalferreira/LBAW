@@ -17,6 +17,8 @@ use App\Http\Controllers\Auth\OAuthController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\AdminController;
 
+use App\Http\Controllers\MailController;
+
 // Home
 Route::get('/', [AuctionController::class, 'index'])->name('home');
 
@@ -96,3 +98,10 @@ Route::middleware('auth:admin')->group(function () {
     Route::delete('/admin/users/{user}/delete', [AdminController::class, 'delete'])->name('admin.users.delete');
     Route::get('/admin/{admin}', [AdminController::class, 'show'])->name('admin.show');
 });
+
+
+Route::get('/recover-password', function () {
+    return view('pages.recover.recover');
+})->name('password.request');
+
+Route::post('/send', [MailController::class, 'send'])->name('mail.send');
