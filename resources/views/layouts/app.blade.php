@@ -13,10 +13,14 @@
         @stack('styles')
 
         <!-- Scripts -->
-        <script src="{{ asset('js/app.js') }}" defer></script>
+        @if(Auth::check())
+            <script>
+                window.userId = {{ Auth::id() }};
+            </script>
+        @endif
         @stack('scripts')
 
-        @vite('resources/css/app.css')
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     </head>
     <body class="min-h-screen flex flex-col">        
@@ -36,7 +40,7 @@
                             <a href="{{ route('admin.show', ['admin' => $user->id]) }}" title="Admin profile">{{ $user->username ?? $user->name }}</a> |
                             <a href="{{ route('logout') }}">Logout</a>
                         @else
-                            <a href="{{ route('users.notifications', $user->id) }}" class="font-semibold">Notifications</a> |
+                            <a href="{{ route('users.notifications', $user->id) }}" class="font-semibold">🔔</a> |
                             <a href="{{ route('users.show', $user->id) }}">
                                 {{ $user->username ?? $user->name }}
                             </a> |

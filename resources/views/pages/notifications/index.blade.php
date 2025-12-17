@@ -10,7 +10,10 @@
     </div>
     <ul class="bg-white shadow rounded divide-y divide-gray-200">
         @forelse($newNotifications as $notification)
-            @include('partials.notification', ['notification' => $notification])
+            @include('partials.notification', [
+                'notification' => $notification,
+                'isNew' => in_array($notification->id_notification, $newNotificationIds ?? [])
+            ])
         @empty
             <li class="p-4 text-gray-500">No notifications found.</li>
         @endforelse

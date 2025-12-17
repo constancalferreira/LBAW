@@ -88,7 +88,14 @@ class UserController extends Controller
             ->orderByDesc('id_notification')
             ->get();
 
-        return view('pages.notifications.index', compact('newNotifications'));
+        // Get IDs of notifications that haven't been seen yet this session
+        $seenNotifications = session()->get('seen_notifications', []);
+        $newNotificationIds = $newNotifications->pluck('id_notification')->diff($seenNotifications)->toArray();
+        
+        // Mark all current notifications as seen
+        session()->put('seen_notifications', $newNotifications->pluck('id_notification')->toArray());
+
+        return view('pages.notifications.index', compact('newNotifications', 'newNotificationIds'));
     }
 
     public function pastNotifications(Request $request)
