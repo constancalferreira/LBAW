@@ -256,6 +256,12 @@ CREATE TABLE acquire_report_notification (
   PRIMARY KEY (id_notification, id_administrator)
 );
 
+CREATE TABLE password_reset_tokens (
+    email TEXT NOT NULL UNIQUE,
+    token TEXT NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 -- =========================
 -- Performance Indexes
 -- =========================
