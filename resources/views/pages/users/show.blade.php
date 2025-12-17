@@ -59,14 +59,6 @@
         <a href="#following" class="button">Following</a>        
         <button class="bg-blue-600! hover:bg-blue-800! text-white font-semibold py-2 px-4 rounded transition">Add Credit</button>
         <a href="{{ route('auctions.create') }}" class="bg-orange-400! hover:bg-orange-500! text-white font-semibold py-2 px-4 rounded transition button">Start New Auction</a>
-
-        <!-- Delete account button -->
-        <form method="POST" action="{{ route('users.destroy', $user->id) }}" onsubmit="return confirm('Are you sure you want to delete your account? This action is permanent.');">
-            @csrf
-            @method('DELETE')
-            <button type="submit" class="bg-red-600! hover:bg-red-700! text-white font-semibold py-2 px-4 rounded transition">Delete Account</button>
-        </form>
-
     </div>
     @endif
 
