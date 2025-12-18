@@ -10,9 +10,7 @@ class Report extends Model
     use HasFactory;
 
     protected $table = 'report';
-
     protected $primaryKey = 'id';
-
     public $timestamps = false;
 
     protected $fillable = [
@@ -51,5 +49,24 @@ class Report extends Model
     public function analyser()
     {
         return $this->belongsTo(Administrator::class, 'id_analyser', 'id');
+    }
+
+    /** 
+     * Scope para pesquisa 
+     */
+    public function scopeSearch($query, $term)
+    {
+        if (!$term) {
+            return $query;
+        }
+
+        return $query->where(function ($q) use ($term) {
+            $q->where('reason', 'ILIKE', "%{$term}%");
+
+            $q->orWhereHas('creator', function ($q2) use ($term) {
+                $q2->where('name', 'ILIKE', "%{$term}%")
+                    ->orWhere('username', 'ILIKE', "%{$term}%");
+            });
+        });
     }
 }

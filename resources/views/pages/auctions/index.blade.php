@@ -4,13 +4,20 @@
 
 @section('content')
 
+@php
+$admin = Auth::guard('admin')->user();
+@endphp
 
-
+@if(!$admin)
 <section id="title-section" class="mt-20 mb-20">
     <h1 class="text-center mt-6 text-3xl font-semibold">Welcome to Bid n' Buy</h1>
     <p class="text-center text-gray-600">Discover amazing auctions and bid on your favorite items!</p>
 </section>
-
+@else
+<section class="page-title">
+    <h1 class="text-center mt-6 mb-6 text-3xl font-semibold">Manage Auctions</h1>
+</section>
+@endif
 
 <section id="auctions" class="max-w-[1200px] mx-auto px-4 mb-12">
     

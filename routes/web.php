@@ -7,6 +7,7 @@ use App\Http\Controllers\ImageController;
 use App\Http\Controllers\CardController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\AuctionController;
+use App\Http\Controllers\ReviewController;
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -16,6 +17,7 @@ use App\Http\Controllers\Auth\OAuthController;
 
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\ReportController;
 
 // Home
 Route::get('/', [AuctionController::class, 'index'])->name('home');
@@ -63,12 +65,22 @@ Route::middleware('auth')->controller(AuctionController::class)->group(function 
     Route::post('/auctions/{auction}/bid', 'placeBid')->name('auctions.bid');
     Route::patch('/auctions/{auction}/change', 'change')->name('auctions.change');
     Route::delete('/auctions/{auction}', 'destroy')->name('auctions.destroy');
+    Route::post('/auctions/{auction}/follow', 'follow')->name('auctions.follow');
+    Route::delete('/auctions/{auction}/unfollow', 'unfollow')->name('auctions.unfollow');
 });
+
+Route::middleware('auth')->post('/auctions/{auction}/report', [ReportController::class, 'store'])->name('reports.store');
 
 Route::get('/auctions/{auction}', [AuctionController::class, 'show'])
     ->where('auction', '[0-9]+')
     ->name('auctions.show');
     
+
+Route::middleware('auth')->group(function () {
+    Route::post('/reviews/{auction}/create', [ReviewController::class, 'store'])->name('reviews.store');
+    Route::patch('/reviews/{review}/edit', [ReviewController::class, 'update'])->name('reviews.update');
+    Route::delete('/reviews/{review}/delete', [ReviewController::class, 'destroy'])->name('reviews.destroy');
+});
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
@@ -80,15 +92,6 @@ Route::middleware(['auth'])->group(function () {
 Route::get('login/google', [OAuthController::class, 'redirectToGoogle'])->name('login.google');
 Route::get('login/google/callback', [OAuthController::class, 'handleGoogleCallback']);
 
-Route::middleware('auth:admin')->group(function () {
-    Route::get('/admin/panel', [AdminController::class, 'showPanel'])->name('admin.panel');
-    Route::get('/admin/users/create', [AdminController::class, 'createUserForm'])->name('admin.users.create');
-    Route::post('/admin/users', [AdminController::class, 'storeNewUser'])->name('admin.users.store');
-    Route::patch('/admin/users/{user}/block', [AdminController::class, 'block'])->name('admin.users.block');
-    Route::patch('/admin/users/{user}/unblock', [AdminController::class, 'unblock'])->name('admin.users.unblock');
-    Route::delete('/admin/users/{user}/delete', [AdminController::class, 'delete'])->name('admin.users.delete');
-    Route::get('/admin/{admin}', [AdminController::class, 'show'])->name('admin.show');
-});
 
 
 
@@ -98,3 +101,27 @@ Route::post('/notifications/{notification}/mark-read', [App\Http\Controllers\Use
 Route::get('/notifications/past', [UserController::class, 'pastNotifications'])->name('notifications.past');
 Route::post('/notifications/{notification}/mark-unread', [UserController::class, 'markNotificationUnread'])->name('notifications.markUnread');
 
+
+// Admin routes for managing auctions
+Route::middleware('auth:admin')->prefix('admin')->group(function () {
+    Route::get('panel', [AdminController::class, 'showPanel'])->name('admin.panel');
+    Route::get('users/create', [AdminController::class, 'createUserForm'])->name('admin.users.create');
+    Route::post('users', [AdminController::class, 'storeNewUser'])->name('admin.users.store');
+    Route::patch('users/{user}/block', [AdminController::class, 'block'])->name('admin.users.block');
+    Route::patch('users/{user}/unblock', [AdminController::class, 'unblock'])->name('admin.users.unblock');
+    Route::delete('users/{user}/delete', [AdminController::class, 'delete'])->name('admin.users.delete');
+    
+    Route::get('dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
+
+    Route::get('auctions/{auction}/edit', [AuctionController::class, 'edit'])->name('admin.auctions.edit');
+    Route::patch('auctions/{auction}', [AuctionController::class, 'update'])->name('admin.auctions.update');
+    Route::patch('auctions/{auction}/change', [AuctionController::class, 'change'])->name('admin.auctions.change');
+    Route::delete('auctions/{auction}', [AuctionController::class, 'destroy'])->name('admin.auctions.destroy');
+    
+    Route::get('reports', [ReportController::class, 'index'])->name('admin.reports.index');
+    Route::get('reports/{report}', [ReportController::class, 'show'])->name('admin.reports.show');
+    Route::patch('reports/{report}/status', [ReportController::class, 'updateStatus'])->name('admin.reports.updateStatus');
+    Route::delete('reports/{report}', [ReportController::class, 'destroy'])->name('admin.reports.destroy');
+    
+    Route::get('{admin}', [AdminController::class, 'show'])->whereNumber('admin')->name('admin.show');
+});

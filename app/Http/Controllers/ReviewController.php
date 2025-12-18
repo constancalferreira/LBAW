@@ -1,0 +1,70 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Auction;
+use App\Models\Review;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
+class ReviewController extends Controller
+{
+    public function store(Request $request, Auction $auction)
+    {
+        $request->validate([
+            'title'   => 'required|string|max:30',
+            'rating' => 'required|integer|min:1|max:5',
+            'comment' => 'nullable|string|max:500',
+        ]);
+
+        // Se review já existe, redirecionar
+        $existing = Review::where('id_sender', Auth::id())
+            ->where('id_receiver', $auction->user->id)
+            ->where('id_auction', $auction->id)
+            ->first();
+
+        if ($existing) {
+            return redirect()->back()->with('error', 'You have already reviewed this seller.');
+        }
+
+        Review::create([
+            'id_sender'   => Auth::id(),
+            'id_receiver' => $auction->user->id,
+            'id_auction'  => $auction->id,
+            'title'       => $request->title,
+            'rating'      => $request->rating,
+            'comment'     => $request->comment,
+        ]);
+
+        return redirect()->back()->with('success', 'Review submitted!');
+    }
+
+    public function update(Request $request, Review $review)
+    {
+        if ($review->id_sender !== Auth::id()) {
+            abort(403);
+        }
+
+        $request->validate([
+            'title'   => 'required|string|max:30',
+            'rating' => 'required|integer|min:1|max:5',
+            'comment' => 'nullable|string|max:500',
+        ]);
+
+        $review->update([
+            'title'   => $request->title,
+            'rating' => $request->rating,
+            'comment' => $request->comment,
+        ]);
+
+        return redirect()->back()->with('success', 'Review updated!');
+    }
+
+    public function destroy(Review $review)
+    {
+        if ($review->id_sender !== Auth::id()) abort(403);
+
+        $review->delete();
+        return redirect()->back()->with('success', 'Review deleted!');
+    }
+}

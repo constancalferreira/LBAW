@@ -65,6 +65,11 @@ class Auction extends Model
         return $this->belongsToMany(User::class, 'follows', 'id_auction', 'id_user');
     }
 
+    public function isFollowedBy(User $user): bool
+    {
+        return $this->followers()->where('id_user', $user->id)->exists();
+    }
+
     /**
      * Get the users that own an auction.
      *

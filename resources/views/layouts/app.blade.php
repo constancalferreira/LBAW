@@ -31,9 +31,18 @@
                 <div class="max-w-[1200px] mx-auto px-4 py-3 flex items-center justify-between gap-4">
                     {{-- Left: logo/title --}}
                     <div class="flex items-center gap-3">
-                        <a href="{{ route('auctions.index') }}" class="flex items-center gap-3">
-                            <span class="text-xl font-bold text-primary-darker hover:text-primary">Bid n' Buy</span>
-                        </a>
+                        @php
+                            $admin = Auth::guard('admin')->user();
+                        @endphp
+                        @if($admin)
+                            <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3">
+                                <span class="text-2xl font-bold text-primary-darker hover:text-primary">Bid n' Buy</span>
+                            </a>
+                        @else
+                            <a href="{{ route('auctions.index') }}" class="flex items-center gap-3">
+                                <span class="text-xl font-bold text-primary-darker hover:text-primary">Bid n' Buy</span>
+                            </a>
+                        @endif
                     </div>
 
                     {{-- Right: auth / user links --}}
