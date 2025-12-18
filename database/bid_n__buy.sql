@@ -211,7 +211,7 @@ CREATE TABLE review (
 CREATE TABLE notification (
   id               BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   date             today_ts NOT NULL CHECK (date <= now()),
-  isRead           BOOLEAN NOT NULL DEFAULT false
+  is_read           BOOLEAN NOT NULL DEFAULT false
 );
 
 CREATE TABLE report (
@@ -707,6 +707,38 @@ AFTER UPDATE ON auction
 FOR EACH ROW
 WHEN (NEW.status = 'Closed' AND OLD.status <> 'Closed')
 EXECUTE FUNCTION trg_transfer_bid_amount_on_close();
+
+
+
+
+
+CREATE OR REPLACE FUNCTION trg_notify_auction_owner_on_bid()
+RETURNS TRIGGER LANGUAGE plpgsql AS $$
+DECLARE
+    owner_id BIGINT;
+    notif_id BIGINT;
+BEGIN
+    -- Get auction owner
+    SELECT id_user INTO owner_id FROM auction WHERE id = NEW.id_auction;
+
+    -- Only notify if the bidder is not the owner
+    IF NEW.id_user <> owner_id THEN
+        -- Create notification
+        INSERT INTO notification (date, is_read) VALUES (now(), false) RETURNING id INTO notif_id;
+
+        -- Create auction_notification for owner
+        INSERT INTO auction_notification (id_notification, id_auction, id_receiver, type)
+        VALUES (notif_id, NEW.id_auction, owner_id, 'BidSurpassed');
+    END IF;
+
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER notify_auction_owner_on_bid
+AFTER INSERT ON bid
+FOR EACH ROW EXECUTE FUNCTION trg_notify_auction_owner_on_bid();
+
 
 -- =========================
 -- DATA POPULATION

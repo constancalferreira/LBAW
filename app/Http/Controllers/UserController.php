@@ -6,6 +6,9 @@ use Illuminate\Support\Facades\Storage;
 use App\Models\User;
 use Illuminate\Http\Request;
 
+use App\Models\AuctionNotification;
+
+
 class UserController extends Controller
 {
     public function show(User $user)
@@ -80,5 +83,56 @@ class UserController extends Controller
         //WHAT ABOUT THE DB???
 
         return redirect()->route('users.show', $user)->with('success', 'User updated successfully.');
+    }
+
+    public function notifications(User $user)
+    {
+        $newNotifications = \App\Models\AuctionNotification::with(['notification', 'auction'])
+            ->where('id_receiver', $user->id)
+            ->whereHas('notification', function ($query) {
+                $query->where('is_read', false);
+            })
+            ->orderByDesc('id_notification')
+            ->get();
+
+        // Get IDs of notifications that haven't been seen yet this session
+        $seenNotifications = session()->get('seen_notifications', []);
+        $newNotificationIds = $newNotifications->pluck('id_notification')->diff($seenNotifications)->toArray();
+        
+        // Mark all current notifications as seen
+        session()->put('seen_notifications', $newNotifications->pluck('id_notification')->toArray());
+
+        return view('pages.notifications.index', compact('newNotifications', 'newNotificationIds'));
+    }
+
+    public function pastNotifications(Request $request)
+    {
+        $readNotifications = \App\Models\AuctionNotification::with(['notification', 'auction'])
+            ->where('id_receiver', $request->user()->id)
+            ->whereHas('notification', function ($query) {
+                $query->where('is_read', true);
+            })
+            ->orderByDesc('id_notification')
+            ->get();
+
+        return view('pages.notifications.past', compact('readNotifications'));
+    }
+
+    public function markNotificationRead($notificationId)
+    {
+        $notification = \App\Models\Notification::findOrFail($notificationId);
+        $notification->is_read = true;
+        $notification->save();
+
+        return back()->with('success', 'Notification marked as read.');
+    }
+
+    public function markNotificationUnread($notificationId)
+    {
+        $notification = \App\Models\Notification::findOrFail($notificationId);
+        $notification->is_read = false;
+        $notification->save();
+
+        return redirect()->route('users.notifications', ['user' => auth()->id()])->with('success', 'Notification marked as unread.');
     }
 }

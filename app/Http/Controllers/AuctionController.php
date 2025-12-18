@@ -514,6 +514,12 @@ class AuctionController extends Controller
 
         $bid->save();
 
+        // Load auction relation for event
+        $bid->load('auction');
+
+        // Fire Pusher event for real-time notifications
+        event(new \App\Events\BidPlaced($bid));
+
         if ($auction->max_price && $bid->amount >= $auction->max_price) {
             $auction->status = 'Closed';
             $auction->save();

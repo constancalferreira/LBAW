@@ -15,10 +15,14 @@
         -->
         
         <!-- Scripts -->
-        <script src="{{ asset('js/app.js') }}" defer></script>
+        @if(Auth::check())
+            <script>
+                window.userId = {{ Auth::id() }};
+            </script>
+        @endif
         @stack('scripts')
 
-        @vite('resources/css/app.css')
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     </head>
     <body class="min-h-screen flex flex-col text-primary-darker">        
@@ -43,6 +47,7 @@
                                 <a href="{{ route('admin.show', ['admin' => $user->id]) }}" title="Admin profile" class="text-sm text-primary-darker hover:text-primary">{{ $user->username ?? $user->name }}</a>
                                 <a href="{{ route('logout') }}" class="text-sm text-primary-darker hover:text-primary">Logout</a>
                             @else
+                                <a href="{{ route('users.notifications', $user->id) }}" class="font-semibold">🔔</a> |
                                 <a href="{{ route('users.show', $user->id) }}" class="flex items-center gap-2">
                                     <img src="{{ $user->getProfileImage() }}" alt="" class="w-8 h-8 rounded-full object-cover">
                                     <span class="text-sm text-primary-darker hover:text-primary">{{ $user->username ?? $user->name }}</span>
