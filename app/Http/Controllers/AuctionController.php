@@ -9,6 +9,8 @@ use App\Models\Item;
 use App\Models\User;
 use App\Models\Category;
 use App\Models\Image;
+use App\Models\Follow;
+use \App\Models\Review;
 use App\Http\Controllers\FileController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -24,13 +26,28 @@ class AuctionController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Auction::with('user');
+        $query = Auction::with(['user', 'item.images', 'bids']);
 
-        $query->where('status', '!=', 'Closed');
+        // Exclude closed and canceled auctions from homepage
+        $query->where('status', 'Open');
 
+        // Exclude current user's auctions
         if ($user = auth()->user()) {
             $query->where('id_user', '!=', $user->id);
         }
+
+        $categories = Category::all();
+        $auctions = $query->get();
+
+        return view('pages.auctions.index', compact('auctions', 'categories'));
+    }
+
+    /**
+     * Search page with filters
+     */
+    public function search(Request $request)
+    {
+        $query = Auction::with(['user', 'item', 'bids']);
 
         $search = trim($request->input('search'));
         $advanced = $request->boolean('advanced');
@@ -131,14 +148,62 @@ class AuctionController extends Controller
             }
         }
 
+        // Category filter
+        if ($category = $request->input('category')) {
+            $query->where('id_category', $category);
+        }
+
+        // Price range (simple)
+        if ($minPrice = $request->input('min_price')) {
+            $query->where('start_price', '>=', floatval($minPrice));
+        }
+        if ($maxPrice = $request->input('max_price')) {
+            $query->where('start_price', '<=', floatval($maxPrice));
+        }
+
+        // Status filter - default to "Open" if no status is provided
+        if ($statuses = $request->input('status')) {
+            $query->whereIn('status', $statuses);
+        } else {
+            $query->where('status', 'Open');
+        }
+
+        // Condition filter
+        if ($conditions = $request->input('condition')) {
+            $query->whereHas('item', function($q) use ($conditions) {
+                $q->whereIn('condition', $conditions);
+            });
+        }
+
+        // Sorting
+        $sort = $request->input('sort', 'ending_soon');
+        switch ($sort) {
+            case 'ending_soon':
+                $query->where('status', 'Open')->orderBy('end_date', 'asc');
+                break;
+            case 'newest':
+                $query->orderBy('start_date', 'desc');
+                break;
+            case 'popular':
+                $query->withCount('bids')->orderBy('bids_count', 'desc');
+                break;
+            case 'price_low':
+                $query->orderBy('start_price', 'asc');
+                break;
+            case 'price_high':
+                $query->orderBy('start_price', 'desc');
+                break;
+        }
+
         /* ORDER BY DEFAULT */
-        if (!$search) {
+        if (!$search && !$sort) {
             $query->orderBy('end_date', 'asc');
         }
 
-        return view('pages.auctions.index', [
-            'auctions' => $query->get()
-        ]);
+        $categories = Category::all();
+        $auctions = $query->get();
+
+        return view('pages.auctions.search', compact('auctions', 'categories'));
     }
 
 
@@ -164,11 +229,8 @@ class AuctionController extends Controller
             'condition' => 'required|string',
             'start_price' => 'required|numeric|min:0.01',
             'max_price' => 'nullable|numeric|min:' . ($request->input('start_price') + 0.01),
-            'end_date' => ['required', 'date', function($attribute, $value, $fail) {
-                if (strtotime($value) < time()) {
-                    $fail('The auction end date must be in the future.');
-                }
-            }],
+            'start_date' => ['required', 'date', 'after_or_equal:now'],
+            'end_date' => ['required', 'date', 'after:start_date'],
             'id_category' => 'required|exists:category,id',
             'files' => 'required|array|max:10',
             'files.*' => 'file|mimes:' . implode(',', FileController::$systemTypes['auction']) . '|max:5120',
@@ -207,7 +269,7 @@ class AuctionController extends Controller
         $auction->title = $validated['title'];
         $auction->description = $validated['description'];
 
-        $auction->start_date = now();
+        $auction->start_date = $validated['start_date'];
         $auction->end_date = $validated['end_date'];
 
         $auction->start_price = $validated['start_price'];
@@ -219,7 +281,6 @@ class AuctionController extends Controller
 
         return redirect()->route('users.show', Auth::id())
             ->with('success', 'Auction "' . $auction->title . '" successfully created');
-    
     }
 
     /**
@@ -233,7 +294,8 @@ class AuctionController extends Controller
             'user',
             'item.images',
             'item.attributes',
-            'bids.user'
+            'bids.user',
+            'followers',
         ]);
 
         // Últimos bids
@@ -242,13 +304,55 @@ class AuctionController extends Controller
         $currentBid = $allBids->max('amount') ?? $auction->start_price;
         $maxBid = $auction->max_price;
 
+        //reviews
+        $existingReview = null;
+        $user = auth()->user();
+        if ($user && $auction->user->id !== auth()->id()) {
+            $existingReview = Review::where('id_sender', auth()->id())
+                ->where('id_receiver', $auction->user->id)
+                ->where('id_auction', $auction->id)
+                ->first();
+        }
+        $allReviews = Review::where('id_receiver', $auction->user->id)
+            ->where('id_auction', $auction->id)
+            ->with('sender')
+            ->get();
+        $latestReviews = $allReviews->take(2);
+
         return view('pages.auctions.show', compact(
             'auction',
             'latestBids',
             'allBids',
             'currentBid',
             'maxBid',
+            'existingReview',
+            'allReviews',
+            'latestReviews',
         ));
+    }
+
+    /**
+     * Follow or unfollow an auction.
+     */
+    public function follow(Request $request, Auction $auction)
+    {
+        $user = $request->user();
+
+        if (!$auction->isFollowedBy($user)) {
+            $auction->followers()->attach($user->id);
+        }
+
+        return back();
+    }
+    public function unfollow(Request $request, Auction $auction)
+    {
+        $user = $request->user();
+
+        if ($auction->isFollowedBy($user)) {
+            $auction->followers()->detach($user->id);
+        }
+
+        return back();
     }
 
     /**
@@ -275,12 +379,13 @@ class AuctionController extends Controller
             'description' => 'nullable|string',
             'start_price' => 'required|numeric|min:1',
             'max_price' => 'nullable|numeric|min:1',
+            'start_date' => ['required', 'date', 'after_or_equal:now'],
             'end_date' => 'required|date|after:start_date',
-            'category_id' => 'required|exists:category,id',
+            'id_category' => 'required|exists:category,id',
 
             // Item
             'item_name' => 'required|string|max:255',
-            'item_condition' => 'required|string|max:255',
+            'condition' => 'required|string|max:255',
 
             // Imagens
             'new_images.*' => 'nullable|image|max:4096',
@@ -303,8 +408,9 @@ class AuctionController extends Controller
             'description' => $data['description'],
             'start_price' => $data['start_price'],
             'max_price'   => $data['max_price'],
+            'start_date' => $data['start_date'],
             'end_date'    => $data['end_date'],
-            'id_category' => $data['category_id'],
+            'id_category' => $data['id_category'],
         ]);
 
         /* ----------------------------------------------------
@@ -313,7 +419,7 @@ class AuctionController extends Controller
         $item = $auction->item;
         $item->update([
             'name' => $data['item_name'],
-            'condition' => $data['item_condition'],
+            'condition' => $data['condition'],
         ]);
 
         /* ----------------------------------------------------
@@ -394,7 +500,7 @@ class AuctionController extends Controller
     }
 
     /**
-     * Remove the specified resource from storage.
+     *  Change state
      */
     public function change(Auction $auction)
     {
@@ -413,13 +519,12 @@ class AuctionController extends Controller
 
         $auction->save();
 
-        return redirect()->route('auctions.show', $auction)
-            ->with('success', 'Auction status updated successfully.');
+        return back()->with('success', 'Auction status updated successfully.');
     }
 
     public function destroy(Auction $auction)
     {
-        
+
         Gate::authorize('delete', $auction);
 
         $auction->delete();
@@ -450,6 +555,12 @@ class AuctionController extends Controller
         Gate::authorize('create', $bid);
 
         $bid->save();
+
+        // Load auction relation for event
+        $bid->load('auction');
+
+        // Fire Pusher event for real-time notifications
+        event(new \App\Events\BidPlaced($bid));
 
         if ($auction->max_price && $bid->amount >= $auction->max_price) {
             $auction->status = 'Closed';

@@ -3,10 +3,11 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\User; 
+use App\Models\User;
+use App\Models\Administrator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Routing\Controller; 
+use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Hash;
 
 class AdminController extends Controller
@@ -14,7 +15,7 @@ class AdminController extends Controller
 
     public function show($admin)
     {
-        $admin = \App\Models\Administrator::findOrFail($admin);
+        $admin = Administrator::findOrFail($admin);
         return view('pages.admin.show', compact('admin'));
     }
 
@@ -28,36 +29,36 @@ class AdminController extends Controller
         $userId = Auth::id();
         return DB::table('administrator')->where('id', $userId)->exists();
     }
-    
+
     private function unauthorizedResponse()
     {
         return redirect('/')->with('error', 'You do not have administrative privileges.');
     }
 
 
-    public function showPanel(Request $request) 
+    public function showPanel(Request $request)
     {
         if (!$this->isAdmin()) {
             return $this->unauthorizedResponse();
         }
-        
-        $query = $request->input('query'); 
-        
+
+        $query = $request->input('query');
+
         $users = User::query();
 
         if ($query) {
             $users->where(function ($q) use ($query) {
                 $q->where('name', 'ILIKE', "%{$query}%")
-                  ->orWhere('username', 'ILIKE', "%{$query}%")
-                  ->orWhere('email', 'ILIKE', "%{$query}%");
+                    ->orWhere('username', 'ILIKE', "%{$query}%")
+                    ->orWhere('email', 'ILIKE', "%{$query}%");
             });
         }
-        
-        $users = $users->orderBy('id', 'asc')->get(); 
-        
+
+        $users = $users->orderBy('id', 'asc')->get();
+
         $userCount = $users->count();
         $adminStatus = 'Yes';
-        
+
         return view('pages.admin.panel', compact('userCount', 'adminStatus', 'users', 'query'));
     }
 
@@ -66,7 +67,7 @@ class AdminController extends Controller
         if (!$this->isAdmin()) {
             return $this->unauthorizedResponse();
         }
-        
+
         return view('pages.admin.createuser');
     }
 
@@ -75,7 +76,7 @@ class AdminController extends Controller
         if (!$this->isAdmin()) {
             return $this->unauthorizedResponse();
         }
-        
+
         $request->validate([
             'name'      => 'required|string|max:250',
             'username'  => 'required|string|max:250|unique:users',
@@ -98,7 +99,7 @@ class AdminController extends Controller
             'username' => $request->username,
             'email'    => $request->email,
             'address'  => $request->address,
-            'picture'  => $fileName, 
+            'picture'  => $fileName,
             'password' => Hash::make($request->password),
             'status'   => 'Active',
         ]);
@@ -146,8 +147,8 @@ class AdminController extends Controller
         if (!$this->isAdmin()) {
             return $this->unauthorizedResponse();
         }
-        
-        $user->status = 'Blocked'; 
+
+        $user->status = 'Blocked';
         $user->save();
 
         return redirect()->route('admin.panel')->with('success', "User **{$user->name}** has been blocked.");
@@ -159,7 +160,7 @@ class AdminController extends Controller
             return $this->unauthorizedResponse();
         }
 
-        $user->status = 'Active'; 
+        $user->status = 'Active';
         $user->save();
 
         return redirect()->route('admin.panel')->with('success', "User **{$user->name}** has been unblocked.");
@@ -171,10 +172,19 @@ class AdminController extends Controller
             return $this->unauthorizedResponse();
         }
 
-        $user->status = 'Deleted'; 
+        $user->status = 'Deleted';
         $user->save();
         $user->delete();
 
         return redirect()->route('admin.panel')->with('success', "User **{$user->name}** has been deleted.");
+    }
+
+    public function dashboard()
+    {
+        if (!$this->isAdmin()) {
+            return $this->unauthorizedResponse();
+        }
+
+        return view('pages.admin.dashboard');
     }
 }

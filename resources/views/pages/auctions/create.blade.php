@@ -3,107 +3,162 @@
 @section('title', 'Start New Auction')
 
 @section('content')
-    <section class="page-title">
-        <h1>Start a New Auction</h1>
-    </section>
+<section class="page-title">
+    <h1>Start a New Auction</h1>
+</section>
 
-    <div class="form-container" style="max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #ccc;">
-        
-        <form method="POST" action="{{ route('auctions.store') }}" enctype="multipart/form-data">
-            @csrf
+<div class="form-container" style="max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #ccc;">
 
-            <h2 style="margin-top: 25px; border-bottom: 1px solid #ddd; padding-bottom: 5px;">Item Details</h2>
+    <form method="POST" action="{{ route('auctions.store') }}" enctype="multipart/form-data">
+        @csrf
 
-            <label for="item_name">Item Name</label>
-            <input id="item_name" type="text" name="item_name" value="{{ old('item_name') }}" required>
-            @error('item_name') <span class="error" style="color: red;">{{ $message }}</span> @enderror
+        {{-- Auction Details --}}
 
-            <label for="item_condition">Condition</label>
-            <select id="item_condition" name="condition" required> 
-                <option value="" disabled selected>Select Item Condition</option>
-                <option value="Excellent" {{ old('condition') == 'Excellent' ? 'selected' : '' }}>Excellent</option>
-                <option value="Good" {{ old('condition') == 'Good' ? 'selected' : '' }}>Good</option>
-                <option value="Bad" {{ old('condition') == 'Bad' ? 'selected' : '' }}>Bad</option>
-            </select>
-            @error('condition') <span class="error" style="color: red;">{{ $message }}</span> @enderror
+        <h2 style="margin-top: 25px; border-bottom: 1px solid #ddd; padding-bottom: 5px;">Auction Details</h2>
 
-            <h2 style="margin-top: 25px; border-bottom: 1px solid #ddd; padding-bottom: 5px;">Images</h2>
+        <label for="title">Auction Title</label>
+        <input id="title" type="text" name="title" value="{{ old('title') }}" required>
+        @error('title') <span class="error" style="color: red;">{{ $message }}</span> @enderror
 
-            <label for="files">Upload Photos (Max 10)</label>
-            <input 
-                id="files" 
-                type="file" 
-                name="files[]" 
-                accept=".png,.jpg,.jpeg,.gif" 
-                multiple 
-                required 
-            >
-            @error('files') <span class="error" style="color: red;">{{ $message }}</span> @enderror
-            @error('files.*') <span class="error" style="color: red;">{{ $message }}</span> @enderror
+        <label for="description">Description</label>
+        <textarea id="description" name="description" rows="5" required>{{ old('description') }}</textarea>
+        @error('description') <span class="error" style="color: red;">{{ $message }}</span> @enderror
 
-            <h2 style="margin-top: 25px; border-bottom: 1px solid #ddd; padding-bottom: 5px;">Attributes (Optional, Max 10)</h2>
-            
-            <div id="new-attributes-container">
-                {{-- Dynamic attribute fields will be inserted here --}}
-            </div>
-            
-            <button type="button" id="add-attribute" class="button" style="background-color: #007bff; color: white; margin-top: 10px;">
-                + Add Attribute
+        <label for="id_category">Category</label>
+        <select id="id_category" name="id_category" required>
+            <option value="" disabled selected>Select a Category</option>
+            {{-- $categories is passed from AuctionController@create --}}
+            @foreach ($categories as $category)
+            <option value="{{ $category->id }}" {{ old('id_category') == $category->id ? 'selected' : '' }}>
+                {{ $category->name }}
+            </option>
+            @endforeach
+        </select>
+        @error('id_category') <span class="error" style="color: red;">{{ $message }}</span> @enderror
+
+        <label for="start_price">Start Price (€)</label>
+        <input id="start_price" type="number" name="start_price" value="{{ old('start_price') }}" min="0.01" step="0.01" required>
+        @error('start_price') <span class="error" style="color: red;">{{ $message }}</span> @enderror
+
+        <label for="max_price">Max Price (Optional, Must be higher than Start Price)</label>
+        <input id="max_price" type="number" name="max_price" value="{{ old('max_price') }}" min="0.01" step="0.01">
+        @error('max_price') <span class="error" style="color: red;">{{ $message }}</span> @enderror
+
+        <label for="auction_range">Auction Duration</label>
+        <input type="text" id="auction_range" placeholder="Select start and end date" style="width:100%; margin-bottom:10px;" required>
+
+        <!-- real start_date -->
+        <input type="hidden" id="start_date" name="start_date" value="{{ now()->addDay()->format('Y-m-d\TH:i') }}">
+        <!-- real end_date -->
+        <input type="hidden" id="end_date" name="end_date" value="{{ now()->addDay()->format('Y-m-d\TH:i') }}">
+        @error('end_date') <span class="error" style="color: red;">{{ $message }}</span> @enderror
+
+        {{-- Item Details --}}
+
+        <h2 style="margin-top: 25px; border-bottom: 1px solid #ddd; padding-bottom: 5px;">Item Details</h2>
+
+        <label for="item_name">Item Name</label>
+        <input id="item_name" type="text" name="item_name" value="{{ old('item_name') }}" required>
+        @error('item_name') <span class="error" style="color: red;">{{ $message }}</span> @enderror
+
+        <label for="item_condition">Condition</label>
+        <select id="item_condition" name="condition" required>
+            <option value="" disabled selected>Select Item Condition</option>
+            <option value="Excellent" {{ old('condition') == 'Excellent' ? 'selected' : '' }}>Excellent</option>
+            <option value="Good" {{ old('condition') == 'Good' ? 'selected' : '' }}>Good</option>
+            <option value="Bad" {{ old('condition') == 'Bad' ? 'selected' : '' }}>Bad</option>
+        </select>
+        @error('condition') <span class="error" style="color: red;">{{ $message }}</span> @enderror
+
+        {{-- Images --}}
+
+        <h2 style="margin-top: 25px; border-bottom: 1px solid #ddd; padding-bottom: 5px;">Images</h2>
+
+        <label for="files">Upload Photos (Max 10)</label>
+        <input
+            id="files"
+            type="file"
+            name="files[]"
+            accept=".png,.jpg,.jpeg,.gif"
+            multiple
+            required>
+        @error('files') <span class="error" style="color: red;">{{ $message }}</span> @enderror
+        @error('files.*') <span class="error" style="color: red;">{{ $message }}</span> @enderror
+
+        <div id="image-preview-container"
+            style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px;">
+        </div>
+
+        {{-- Attributes --}}
+
+        <h2 style="margin-top: 25px; border-bottom: 1px solid #ddd; padding-bottom: 5px;">Attributes (Optional, Max 10)</h2>
+
+        <div id="new-attributes-container">
+            {{-- Dynamic attribute fields will be inserted here --}}
+        </div>
+
+        <button type="button" id="add-attribute" class="button" style="background-color: #007bff; color: white; margin-top: 10px;">
+            + Add Attribute
+        </button>
+        <small style="display: block; margin-top: 5px; color: #666;">Provide details like Color, Size, etc.</small>
+
+        @error('new_attributes') <span class="error" style="color: red;">{{ $message }}</span> @enderror
+        @error('new_attributes.*.title') <span class="error" style="color: red;">{{ $message }}</span> @enderror
+        @error('new_attributes.*.description') <span class="error" style="color: red;">{{ $message }}</span> @enderror
+
+        {{-- Submit --}}
+
+        <div style="margin-top: 20px;">
+            <button type="button" onclick="history.back()" class="button" style="background-color: gray; color: white;">
+                Cancel
             </button>
-            <small style="display: block; margin-top: 5px; color: #666;">Provide details like Color, Size, etc.</small>
-            
-            @error('new_attributes') <span class="error" style="color: red;">{{ $message }}</span> @enderror
-            @error('new_attributes.*.title') <span class="error" style="color: red;">{{ $message }}</span> @enderror
-            @error('new_attributes.*.description') <span class="error" style="color: red;">{{ $message }}</span> @enderror
-            {{--- END: ATTRIBUTES SECTION ---}}
-
-            <h2 style="margin-top: 25px; border-bottom: 1px solid #ddd; padding-bottom: 5px;">Auction Details</h2>
-
-            <label for="title">Auction Title</label>
-            <input id="title" type="text" name="title" value="{{ old('title') }}" required>
-            @error('title') <span class="error" style="color: red;">{{ $message }}</span> @enderror
-            
-            <label for="description">Description</label>
-            <textarea id="description" name="description" rows="5" required>{{ old('description') }}</textarea>
-            @error('description') <span class="error" style="color: red;">{{ $message }}</span> @enderror
-            
-            <label for="id_category">Category</label>
-            <select id="id_category" name="id_category" required>
-                <option value="" disabled selected>Select a Category</option>
-                {{-- $categories is passed from AuctionController@create --}}
-                @foreach ($categories as $category)
-                    <option value="{{ $category->id }}" {{ old('id_category') == $category->id ? 'selected' : '' }}>
-                        {{ $category->name }}
-                    </option>
-                @endforeach
-            </select>
-            @error('id_category') <span class="error" style="color: red;">{{ $message }}</span> @enderror
-
-            <label for="start_price">Start Price (€)</label>
-            <input id="start_price" type="number" name="start_price" value="{{ old('start_price') }}" min="0.01" step="0.01" required>
-            @error('start_price') <span class="error" style="color: red;">{{ $message }}</span> @enderror
-
-            <label for="max_price">Max Price (Optional, Must be higher than Start Price)</label>
-            <input id="max_price" type="number" name="max_price" value="{{ old('max_price') }}" min="0.01" step="0.01">
-            @error('max_price') <span class="error" style="color: red;">{{ $message }}</span> @enderror
-
-            <label for="end_date">Auction End Time</label>
-            <input id="end_date" type="datetime-local" name="end_date" value="{{ old('end_date') }}" required>
-            @error('end_date') <span class="error" style="color: red;">{{ $message }}</span> @enderror
-            
-            <div style="margin-top: 20px;">
-                <button type="submit" class="button" style="background-color: green;">
-                    List Auction
-                </button>
-            </div>
-        </form>
-    </div>
+            <button type="submit" class="button" style="background-color: green;">
+                List Auction
+            </button>
+        </div>
+    </form>
+</div>
 @endsection
 
 @push('scripts')
+
+{{-- Duration --}}
+
+<!-- Flatpickr CSS e JS -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        flatpickr("#auction_range", {
+            mode: "range",
+            enableTime: true,
+            dateFormat: "Y-m-d H:i",
+            minDate: "today",
+            onClose: function(selectedDates) {
+                if (selectedDates.length === 2) {
+                    const start = selectedDates[0];
+                    const end = selectedDates[1];
+                    const pad = n => String(n).padStart(2, '0');
+
+                    // Start date
+                    document.getElementById('start_date').value =
+                        `${start.getFullYear()}-${pad(start.getMonth()+1)}-${pad(start.getDate())}T${pad(start.getHours())}:${pad(start.getMinutes())}`;
+
+                    // End date
+                    document.getElementById('end_date').value =
+                        `${end.getFullYear()}-${pad(end.getMonth()+1)}-${pad(end.getDate())}T${pad(end.getHours())}:${pad(end.getMinutes())}`;
+                }
+            }
+        });
+    });
+</script>
+
+{{-- Attributes --}}
+
 <script>
     // Variables initialized globally for scope, but assigned inside the listener
-    let attrIndex = 0; 
+    let attrIndex = 0;
     const maxAttributes = 10;
 
     document.addEventListener('DOMContentLoaded', function() {
@@ -124,13 +179,13 @@
             }
 
             const index = attrIndex++;
-            
+
             const div = document.createElement('div');
             div.classList.add('attribute-row');
             div.style.marginBottom = '10px';
             div.style.padding = '10px';
             div.style.border = '1px dashed #ccc';
-            
+
             div.innerHTML = `
                 <div style="display: flex; justify-content: space-between; align-items: center;">
                     <label style="font-weight: bold;">Attribute ${container.children.length + 1}</label>
@@ -142,7 +197,7 @@
                 <label for="new_attributes_${index}_description">Description</label>
                 <input type="text" name="new_attributes[${index}][description]" value="${description}" placeholder="e.g. Blue" id="new_attributes_${index}_description" required style="width: 100%; box-sizing: border-box;">
             `;
-            
+
             // Handle removal
             div.querySelector('.remove-attribute').addEventListener('click', function() {
                 div.remove();
@@ -157,16 +212,102 @@
 
         // Load existing failed validation attributes (must be inside DOMContentLoaded)
         @if(old('new_attributes'))
-            @foreach(old('new_attributes') as $key => $attr)
-                createAttributeRow("{{ $attr['title'] ?? '' }}", "{{ $attr['description'] ?? '' }}");
-            @endforeach
+        @foreach(old('new_attributes') as $key => $attr)
+        createAttributeRow("{{ $attr['title'] ?? '' }}", "{{ $attr['description'] ?? '' }}");
+        @endforeach
         @endif
 
         // Set attrIndex to the current number of attributes plus one for correct array naming
-        attrIndex = container.children.length; 
+        attrIndex = container.children.length;
 
         // Add button listener
         addButton.addEventListener('click', () => createAttributeRow());
+    });
+</script>
+
+{{-- Images --}}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const input = document.getElementById('files');
+        const previewContainer = document.getElementById('image-preview-container');
+        const maxFiles = 10;
+
+        if (!input || !previewContainer) {
+            console.error("Preview container or file input not found.");
+            return;
+        }
+
+        let selectedFiles = [];
+
+        function updatePreview() {
+            previewContainer.innerHTML = "";
+
+            selectedFiles.forEach((file, index) => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const wrapper = document.createElement('div');
+                    wrapper.style.position = "relative";
+                    wrapper.style.width = "120px";
+                    wrapper.style.height = "120px";
+                    wrapper.style.border = "1px solid #ccc";
+                    wrapper.style.borderRadius = "6px";
+                    wrapper.style.overflow = "hidden";
+                    wrapper.style.boxShadow = "0 2px 4px rgba(0,0,0,0.15)";
+
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.style.width = "100%";
+                    img.style.height = "100%";
+                    img.style.objectFit = "cover";
+
+                    // Botão X no canto superior direito da imagem
+                    const removeBtn = document.createElement('button');
+                    removeBtn.type = "button";
+                    removeBtn.textContent = "X";
+                    removeBtn.style.position = "absolute";
+                    removeBtn.style.top = "2px";
+                    removeBtn.style.right = "2px";
+                    removeBtn.style.background = "rgba(255,255,255,0.7)";
+                    removeBtn.style.border = "none";
+                    removeBtn.style.color = "red";
+                    removeBtn.style.cursor = "pointer";
+                    removeBtn.style.fontWeight = "bold";
+                    removeBtn.style.borderRadius = "50%";
+                    removeBtn.style.width = "20px";
+                    removeBtn.style.height = "20px";
+                    removeBtn.style.display = "flex";
+                    removeBtn.style.justifyContent = "center";
+                    removeBtn.style.alignItems = "center";
+                    removeBtn.addEventListener('click', function() {
+                        selectedFiles.splice(index, 1);
+                        updatePreview();
+                        updateInputFiles();
+                    });
+
+                    wrapper.appendChild(img);
+                    wrapper.appendChild(removeBtn);
+                    previewContainer.appendChild(wrapper);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function updateInputFiles() {
+            const dataTransfer = new DataTransfer();
+            selectedFiles.forEach(file => dataTransfer.items.add(file));
+            input.files = dataTransfer.files;
+        }
+
+        input.addEventListener('change', function() {
+            const newFiles = Array.from(input.files);
+            newFiles.forEach(file => {
+                if (selectedFiles.length < maxFiles && file.type.startsWith('image/')) {
+                    selectedFiles.push(file);
+                }
+            });
+            updatePreview();
+            updateInputFiles();
+        });
     });
 </script>
 @endpush

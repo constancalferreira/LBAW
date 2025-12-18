@@ -65,6 +65,11 @@ class Auction extends Model
         return $this->belongsToMany(User::class, 'follows', 'id_auction', 'id_user');
     }
 
+    public function isFollowedBy(User $user): bool
+    {
+        return $this->followers()->where('id_user', $user->id)->exists();
+    }
+
     /**
      * Get the users that own an auction.
      *
@@ -150,7 +155,13 @@ class Auction extends Model
 
     public function lastBid()
     {
-        return $this->bids()->orderByDesc('amount')->first();
+        // Return the highest bid whose bidder hasn't been deleted.
+        return $this->bids()
+            ->whereHas('user', function($q) {
+                $q->where('status', '<>', 'Deleted');
+            })
+            ->orderByDesc('amount')
+            ->first();
     }
 
     /**

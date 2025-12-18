@@ -13,7 +13,7 @@ class Review extends Model
     protected $table = 'review';
     public $timestamps = false;
 
-    protected $fillable = ["title", "comment", "rating"];
+    protected $fillable = ["title", "comment", "rating", "id_sender", "id_receiver", "id_auction"];
 
     /**
      * Get the auction that belongs to this review.
@@ -63,12 +63,6 @@ class Review extends Model
     {
         return $this->hasOne(ReviewNotification::class);
     }
-
-    
-
-
-    
-
 
 
 }

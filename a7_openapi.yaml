@@ -187,56 +187,37 @@ paths:
         '403': {description: 'Forbidden'}
         '404': {description: 'User not found'}
 
+    delete:
+          operationId: R109
+          summary: 'Delete User'
+          description: 'Delete a user account. Access: OWN, ADM'
+          tags: ['M01: Authentication/Individual Profile']
+          parameters:
+            - name: user
+              in: path
+              required: true
+              description: 'User ID'
+              schema: {type: string}
+          responses:
+            '200': {description: 'User deleted'}
+            '403': {description: 'Forbidden'}
+            '404': {description: 'User not found'}
+
+
   # ----------------- AUCTIONS -----------------
   /auctions:
     get:
-      operationId: R212
-      summary: 'Search Auctions'
-      description: 'Search auctions by keywords, title or owner. Access: PUB'
+      operationId: R209
+      summary: 'List Auctions (Homepage)'
+      description: 'Display auctions for homepage sections. Access: PUB'
       tags: ['M02: Auctions']
-      parameters:
-        - in: query
-          name: query
-          schema: {type: string}
-          description: 'Keyword search'
-        - in: query
-          name: title
-          schema: {type: string}
-          description: 'Exact title match'
-        - in: query
-          name: owner
-          schema: {type: string}
-          description: 'Filter by owner'
-        - in: query
-          name: startPrice
-          schema: {type: number}
-        - in: query
-          name: maxPrice
-          schema: {type: number}
-        - in: query
-          name: status
-          schema: {type: string}
-          description: 'Open, Closed, Canceled'
       responses:
         '200':
-          description: 'List of auctions'
+          description: 'List of auctions for homepage'
           content:
-            application/json:
+            text/html:
               schema:
-                type: array
-                items:
-                  type: object
-                  properties:
-                    id: {type: integer}
-                    title: {type: string}
-                    description: {type: string}
-                    startDate: {type: string, format: date-time}
-                    endDate: {type: string, format: date-time}
-                    startPrice: {type: number}
-                    maxPrice: {type: number}
-                    curBid: {type: number}
-                    owner: {type: string}
-                    status: {type: string}
+                type: string
     post:
       operationId: R213
       summary: 'Create Auction'
@@ -258,6 +239,79 @@ paths:
       responses:
         '201': {description: 'Auction created successfully'}
         '400': {description: 'Invalid input'}
+
+  /auctions/search:
+    get:
+      operationId: R212
+      summary: 'Search Auctions'
+      description: 'Search and filter auctions with advanced options. Access: PUB'
+      tags: ['M02: Auctions']
+      parameters:
+        - in: query
+          name: search
+          schema: {type: string}
+          description: 'Full-text search in title and description using PostgreSQL GIN index'
+        - in: query
+          name: category
+          schema: {type: integer}
+          description: 'Filter by category ID'
+        - in: query
+          name: min_price
+          schema: {type: number}
+          description: 'Minimum current bid/price'
+        - in: query
+          name: max_price
+          schema: {type: number}
+          description: 'Maximum current bid/price'
+        - in: query
+          name: min_start_price
+          schema: {type: number}
+          description: 'Minimum auction start price (advanced filter)'
+        - in: query
+          name: max_start_price
+          schema: {type: number}
+          description: 'Maximum auction start price (advanced filter)'
+        - in: query
+          name: min_max_price
+          schema: {type: number}
+          description: 'Minimum auction max price (advanced filter)'
+        - in: query
+          name: max_max_price
+          schema: {type: number}
+          description: 'Maximum auction max price (advanced filter)'
+        - in: query
+          name: status
+          style: form
+          explode: true
+          schema:
+            type: array
+            items:
+              type: string
+              enum: ['Open', 'Closed']
+          description: 'Filter by auction status (can select multiple, defaults to Open only)'
+        - in: query
+          name: condition
+          style: form
+          explode: true
+          schema:
+            type: array
+            items:
+              type: string
+              enum: ['Excellent', 'Good', 'Bad']
+          description: 'Filter by item condition (can select multiple)'
+        - in: query
+          name: sort
+          schema:
+            type: string
+            enum: ['ending_soon', 'newest', 'popular', 'price_low', 'price_high']
+          description: 'Sort order (defaults to ending_soon)'
+      responses:
+        '200':
+          description: 'Search results page with filters and auction grid'
+          content:
+            text/html:
+              schema:
+                type: string
 
   /auctions/{auction}:
     get:

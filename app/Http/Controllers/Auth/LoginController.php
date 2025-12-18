@@ -60,7 +60,7 @@ class LoginController extends Controller
 
         if (Auth::guard('admin')->attempt($credentials, $request->filled('remember'))) {
             $request->session()->regenerate();
-            return redirect()->intended(route('auctions.index'));
+            return redirect()->intended(route('admin.dashboard'));
         }
  
         // Authentication failed: return back with an error message.

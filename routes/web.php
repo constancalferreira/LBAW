@@ -7,6 +7,7 @@ use App\Http\Controllers\ImageController;
 use App\Http\Controllers\CardController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\AuctionController;
+use App\Http\Controllers\ReviewController;
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -16,6 +17,12 @@ use App\Http\Controllers\Auth\OAuthController;
 
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\ReportController;
+
+use App\Http\Controllers\MailController;
+use Illuminate\Http\Request;
+
+use App\Models\User;
 
 // Home
 Route::get('/', [AuctionController::class, 'index'])->name('home');
@@ -52,6 +59,7 @@ Route::get('/users/{user}', [App\Http\Controllers\UserController::class, 'show']
 // Auctions (public view + authenticated actions)
 Route::controller(AuctionController::class)->group(function () {
     Route::get('/auctions/create', 'create')->name('auctions.create')->middleware('auth'); 
+    Route::get('/auctions/search', 'search')->name('auctions.search');
     Route::get('/auctions', 'index')->name('auctions.index');
     Route::get('/auctions/{auction}', 'show')->name('auctions.show');
 });
@@ -65,34 +73,109 @@ Route::middleware('auth')->controller(AuctionController::class)->group(function 
     Route::post('/auctions/{auction}/bid', 'placeBid')->name('auctions.bid');
     Route::patch('/auctions/{auction}/change', 'change')->name('auctions.change');
     Route::delete('/auctions/{auction}', 'destroy')->name('auctions.destroy');
+    Route::post('/auctions/{auction}/follow', 'follow')->name('auctions.follow');
+    Route::delete('/auctions/{auction}/unfollow', 'unfollow')->name('auctions.unfollow');
 });
+
+Route::middleware('auth')->post('/auctions/{auction}/report', [ReportController::class, 'store'])->name('reports.store');
 
 Route::get('/auctions/{auction}', [AuctionController::class, 'show'])
     ->where('auction', '[0-9]+')
     ->name('auctions.show');
     
 
+Route::middleware('auth')->group(function () {
+    Route::post('/reviews/{auction}/create', [ReviewController::class, 'store'])->name('reviews.store');
+    Route::patch('/reviews/{review}/edit', [ReviewController::class, 'update'])->name('reviews.update');
+    Route::delete('/reviews/{review}/delete', [ReviewController::class, 'destroy'])->name('reviews.destroy');
+});
+
 Route::middleware(['auth'])->group(function () {
     Route::get('/users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
     Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
+    Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
+    Route::get('/users/{user}/password', [UserController::class, 'editPassword'])->name('users.password.edit');
+    Route::put('/users/{user}/password', [UserController::class, 'updatePassword'])->name('users.password.update');
 });
 
 
 Route::get('login/google', [OAuthController::class, 'redirectToGoogle'])->name('login.google');
 Route::get('login/google/callback', [OAuthController::class, 'handleGoogleCallback']);
 
-Route::middleware('auth:admin')->group(function () {
-    Route::get('/admin/panel', [AdminController::class, 'showPanel'])->name('admin.panel');
-
-    Route::get('/admin/users/create', [AdminController::class, 'createUserForm'])->name('admin.users.create');
-    Route::post('/admin/users', [AdminController::class, 'storeNewUser'])->name('admin.users.store');
 
 
-    Route::get('/admin/users/{user}/edit', [AdminController::class, 'edit'])->name('admin.users.edit');
-    Route::put('/admin/users/{user}', [AdminController::class, 'update'])->name('admin.users.update');
 
-    Route::patch('/admin/users/{user}/block', [AdminController::class, 'block'])->name('admin.users.block');
-    Route::patch('/admin/users/{user}/unblock', [AdminController::class, 'unblock'])->name('admin.users.unblock');
-    Route::delete('/admin/users/{user}/delete', [AdminController::class, 'delete'])->name('admin.users.delete');
-    Route::get('/admin/{admin}', [AdminController::class, 'show'])->name('admin.show');
+// Notifications page for user
+Route::get('/users/{user}/notifications', [App\Http\Controllers\UserController::class, 'notifications'])->name('users.notifications');
+Route::post('/notifications/{notification}/mark-read', [App\Http\Controllers\UserController::class, 'markNotificationRead'])->name('notifications.markRead');
+Route::get('/notifications/past', [UserController::class, 'pastNotifications'])->name('notifications.past');
+Route::post('/notifications/{notification}/mark-unread', [UserController::class, 'markNotificationUnread'])->name('notifications.markUnread');
+
+
+// Admin routes for managing auctions
+Route::middleware('auth:admin')->prefix('admin')->group(function () {
+    Route::get('panel', [AdminController::class, 'showPanel'])->name('admin.panel');
+    Route::get('users/create', [AdminController::class, 'createUserForm'])->name('admin.users.create');
+    Route::post('users', [AdminController::class, 'storeNewUser'])->name('admin.users.store');
+    Route::get('users/{user}/edit', [UserController::class, 'edit'])->name('admin.users.edit');
+    Route::put('users/{user}', [UserController::class, 'update'])->name('admin.users.update');
+    Route::patch('users/{user}/block', [AdminController::class, 'block'])->name('admin.users.block');
+    Route::patch('users/{user}/unblock', [AdminController::class, 'unblock'])->name('admin.users.unblock');
+    Route::delete('users/{user}/delete', [AdminController::class, 'delete'])->name('admin.users.delete');
+    
+    Route::get('dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
+
+    Route::get('auctions/{auction}/edit', [AuctionController::class, 'edit'])->name('admin.auctions.edit');
+    Route::patch('auctions/{auction}', [AuctionController::class, 'update'])->name('admin.auctions.update');
+    Route::patch('auctions/{auction}/change', [AuctionController::class, 'change'])->name('admin.auctions.change');
+    Route::delete('auctions/{auction}', [AuctionController::class, 'destroy'])->name('admin.auctions.destroy');
+    
+    Route::get('reports', [ReportController::class, 'index'])->name('admin.reports.index');
+    Route::get('reports/{report}', [ReportController::class, 'show'])->name('admin.reports.show');
+    Route::patch('reports/{report}/status', [ReportController::class, 'updateStatus'])->name('admin.reports.updateStatus');
+    Route::delete('reports/{report}', [ReportController::class, 'destroy'])->name('admin.reports.destroy');
+    
+    Route::get('{admin}', [AdminController::class, 'show'])->whereNumber('admin')->name('admin.show');
 });
+
+
+Route::get('/forgot-password', function () {
+    return view('pages.recover.recover'); 
+})->middleware('guest')->name('password.request');
+
+Route::post('/send', [MailController::class, 'send'])->name('mail.send');
+Route::post('/forgot-password', function (Request $request) {
+    $request->validate(['email' => 'required|email']);
+
+    $status = Password::sendResetLink($request->only('email'));
+
+    return $status === Password::ResetLinkSent
+        ? back()->with(['status' => __($status)])
+        : back()->withErrors(['email' => __($status)]);
+})->middleware('guest')->name('password.email');
+
+Route::get('/reset-password/{token}', function (string $token) {
+    return view('pages.recover.reset', ['token' => $token]);
+})->middleware('guest')->name('password.reset');
+
+Route::post('/reset-password', function (Request $request) {
+    $request->validate([
+        'token' => 'required',
+        'email' => 'required|email',
+        'password' => 'required|min:8|confirmed',
+    ]);
+
+    $status = Password::reset(
+        $request->only('email', 'password', 'password_confirmation', 'token'),
+        function (User $user, string $password) {
+            $user->forceFill([
+                'password' => Hash::make($password)
+            ]);
+            $user->save();
+        }
+    );
+
+    return $status === Password::PasswordReset
+        ? redirect()->route('login')->with('status', __($status))
+        : back()->withErrors(['email' => [__($status)]]);
+})->middleware('guest')->name('password.update');

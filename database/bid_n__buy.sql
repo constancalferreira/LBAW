@@ -1,6 +1,7 @@
 DO $do$
 DECLARE 
-    s text := COALESCE(current_setting('app.schema', true), 'lbaw2542');
+    --s text := COALESCE(current_setting('app.schema', true), 'lbaw2542');
+    s text := COALESCE(current_setting('app.schema', true), 'thingy');
 BEGIN 
     -- identifiers require dynamic SQL
     EXECUTE format('DROP SCHEMA IF EXISTS %I CASCADE', s);
@@ -32,6 +33,7 @@ DROP FUNCTION IF EXISTS trg_deduct_credit_on_bid() CASCADE;
 DROP FUNCTION IF EXISTS trg_refund_previous_bidder() CASCADE;
 DROP FUNCTION IF EXISTS trg_close_auction_on_end_date() CASCADE;
 DROP FUNCTION IF EXISTS trg_transfer_bid_amount_on_close() CASCADE;
+DROP FUNCTION IF EXISTS trg_update_user_rating() CASCADE;
 
 -- Drop triggers
 DROP TRIGGER IF EXISTS auction_search_update ON auction CASCADE;
@@ -50,6 +52,9 @@ DROP TRIGGER IF EXISTS deduct_credit_on_bid ON bid CASCADE;
 DROP TRIGGER IF EXISTS refund_previous_bidder ON bid CASCADE;
 DROP TRIGGER IF EXISTS close_auction_on_end_date ON auction CASCADE;
 DROP TRIGGER IF EXISTS transfer_bid_amount_on_close ON auction CASCADE;
+DROP TRIGGER IF EXISTS review_after_insert ON review CASCADE;
+DROP TRIGGER IF EXISTS review_after_update ON review CASCADE;
+DROP TRIGGER IF EXISTS review_after_delete ON review CASCADE;
 
 -- Drop tables
 DROP TABLE IF EXISTS auto_bid CASCADE;
@@ -211,7 +216,7 @@ CREATE TABLE review (
 CREATE TABLE notification (
   id               BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   date             today_ts NOT NULL CHECK (date <= now()),
-  isRead           BOOLEAN NOT NULL DEFAULT false
+  is_read           BOOLEAN NOT NULL DEFAULT false
 );
 
 CREATE TABLE report (
@@ -254,6 +259,12 @@ CREATE TABLE acquire_report_notification (
   id_notification  BIGINT NOT NULL REFERENCES report_notification(id_notification) ON DELETE CASCADE,
   id_administrator BIGINT NOT NULL REFERENCES administrator(id) ON DELETE CASCADE,
   PRIMARY KEY (id_notification, id_administrator)
+);
+
+CREATE TABLE password_reset_tokens (
+    email TEXT NOT NULL UNIQUE,
+    token TEXT NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 -- =========================
@@ -389,12 +400,18 @@ CREATE OR REPLACE FUNCTION trg_auction_before_update()
 RETURNS TRIGGER LANGUAGE plpgsql AS $$
 DECLARE
   bids_count INTEGER;
+  owner_status user_status;
 BEGIN
   IF TG_OP = 'UPDATE' THEN
     -- if changing to Canceled
     IF NEW.status = 'Canceled' AND OLD.status IS DISTINCT FROM NEW.status THEN
       SELECT count(*) INTO bids_count FROM bid WHERE id_auction = NEW.id;
-      IF bids_count > 0 THEN
+      -- allow cancellation if the auction owner has already been marked as 'Deleted'
+      SELECT status INTO owner_status FROM users WHERE id = NEW.id_user;
+      IF owner_status IS NULL THEN
+        owner_status := 'Active';
+      END IF;
+      IF bids_count > 0 AND owner_status IS DISTINCT FROM 'Deleted' THEN
         RAISE EXCEPTION 'Cannot cancel auction % because it has % bids', NEW.id, bids_count;
       END IF;
     END IF;
@@ -451,6 +468,7 @@ CREATE TRIGGER attribute_before_insert
 BEFORE INSERT ON attribute
 FOR EACH ROW EXECUTE FUNCTION trg_attribute_before_insert();
 
+
 -- 6) Enforce business rule: when setting auction.start_date ensure it's not in past (if user attempts creation)
 CREATE OR REPLACE FUNCTION trg_auction_start_date_check()
 RETURNS TRIGGER LANGUAGE plpgsql AS $$
@@ -473,7 +491,6 @@ $$;
 CREATE TRIGGER auction_start_date_before_ins_up
 BEFORE INSERT OR UPDATE ON auction
 FOR EACH ROW EXECUTE FUNCTION trg_auction_start_date_check();
-
 
 
 -- 7) Prevent bids on non-Open auctions
@@ -501,20 +518,52 @@ FOR EACH ROW EXECUTE FUNCTION trg_bid_check_auction_open();
 -- 8) Upon account deletion, shared user data is kept but made anonymous
 CREATE OR REPLACE FUNCTION trg_anonymize_user_data()
 RETURNS TRIGGER AS $$
+DECLARE
+  auc RECORD;
+  v_winner_id BIGINT;
+  v_bid_amount NUMERIC(20,2);
 BEGIN
-    -- remove personal data from user
-    UPDATE users
-    SET name = '[deleted]',
-        email = CONCAT('deleted_user_', id, '@example.com'),
-        username = CONCAT('deleted_user_', id),
-        picture = NULL
-    WHERE id = OLD.id;
-    RETURN OLD;
+  -- anonymize the user row (mark as Deleted) 
+  UPDATE users
+  SET name = '[deleted]',
+      email = CONCAT('deleted_user_', OLD.id, '@example.com'),
+      username = CONCAT('deleted_user_', OLD.id),
+      picture = NULL,
+      status = 'Deleted'
+  WHERE id = OLD.id;
+
+  -- For each Open auction owned by this user: refund the current highest bidder (if any) and close the auction.
+  FOR auc IN SELECT id FROM auction WHERE id_user = OLD.id AND status = 'Open' FOR UPDATE LOOP
+    -- get highest bid for this auction
+    SELECT b.id_user, b.amount
+    INTO v_winner_id, v_bid_amount
+    FROM bid b
+    WHERE b.id_auction = auc.id
+    ORDER BY b.amount DESC, b.date ASC
+    LIMIT 1;
+
+    -- refund the highest bidder if present
+    IF v_winner_id IS NOT NULL THEN
+      UPDATE users
+      SET credit = credit + v_bid_amount
+      WHERE id = v_winner_id;
+    END IF;
+
+    -- mark auction as Canceled (no winner) and avoid any transfer-to-owner
+    UPDATE auction
+    SET status = 'Canceled'
+    WHERE id = auc.id;
+  END LOOP;
+
+  -- Returning NULL cancels the DELETE; the row remains anonymized.
+  RETURN NULL;
 END;
 $$ LANGUAGE plpgsql;
 
+DROP TRIGGER IF EXISTS anonymize_user_data ON users;
+
 CREATE TRIGGER anonymize_user_data
-AFTER DELETE ON users
+BEFORE DELETE ON users
 FOR EACH ROW EXECUTE FUNCTION trg_anonymize_user_data();
 
 
@@ -604,18 +653,10 @@ BEGIN
     FROM bid
     WHERE id_user = NEW.id_user AND id_auction = NEW.id_auction;
 
-    -- Calculate the difference to deduct (if user is increasing bid)
-    IF NEW.amount > previous_bid THEN
-        IF current_credit < (NEW.amount - previous_bid) THEN
-            RAISE EXCEPTION 'Insufficient credit (%.2f) for additional bid amount (%.2f)',
-                current_credit, (NEW.amount - previous_bid);
-        END IF;
-
-        -- Deduct only the difference
-        UPDATE users
-        SET credit = credit - (NEW.amount - previous_bid)
-        WHERE id = NEW.id_user;
-    END IF;
+    -- Calculate the required credit deduction
+    UPDATE users
+    SET credit = credit - NEW.amount
+    WHERE id = NEW.id_user;
     
     RETURN NEW;
 END;
@@ -679,26 +720,36 @@ EXECUTE FUNCTION trg_close_auction_on_end_date();
 CREATE OR REPLACE FUNCTION trg_transfer_bid_amount_on_close()
 RETURNS TRIGGER AS $$
 DECLARE
-    v_winner_id BIGINT;
-    v_bid_amount NUMERIC(20,2);
+  v_winner_id BIGINT;
+  v_bid_amount NUMERIC(20,2);
+  owner_status user_status;
 BEGIN
-    -- Get the winner (highest bid)
+  -- Get the winner (highest bid)
+    -- Select highest bid whose bidder is not Deleted
     SELECT b.id_user, b.amount
     INTO v_winner_id, v_bid_amount
     FROM bid b
+    JOIN users u ON u.id = b.id_user
     WHERE b.id_auction = NEW.id
+      AND (u.status IS NULL OR u.status <> 'Deleted')
     ORDER BY b.amount DESC, b.date ASC
     LIMIT 1;
 
-    -- Transfer amount if winner exists
-    IF v_winner_id IS NOT NULL THEN
-        -- Add to auction owner
-        UPDATE users
-        SET credit = credit + v_bid_amount
-        WHERE id = NEW.id_user;
+  -- Transfer amount to auction owner only if owner is not Deleted
+  IF v_winner_id IS NOT NULL THEN
+    SELECT status INTO owner_status FROM users WHERE id = NEW.id_user;
+    IF owner_status IS NULL THEN
+      owner_status := 'Active';
     END IF;
 
-    RETURN NEW;
+    IF owner_status IS DISTINCT FROM 'Deleted' THEN
+      UPDATE users
+      SET credit = credit + v_bid_amount
+      WHERE id = NEW.id_user;
+    END IF;
+  END IF;
+
+  RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
 
@@ -707,6 +758,71 @@ AFTER UPDATE ON auction
 FOR EACH ROW
 WHEN (NEW.status = 'Closed' AND OLD.status <> 'Closed')
 EXECUTE FUNCTION trg_transfer_bid_amount_on_close();
+
+
+CREATE OR REPLACE FUNCTION trg_notify_auction_owner_on_bid()
+RETURNS TRIGGER LANGUAGE plpgsql AS $$
+DECLARE
+    owner_id BIGINT;
+    notif_id BIGINT;
+BEGIN
+    -- Get auction owner
+    SELECT id_user INTO owner_id FROM auction WHERE id = NEW.id_auction;
+
+    -- Only notify if the bidder is not the owner
+    IF NEW.id_user <> owner_id THEN
+        -- Create notification
+        INSERT INTO notification (date, is_read) VALUES (now(), false) RETURNING id INTO notif_id;
+
+        -- Create auction_notification for owner
+        INSERT INTO auction_notification (id_notification, id_auction, id_receiver, type)
+        VALUES (notif_id, NEW.id_auction, owner_id, 'BidSurpassed');
+    END IF;
+
+    RETURN NEW;
+END;
+$$;
+
+
+CREATE TRIGGER notify_auction_owner_on_bid
+AFTER INSERT ON bid
+FOR EACH ROW EXECUTE FUNCTION trg_notify_auction_owner_on_bid();
+-- 16) Update user rating by review edit
+CREATE OR REPLACE FUNCTION trg_update_user_rating()
+RETURNS TRIGGER AS $$
+DECLARE
+    new_rating NUMERIC(2,1);
+BEGIN
+    -- Recalculate
+    SELECT ROUND(AVG(r.rating)::NUMERIC, 1)
+    INTO new_rating
+    FROM review r
+    WHERE r.id_receiver = COALESCE(NEW.id_receiver, OLD.id_receiver);
+
+    -- Update
+    UPDATE users
+    SET rating = new_rating
+    WHERE id = COALESCE(NEW.id_receiver, OLD.id_receiver);
+
+    RETURN NULL;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER review_after_insert
+AFTER INSERT ON review
+FOR EACH ROW
+EXECUTE FUNCTION trg_update_user_rating();
+
+CREATE TRIGGER review_after_update
+AFTER UPDATE ON review
+FOR EACH ROW
+EXECUTE FUNCTION trg_update_user_rating();
+
+CREATE TRIGGER review_after_delete
+AFTER DELETE ON review
+FOR EACH ROW
+EXECUTE FUNCTION trg_update_user_rating();
+
 
 -- =========================
 -- DATA POPULATION
@@ -806,7 +922,7 @@ INSERT INTO auction (title, description, start_date, end_date, start_price, max_
 ('Stevie Ray Vaughan electric guitar Auction', 'Electric guitar', now(), now() + interval '28 days', 100, 300, 'Open', 7, 7, 7),
 ('Pissaro Oil Painting Auction', 'The Busy Street by Camille Pissaro signed. From the 20th century and in super good condition, frame included.', now(), now() + interval '116 days', 5000, 10000, 'Open', 8, 8, 8),
 ('Red Bull Racing Sebastian Vettel Tire Auction', 'Original wheel and tire that was fitted to Sebastian Vettels Red Bull Racing on the F1 Worldchampionship!.', now(), now() + interval '13 days', 50, 200, 'Open', 9, 9, 9),
-('Lord of the Rings Trilogy Books Auction', '1st edition set of books from the most iconic fantasy story of all time. The price includes the 3 books in excellent condition.', now(), now() + interval '98 days', 10000, 50000, 'Open', 10, 10, 10),
+('Lord of the Rings Trilogy Books Auction', '1st edition set of books from the most iconic fantasy story of all time. The price includes the 3 books in excellent condition.', now(), now() + interval '98 days', 10000, 50000, 'Open', 10, 10, 2),
 ('Smart Watch Auction', 'Samsung Galaxy Watch', now() - interval '15 days', now() - interval '5 days', 60, 200, 'Closed', 5, 11, 1),
 ('Designer Lamp Auction', 'Unique mosaic lamp with nature theme', now() - interval '15 days', now() - interval '3 days', 300, 600, 'Closed', 1, 12, 3); 
 
@@ -867,3 +983,11 @@ SET rating = (
     WHERE r.id_receiver = u.id
 );
 
+INSERT INTO report (reason, id_creator, id_auction, status)
+VALUES
+('Suspicious bidding activity detected.', 1, 3, 'Pending');
+
+INSERT INTO report (reason, id_creator, id_auction, status, id_analyser)
+VALUES
+('Auction description is misleading.', 2, 4, 'Resolved', 1),
+('Seller is not responding after payment.', 3, 1, 'Dismissed', 2);

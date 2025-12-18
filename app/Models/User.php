@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Contracts\Auth\CanResetPassword;
 
 // Import Eloquent relationship classes.
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -39,7 +40,7 @@ class User extends Authenticatable
         'address',
         'status',
     ];
-    
+
     /**
      * The attributes that should be hidden when serializing the model
      * (e.g., to arrays or JSON).
@@ -75,11 +76,11 @@ class User extends Authenticatable
      *
      * Defines a many-to-many relationship:
      * a user can follow multiple auctions.
-     */ 
+     */
 
-    public function followAuctions()
+    public function follows()
     {
-        return $this->belongsToMany(Auction::class, 'follows','id_user','id_auction');
+        return $this->belongsToMany(Auction::class, 'follows', 'id_user', 'id_auction');
     }
 
 
@@ -88,7 +89,7 @@ class User extends Authenticatable
      *
      * Defines a one-to-many relationship:
      * a user can make multiple auto-bids.
-     */ 
+     */
 
     public function autoBids(): HasMany
     {
@@ -100,8 +101,8 @@ class User extends Authenticatable
      *
      * Defines a many-to-many relationship:
      * a user can be managed my multiple admins.
-     */ 
-    
+     */
+
     public function admins()
     {
         return $this->belongsToMany(
@@ -127,7 +128,8 @@ class User extends Authenticatable
     /**
      * Get user's profile image
      */
-    public function getProfileImage() {
+    public function getProfileImage()
+    {
         return FileController::get('profile', $this->id);
     }
 
@@ -147,6 +149,4 @@ class User extends Authenticatable
     {
         return $this->hasMany(Review::class, 'id_sender');
     }
-
-
 }

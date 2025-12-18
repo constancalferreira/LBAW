@@ -3,65 +3,106 @@
 @section('title', 'Edit ' . $user->username)
 
 @section('content')
-<section class="page-title">
-    <h1>{{ $user->name }} ({{ $user->username }})</h1>
+
+<section class="max-w-md w-full mx-auto mt-12 mb-8 px-4">
+    <h1 class="text-2xl font-bold text-center mb-2">Edit Profile</h1>
+    <h2 class="text-center text-gray-500 mb-6">{{ $user->name }} <span class="text-gray-400">({{ $user->username }})</span></h2>
 </section>
 
+
 @if(session('success'))
-    <div class="alert alert-success">{{ session('success') }}</div>
+    <div class="max-w-md w-full mx-auto mb-4 px-4">
+        <div class="bg-green-100 border border-green-300 text-green-800 px-4 py-2 rounded mb-4 text-center">
+            {{ session('success') }}
+        </div>
+    </div>
 @endif
 
-<form action="{{ route('users.update', $user) }}" method="POST" enctype="multipart/form-data">
+
+<form action="{{ route('users.update', $user) }}" method="POST" enctype="multipart/form-data" class="max-w-md w-full mx-auto bg-white p-8 rounded-lg shadow-md flex flex-col gap-4">
     @csrf
     @method('PUT')
 
-    <label>Name:</label>
-    <input type="text" name="name" value="{{ old('name', $user->name) }}" required>
-    @error('name')<div>{{ $message }}</div>@enderror
-
-    <label>Email:</label>
-    <input type="email" name="email" value="{{ old('email', $user->email) }}" required>
-    @error('email')<div>{{ $message }}</div>@enderror
-
-    <label>Username:</label>
-    <input type="text" name="username" value="{{ old('username', $user->username) }}" required>
-    @error('username')<div>{{ $message }}</div>@enderror
-
-    <label>Address:</label>
-    <input type="text" name="address" value="{{ old('address', $user->address) }}">
-    @error('address')<div>{{ $message }}</div>@enderror
-
-    <label>Profile Picture:</label>
-    <input name="profile_image" type="file" id="profile_image">
-    @error('profile_image')<div>{{ $message }}</div>@enderror
-    
-    <div id="profile-preview" class="mt-2">
-        @if($user->profile_image)
-            <img src="{{ $user->getProfileImage() }}" alt="Profile Image" style="width:120px;height:120px;object-fit:cover;">
-        @endif
+    <div>
+        <label class="block text-gray-700 font-semibold mb-1">Name</label>
+        <input type="text" name="name" value="{{ old('name', $user->name) }}" required class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-400">
+        @error('name')<div class="text-red-500 text-sm mt-1">{{ $message }}</div>@enderror
     </div>
 
-    <button type="submit">Update Profile</button>
-</form>
-<script>
-    const input = document.getElementById('profile_image');
-    const previewContainer = document.getElementById('profile-preview');
+    <div>
+        <label class="block text-gray-700 font-semibold mb-1">Email</label>
+        <input type="email" name="email" value="{{ old('email', $user->email) }}" required class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-400">
+        @error('email')<div class="text-red-500 text-sm mt-1">{{ $message }}</div>@enderror
+    </div>
 
-    input.addEventListener('change', function(e) {
-        previewContainer.innerHTML = ''; // limpa preview antigo
-        const file = e.target.files[0];
-        if(file) {
-            const reader = new FileReader();
-            reader.onload = function(ev) {
-                const img = document.createElement('img');
-                img.src = ev.target.result;
-                img.style.width = '120px';
-                img.style.height = '120px';
-                img.style.objectFit = 'cover';
-                previewContainer.appendChild(img);
-            }
-            reader.readAsDataURL(file);
-        }
-    });
+    <div>
+        <label class="block text-gray-700 font-semibold mb-1">Username</label>
+        <input type="text" name="username" value="{{ old('username', $user->username) }}" required class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-400">
+        @error('username')<div class="text-red-500 text-sm mt-1">{{ $message }}</div>@enderror
+    </div>
+
+    <div>
+        <label class="block text-gray-700 font-semibold mb-1">Address</label>
+        <input type="text" name="address" value="{{ old('address', $user->address) }}" class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-400">
+        @error('address')<div class="text-red-500 text-sm mt-1">{{ $message }}</div>@enderror
+    </div>
+
+    <div>
+        <label for="profile_image" class="block text-gray-700 font-semibold mt-1 mb-1">Profile Picture</label>
+        <div class="flex flex-col items-center gap-2">
+            <img src="{{ $user->getProfileImage() }}" alt="Current Profile Image" class="w-28 h-28 object-cover rounded-full border-2 border-gray-300 mb-2">
+            <input
+                id="profile_image"
+                name="profile_image"
+                type="file"
+                accept="image/*"
+                class="block w-full text-sm text-gray-700 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+            >
+            @error('profile_image')<div class="text-red-500 text-sm mt-1">{{ $message }}</div>@enderror
+            <div id="preview-container" class="mt-2 hidden w-full flex-col items-center">
+                <p class="text-xs text-gray-500 mb-1">Preview:</p>
+                <img id="preview" src="" class="max-w-[200px] rounded-lg border border-gray-200 shadow" />
+            </div>
+        </div>
+    </div>
+
+    <button type="submit" class="w-full bg-primary hover:bg-primary-dark text-white font-semibold py-2 px-4 rounded transition">Update Profile</button>
+    <a href="{{ route('users.password.edit', $user->id) }}" class="w-full text-center bg-gray-600 hover:bg-gray-800 text-white font-semibold py-2 px-4 rounded transition">Change Password</a>
+</form>
+
+<div class="max-w-md w-full mx-auto mt-8 mb-12 bg-red-50 border-2 border-red-200 rounded-lg p-8 shadow-md px-8">
+    <h3 class="text-lg font-bold text-red-800 mb-2">Danger Zone</h3>
+        <p class="text-sm text-red-700 mb-4">Once you delete your account, there is no going back. Please be certain.</p>
+        <form method="POST" action="{{ route('users.destroy', $user->id) }}" onsubmit="return confirm('Are you sure you want to delete your account? This action is permanent and cannot be undone.');">
+            @csrf
+            @method('DELETE')
+            <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-4 rounded transition duration-200 flex items-center justify-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                </svg>
+                Delete Account Permanently
+            </button>
+        </form>
+</div>
+
+<script>
+document.getElementById('profile_image').addEventListener('change', function (event) {
+    const file = event.target.files[0];
+    const previewContainer = document.getElementById('preview-container');
+    const preview = document.getElementById('preview');
+    if (!file) {
+        preview.src = '';
+        previewContainer.style.display = 'none';
+        previewContainer.classList.add('hidden');
+        return;
+    }
+    const reader = new FileReader();
+    reader.onload = function (e) {
+        preview.src = e.target.result;
+        previewContainer.style.display = 'block';
+        previewContainer.classList.remove('hidden');
+    };
+    reader.readAsDataURL(file);
+});
 </script>
 @endsection

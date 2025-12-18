@@ -5,6 +5,10 @@ use Illuminate\Support\Facades\Storage;
 
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+
+use App\Models\AuctionNotification;
+
 
 class UserController extends Controller
 {
@@ -17,22 +21,30 @@ class UserController extends Controller
             'reviewsReceived'
         ]);
 
-        // Get only the latest bid per auction
+        // Get only the latest bid per auction, excluding those where the user won (those go to purchases)
         $latestBids = $user->bids
-            ->sortByDesc('date')          
-            ->unique('id_auction')        
-            ->values();                  
-        
+            ->sortByDesc('date')
+            ->unique('id_auction')
+            ->filter(function ($bid) {
+                $auction = $bid->auction;
+                if (!$auction) return false;
+                $highestBidAmount = $auction->bids->max('amount');
+                // Exclude if auction is closed and this bid is the highest (i.e., user won)
+                return !($auction->status === 'Closed' && $bid->amount == $highestBidAmount);
+            })
+            ->values();
+
         $purchases = $user->bids->filter(function ($bid) {
             $auction = $bid->auction;
             if (!$auction) return false;
-                
+
             $highestBidAmount = $auction->bids->max('amount');
             return $auction->status === 'Closed' && $bid->amount == $highestBidAmount;
         })->sortByDesc('auction.end_date')->values();
 
+        $followedAuctions = $user->follows()->with('item', 'category')->get();
 
-        return view('pages.users.show', compact('user', 'latestBids', 'purchases'));
+        return view('pages.users.show', compact('user', 'latestBids', 'purchases', 'followedAuctions'));
     }
 
 
@@ -73,5 +85,100 @@ class UserController extends Controller
         //WHAT ABOUT THE DB???
 
         return redirect()->route('users.show', $user)->with('success', 'User updated successfully.');
+    }
+
+    public function notifications(User $user)
+    {
+        $newNotifications = \App\Models\AuctionNotification::with(['notification', 'auction'])
+            ->where('id_receiver', $user->id)
+            ->whereHas('notification', function ($query) {
+                $query->where('is_read', false);
+            })
+            ->orderByDesc('id_notification')
+            ->get();
+
+        // Get IDs of notifications that haven't been seen yet this session
+        $seenNotifications = session()->get('seen_notifications', []);
+        $newNotificationIds = $newNotifications->pluck('id_notification')->diff($seenNotifications)->toArray();
+        
+        // Mark all current notifications as seen
+        session()->put('seen_notifications', $newNotifications->pluck('id_notification')->toArray());
+
+        return view('pages.notifications.index', compact('newNotifications', 'newNotificationIds'));
+    }
+
+    public function pastNotifications(Request $request)
+    {
+        $readNotifications = \App\Models\AuctionNotification::with(['notification', 'auction'])
+            ->where('id_receiver', $request->user()->id)
+            ->whereHas('notification', function ($query) {
+                $query->where('is_read', true);
+            })
+            ->orderByDesc('id_notification')
+            ->get();
+
+        return view('pages.notifications.past', compact('readNotifications'));
+    }
+
+    public function markNotificationRead($notificationId)
+    {
+        $notification = \App\Models\Notification::findOrFail($notificationId);
+        $notification->is_read = true;
+        $notification->save();
+
+        return back()->with('success', 'Notification marked as read.');
+    }
+
+    public function markNotificationUnread($notificationId)
+    {
+        $notification = \App\Models\Notification::findOrFail($notificationId);
+        $notification->is_read = false;
+        $notification->save();
+
+        return redirect()->route('users.notifications', ['user' => auth()->id()])->with('success', 'Notification marked as unread.');
+    }   
+    
+    public function destroy(Request $request, User $user)
+    {
+        // for now, only allow the user themselves to delete their account
+        if (!auth()->check() || auth()->id() !== $user->id) {
+            abort(403);
+        }
+
+        // Perform DELETE; the DB trigger `trg_anonymize_user_data` 
+        // will convert the delete into an anonymization and prevent the actual row removal.
+        $user->delete();
+
+        // Log out and invalidate session
+        auth()->logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('home')->with('success', 'Your account was deleted (anonymized).');
+    }
+    
+    public function editPassword(User $user) {
+        if (auth()->id() !== $user->id) abort(403);
+
+        return view('pages.users.change-password', compact('user'));
+    }
+
+    public function updatePassword(Request $request, User $user) {
+        if (auth()->id() !== $user->id) abort(403);
+
+        $request->validate([
+            'current_password' => 'required',
+            'password' => 'required|min:8|confirmed',
+        ]);
+
+        if (!Hash::check($request->current_password, $user->password)) {
+            return back()->withErrors(['current_password' => 'The provided password does not match our records.']);
+        }
+
+        $user->update([
+            'password' => Hash::make($request->password)
+        ]);
+
+        return redirect()->route('users.show', $user->id)->with('status', 'Password updated successfully!');
     }
 }

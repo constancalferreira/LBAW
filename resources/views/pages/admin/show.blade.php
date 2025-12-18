@@ -12,7 +12,6 @@
     <p><strong>Email:</strong> {{ $admin->email }}</p>
     <p><strong>Role:</strong> {{ $admin->role }}</p>
     <p><strong>Created at:</strong> {{ $admin->creation_date ? \Carbon\Carbon::parse($admin->creation_date)->format('d M Y') : 'N/A' }}</p>
-    <a href="{{ route('admin.panel') }}" style="background-color:#dc3545" class="button">Admin Panel</a>
 </div>
 
 
