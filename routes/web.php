@@ -117,6 +117,8 @@ Route::middleware('auth:admin')->prefix('admin')->group(function () {
     Route::get('panel', [AdminController::class, 'showPanel'])->name('admin.panel');
     Route::get('users/create', [AdminController::class, 'createUserForm'])->name('admin.users.create');
     Route::post('users', [AdminController::class, 'storeNewUser'])->name('admin.users.store');
+    Route::get('users/{user}/edit', [UserController::class, 'edit'])->name('admin.users.edit');
+    Route::put('users/{user}', [UserController::class, 'update'])->name('admin.users.update');
     Route::patch('users/{user}/block', [AdminController::class, 'block'])->name('admin.users.block');
     Route::patch('users/{user}/unblock', [AdminController::class, 'unblock'])->name('admin.users.unblock');
     Route::delete('users/{user}/delete', [AdminController::class, 'delete'])->name('admin.users.delete');
