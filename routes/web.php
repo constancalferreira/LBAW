@@ -97,6 +97,8 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
     Route::get('/users/{user}/password', [UserController::class, 'editPassword'])->name('users.password.edit');
     Route::put('/users/{user}/password', [UserController::class, 'updatePassword'])->name('users.password.update');
+    Route::get('/users/{user}/credit', [UserController::class, 'showCreditPage'])->name('users.credit.show');
+    Route::post('/users/{user}/credit', [UserController::class, 'addCredit'])->name('users.credit.add');
 });
 
 

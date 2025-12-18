@@ -71,7 +71,7 @@
         <a href="#myauctions" class="bg-gray-200 hover:bg-gray-300 text-primary-darker font-semibold py-2 px-4 rounded transition text-center">My Auctions</a> 
         <a href="#mypurchases" class="bg-gray-200 hover:bg-gray-300 text-primary-darker font-semibold py-2 px-4 rounded transition text-center">My Purchases</a>     
         <a href="#following" class="bg-gray-200 hover:bg-gray-300 text-primary-darker font-semibold py-2 px-4 rounded transition text-center">Following</a>        
-        <button class="bg-primary hover:bg-primary-dark text-white font-semibold py-2 px-4 rounded transition">Add Credit</button>
+        <a href="{{ route('users.credit.show', ['user' => $user->id]) }}" class="bg-primary hover:bg-primary-dark text-white font-semibold py-2 px-4 rounded transition text-center">Add Credit</a>
         <a href="{{ route('auctions.create') }}" class="bg-orange-400 hover:bg-orange-500 text-white font-semibold py-2 px-4 rounded transition text-center">Start New Auction</a>
     </div>
     @endif
