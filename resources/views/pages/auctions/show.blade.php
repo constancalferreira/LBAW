@@ -231,6 +231,11 @@
     </div>
 </div>
 
+<script>
+    window.auctionId = {{ $auction->id }};
+</script>
+
+
 {{-- Carousel JS --}}
 <script>
     const imgs = document.querySelectorAll('.carousel-img');

@@ -49,6 +49,7 @@ Route::get('/users/{user}', [App\Http\Controllers\UserController::class, 'show']
 // Auctions (public view + authenticated actions)
 Route::controller(AuctionController::class)->group(function () {
     Route::get('/auctions/create', 'create')->name('auctions.create')->middleware('auth'); 
+    Route::get('/auctions/search', 'search')->name('auctions.search');
     Route::get('/auctions', 'index')->name('auctions.index');
     Route::get('/auctions/{auction}', 'show')->name('auctions.show');
 });
@@ -88,3 +89,12 @@ Route::middleware('auth:admin')->group(function () {
     Route::delete('/admin/users/{user}/delete', [AdminController::class, 'delete'])->name('admin.users.delete');
     Route::get('/admin/{admin}', [AdminController::class, 'show'])->name('admin.show');
 });
+
+
+
+// Notifications page for user
+Route::get('/users/{user}/notifications', [App\Http\Controllers\UserController::class, 'notifications'])->name('users.notifications');
+Route::post('/notifications/{notification}/mark-read', [App\Http\Controllers\UserController::class, 'markNotificationRead'])->name('notifications.markRead');
+Route::get('/notifications/past', [UserController::class, 'pastNotifications'])->name('notifications.past');
+Route::post('/notifications/{notification}/mark-unread', [UserController::class, 'markNotificationUnread'])->name('notifications.markUnread');
+
