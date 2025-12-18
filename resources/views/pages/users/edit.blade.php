@@ -68,6 +68,22 @@
 
     <button type="submit" class="w-full bg-primary hover:bg-primary-dark text-white font-semibold py-2 px-4 rounded transition">Update Profile</button>
 </form>
+
+<div class="max-w-md w-full mx-auto mt-8 mb-12 bg-red-50 border-2 border-red-200 rounded-lg p-8 shadow-md px-8">
+    <h3 class="text-lg font-bold text-red-800 mb-2">Danger Zone</h3>
+        <p class="text-sm text-red-700 mb-4">Once you delete your account, there is no going back. Please be certain.</p>
+        <form method="POST" action="{{ route('users.destroy', $user->id) }}" onsubmit="return confirm('Are you sure you want to delete your account? This action is permanent and cannot be undone.');">
+            @csrf
+            @method('DELETE')
+            <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-4 rounded transition duration-200 flex items-center justify-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                </svg>
+                Delete Account Permanently
+            </button>
+        </form>
+</div>
+
 <script>
 document.getElementById('profile_image').addEventListener('change', function (event) {
     const file = event.target.files[0];

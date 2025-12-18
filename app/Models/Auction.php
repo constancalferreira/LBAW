@@ -150,7 +150,13 @@ class Auction extends Model
 
     public function lastBid()
     {
-        return $this->bids()->orderByDesc('amount')->first();
+        // Return the highest bid whose bidder hasn't been deleted.
+        return $this->bids()
+            ->whereHas('user', function($q) {
+                $q->where('status', '<>', 'Deleted');
+            })
+            ->orderByDesc('amount')
+            ->first();
     }
 
     /**

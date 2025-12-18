@@ -134,5 +134,24 @@ class UserController extends Controller
         $notification->save();
 
         return redirect()->route('users.notifications', ['user' => auth()->id()])->with('success', 'Notification marked as unread.');
+    }   
+    
+    public function destroy(Request $request, User $user)
+    {
+        // for now, only allow the user themselves to delete their account
+        if (!auth()->check() || auth()->id() !== $user->id) {
+            abort(403);
+        }
+
+        // Perform DELETE; the DB trigger `trg_anonymize_user_data` 
+        // will convert the delete into an anonymization and prevent the actual row removal.
+        $user->delete();
+
+        // Log out and invalidate session
+        auth()->logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('home')->with('success', 'Your account was deleted (anonymized).');
     }
 }

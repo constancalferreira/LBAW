@@ -1,18 +1,20 @@
 @php
-    $highestBid = $bid->auction->bids->max('amount');
+    $highestBid = $bid->auction->lastBid()?->amount ?? $bid->auction->start_price;
     $isHighest = $bid->amount == $highestBid;
     $status = $bid->auction->status;
     $isClosed = $status === 'Closed';
-    $isCancelled = $status === 'Cancelled';
+    $isCanceled = $status === 'Canceled';
+    $isDeletedBidder = isset($bid->user) && ($bid->user->status ?? null) === 'Deleted';
+
     $now = now();
     $end = \Carbon\Carbon::parse($bid->auction->end_date);
     $timeLeft = $end->isFuture() ? $end->diffForHumans($now, ['parts' => 2, 'short' => true]) : 'Ended';
 
     // Color logic
-    if ($isCancelled) {
+    if ($isCanceled) {
         $cardClass = 'border-gray-300 bg-gray-100 text-gray-400';
         $buttonClass = 'bg-gray-200 text-gray-500 hover:bg-gray-300';
-        $buttonText = 'Auction Cancelled';
+        $buttonText = 'Auction Canceled';
     } elseif ($isHighest && $isClosed) {
         $cardClass = 'border-yellow-400 bg-yellow-50';
         $buttonClass = 'bg-yellow-400 text-white hover:bg-yellow-500';
@@ -45,6 +47,7 @@
         <li><span class="font-semibold">Your Bid:</span> ${{ number_format($bid->amount, 2) }}</li>
         <li><span class="font-semibold">Time Left:</span> {{ $timeLeft }}</li>
     </ul>
+    
     <div class="flex mt-1">
         <a href="{{ route('auctions.show', $bid->auction->id) }}" class="w-full px-2 py-1 rounded font-semibold shadow text-center text-xs transition {{ $buttonClass }}">
             {{ $buttonText }}
