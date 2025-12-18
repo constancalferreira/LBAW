@@ -62,6 +62,8 @@
             Login with Google
         </a>
 
+        <a href="{{ route('password.request') }}" class="text-sm text-center text-primary hover:text-primary-dark">Forgot Password?</a>
+
         @if (session('status'))
             <p class="text-xs text-green-600 text-center mt-2" role="status">{{ session('status') }}</p>
         @endif

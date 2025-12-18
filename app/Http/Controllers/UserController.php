@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Storage;
 
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 
 use App\Models\AuctionNotification;
 
@@ -154,5 +155,30 @@ class UserController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('home')->with('success', 'Your account was deleted (anonymized).');
+    }
+    
+    public function editPassword(User $user) {
+        if (auth()->id() !== $user->id) abort(403);
+
+        return view('pages.users.change-password', compact('user'));
+    }
+
+    public function updatePassword(Request $request, User $user) {
+        if (auth()->id() !== $user->id) abort(403);
+
+        $request->validate([
+            'current_password' => 'required',
+            'password' => 'required|min:8|confirmed',
+        ]);
+
+        if (!Hash::check($request->current_password, $user->password)) {
+            return back()->withErrors(['current_password' => 'The provided password does not match our records.']);
+        }
+
+        $user->update([
+            'password' => Hash::make($request->password)
+        ]);
+
+        return redirect()->route('users.show', $user->id)->with('status', 'Password updated successfully!');
     }
 }
