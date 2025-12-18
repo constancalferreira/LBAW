@@ -69,6 +69,8 @@ Route::middleware('auth')->controller(AuctionController::class)->group(function 
     Route::delete('/auctions/{auction}/unfollow', 'unfollow')->name('auctions.unfollow');
 });
 
+Route::middleware('auth')->post('/auctions/{auction}/report', [ReportController::class, 'store'])->name('reports.store');
+
 Route::get('/auctions/{auction}', [AuctionController::class, 'show'])
     ->where('auction', '[0-9]+')
     ->name('auctions.show');

@@ -135,6 +135,32 @@
             $hasReview = $existingReview !== null;
             @endphp
 
+                        {{-- Report --}}
+            @auth
+            @if(
+            $auction->user &&
+            $auction->user->id !== Auth::id()
+            )
+            @php
+            $alreadyReported = \App\Models\Report::where('id_creator', Auth::id())
+            ->where('id_auction', $auction->id)
+            ->exists();
+            @endphp
+
+            @if(!$alreadyReported)
+            <button
+                onclick="openReportModal()"
+                style="margin-top:15px;background:#dc3545;color:white;border:none;border-radius:5px;">
+                Report auction
+            </button>
+            @else
+            <p style="margin-top:15px;color:#999;font-size:14px;">
+                You already reported this auction.
+            </p>
+            @endif
+            @endif
+            @endauth
+
             {{-- Seller --}}
             <h3 style="margin-top:30px;">Seller</h3>
             @if($auction->user)
@@ -414,6 +440,53 @@
     window.auctionId = {{ $auction->id }};
 </script>
 
+
+{{-- Report modal --}}
+<div id="report-modal"
+     style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;
+            background:rgba(0,0,0,0.5);z-index:999;">
+
+    <div style="background:white;width:400px;max-width:90%;
+                margin:10% auto;padding:20px;border-radius:8px;">
+
+        <h3>Report auction</h3>
+
+        <form action="{{ route('reports.store', $auction->id) }}" method="POST">
+            @csrf
+
+            <textarea
+                name="reason"
+                required
+                rows="4"
+                placeholder="Describe the reason for your report..."
+                style="width:100%;padding:10px;margin-top:10px;"></textarea>
+
+            <div style="margin-top:15px;display:flex;gap:10px;justify-content:flex-end;">
+                <button type="button"
+                        onclick="closeReportModal()"
+                        style="background:#aaa;color:white;border:none;border-radius:4px;">
+                    Cancel
+                </button>
+
+                <button type="submit"
+                        style="background:#dc3545;color:white;border:none;border-radius:4px;">
+                    Submit report
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{{-- Report --}}
+<script>
+    function openReportModal() {
+        document.getElementById('report-modal').style.display = 'block';
+    }
+
+    function closeReportModal() {
+        document.getElementById('report-modal').style.display = 'none';
+    }
+</script>
 
 {{-- Carousel JS --}}
 <script>

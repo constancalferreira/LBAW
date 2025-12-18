@@ -6,6 +6,7 @@ use App\Models\Report;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use App\Models\Auction;
 
 class ReportController extends Controller
 {
@@ -84,11 +85,12 @@ class ReportController extends Controller
             'status' => 'required|string|max:50',
         ]);
 
-        $report->status = $request->input('status');
-        $report->id_analyser = Auth::guard('admin')->id();
-        $report->save();
+        $report->update([
+            'status' => $request->input('status'),
+            'id_analyser' => Auth::guard('admin')->id(),
+        ]);
 
-        return redirect()->back()->with('success', "Report atualizado para '{$report->status}'.");
+        return redirect()->back()->with('success', "Report updated to '{$report->status}'.");
     }
 
     /**
@@ -103,5 +105,40 @@ class ReportController extends Controller
         $report->delete();
 
         return redirect()->route('admin.reports.index')->with('success', "Report #{$report->id} eliminado.");
+    }
+
+    /**
+     * Adiciona um report
+     */
+    public function store(Request $request, Auction $auction)
+    {
+        $user = Auth::user();
+
+        // Dono não pode reportar
+        if ($auction->user_id === $user->id) {
+            return redirect()->back()->with('error', 'You cannot report your own auction.');
+        }
+
+        // Validação
+        $request->validate([
+            'reason' => 'required|string|min:5|max:100',
+        ]);
+
+        // Garantia extra (UX + backend)
+        $alreadyExists = Report::where('id_creator', $user->id)
+            ->where('id_auction', $auction->id)
+            ->exists();
+
+        if ($alreadyExists) {
+            return redirect()->back()->with('error', 'You already reported this auction.');
+        }
+
+        Report::create([
+            'reason'      => $request->reason,
+            'id_creator'  => $user->id,
+            'id_auction'  => $auction->id,
+        ]);
+
+        return redirect()->back()->with('success', 'Report submitted successfully.');
     }
 }
