@@ -20,21 +20,28 @@ class UserController extends Controller
             'reviewsReceived'
         ]);
 
-        // Get only the latest bid per auction
+        // Get only the latest bid per auction, excluding those where the user won (those go to purchases)
         $latestBids = $user->bids
-            ->sortByDesc('date')          
-            ->unique('id_auction')        
-            ->values();                  
-        
+            ->sortByDesc('date')
+            ->unique('id_auction')
+            ->filter(function ($bid) {
+                $auction = $bid->auction;
+                if (!$auction) return false;
+                $highestBidAmount = $auction->bids->max('amount');
+                // Exclude if auction is closed and this bid is the highest (i.e., user won)
+                return !($auction->status === 'Closed' && $bid->amount == $highestBidAmount);
+            })
+            ->values();
+
         $purchases = $user->bids->filter(function ($bid) {
             $auction = $bid->auction;
             if (!$auction) return false;
-                
+
             $highestBidAmount = $auction->bids->max('amount');
             return $auction->status === 'Closed' && $bid->amount == $highestBidAmount;
         })->sortByDesc('auction.end_date')->values();
 
-
+        
         return view('pages.users.show', compact('user', 'latestBids', 'purchases'));
     }
 

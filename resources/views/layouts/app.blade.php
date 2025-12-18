@@ -8,10 +8,12 @@
         <title>@yield('title', config('app.name', 'Laravel'))</title>
 
         <!-- Styles -->
+        <!--
         <link rel="stylesheet" href="{{ asset('css/milligram.css') }}">
         <link rel="stylesheet" href="{{ asset('css/app.css') }}">
         @stack('styles')
-
+        -->
+        
         <!-- Scripts -->
         @if(Auth::check())
             <script>
@@ -23,31 +25,38 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     </head>
-    <body class="min-h-screen flex flex-col">        
+    <body class="min-h-screen flex flex-col text-primary-darker">        
         <main class="flex-1">
-            <header>
-                <h1><a href="{{ route('auctions.index') }}">Bid n' Buy</a></h1>
-                <nav>
-                    @php
-                        $user = Auth::user() ?? Auth::guard('admin')->user();
-                    @endphp
+            <header class="bg-white shadow-sm">
+                <div class="max-w-[1200px] mx-auto px-4 py-3 flex items-center justify-between gap-4">
+                    {{-- Left: logo/title --}}
+                    <div class="flex items-center gap-3">
+                        <a href="{{ route('auctions.index') }}" class="flex items-center gap-3">
+                            <span class="text-xl font-bold text-primary-darker hover:text-primary">Bid n' Buy</span>
+                        </a>
+                    </div>
 
-                    @if(!$user)
-                        <a href="{{ route('login') }}">Login</a> |
-                        <a href="{{ route('register') }}">Register</a>
-                    @else
-                        @if(Auth::guard('admin')->check())
-                            <a href="{{ route('admin.show', ['admin' => $user->id]) }}" title="Admin profile">{{ $user->username ?? $user->name }}</a> |
-                            <a href="{{ route('logout') }}">Logout</a>
+                    {{-- Right: auth / user links --}}
+                    <div class="flex items-center gap-4">
+                        @php $user = Auth::user() ?? Auth::guard('admin')->user(); @endphp
+                        @if(!$user)
+                            <a href="{{ route('login') }}" class="text-sm text-primary-darker hover:text-primary">Login</a>
+                            <a href="{{ route('register') }}" class="text-sm text-white bg-primary hover:bg-primary-dark px-3 py-1 rounded">Register</a>
                         @else
-                            <a href="{{ route('users.notifications', $user->id) }}" class="font-semibold">🔔</a> |
-                            <a href="{{ route('users.show', $user->id) }}">
-                                {{ $user->username ?? $user->name }}
-                            </a> |
-                            <a href="{{ route('logout') }}">Logout</a>
+                            @if(Auth::guard('admin')->check())
+                                <a href="{{ route('admin.show', ['admin' => $user->id]) }}" title="Admin profile" class="text-sm text-primary-darker hover:text-primary">{{ $user->username ?? $user->name }}</a>
+                                <a href="{{ route('logout') }}" class="text-sm text-primary-darker hover:text-primary">Logout</a>
+                            @else
+                                <a href="{{ route('users.notifications', $user->id) }}" class="font-semibold">🔔</a> |
+                                <a href="{{ route('users.show', $user->id) }}" class="flex items-center gap-2">
+                                    <img src="{{ $user->getProfileImage() }}" alt="" class="w-8 h-8 rounded-full object-cover">
+                                    <span class="text-sm text-primary-darker hover:text-primary">{{ $user->username ?? $user->name }}</span>
+                                </a>
+                                <a href="{{ route('logout') }}" class="text-sm text-primary-darker hover:text-primary">Logout</a>
+                            @endif
                         @endif
-                    @endif
-                </nav>
+                    </div>
+                </div>
             </header>
 
             <section id="content">
@@ -55,22 +64,22 @@
             </section>
         </main>
 
-        <footer class="w-full bg-[#4d75ca] text-white py-8 mt-150">
+        <footer class="w-full bg-primary-light text-white py-8 mt-50 text-xs">
             <div class="max-w-[1200px] mx-auto flex flex-col md:flex-row justify-between items-start px-6 gap-8">
                 <div class="flex-1 mt-5">
-                    <h2 class="text-3xl font-bold">Bid 'n Buy</h2>
-                    <p class="text-xl opacity-90 mb-2">
+                    <h2 class="text-lg font-bold">Bid 'n Buy</h2>
+                    <p class="text-sm opacity-90 mb-2">
                         Auctions just got easier with Bid 'n Buy! Discover a wide range of items, place your bids, and win big. Join our community of bidders and sellers today!
                     </p>
                 </div>
                 <div class="flex-1 flex flex-col items-end mt-5">
-                    <div class="grid grid-cols-2 gap-4 w-full max-w-xl mb-7">
-                        <a href="#" class="bg-white/20 hover:bg-white/30 text-white text-center py-4 rounded transition block w-full font-semibold h-16">About Us</a>
-                        <a href="#" class="bg-white/20 hover:bg-white/30 text-white text-center py-4 rounded transition block w-full font-semibold h-16">Contacts</a>
-                        <a href="#" class="bg-white/20 hover:bg-white/30 text-white text-center py-4 rounded transition block w-full font-semibold h-16">Main Features</a>
-                        <a href="#" class="bg-white/20 hover:bg-white/30 text-white text-center py-4 rounded transition block w-full font-semibold h-16">Help</a>
+                    <div class="grid grid-cols-2 gap-3 w-full max-w-xs mb-7">
+                        <a href="#" class="bg-white/20 hover:bg-white/30 text-white text-center py-2 rounded transition block font-semibold h-10 text-xs">About Us</a>
+                        <a href="#" class="bg-white/20 hover:bg-white/30 text-white text-center py-2 rounded transition block font-semibold h-10 text-xs">Contacts</a>
+                        <a href="#" class="bg-white/20 hover:bg-white/30 text-white text-center py-2 rounded transition block font-semibold h-10 text-xs">Main Features</a>
+                        <a href="#" class="bg-white/20 hover:bg-white/30 text-white text-center py-2 rounded transition block font-semibold h-10 text-xs">Help</a>
                     </div>
-                    <p class="text-[1.2rem]"> &copy; {{ date('Y') }} Bid 'n Buy. All rights reserved.</p>
+                    <p class="text-xs"> &copy; {{ date('Y') }} Bid 'n Buy. All rights reserved.</p>
                 </div>
             </div>
 
