@@ -73,8 +73,6 @@
         <a href="#following" class="bg-gray-200 hover:bg-gray-300 text-primary-darker font-semibold py-2 px-4 rounded transition text-center">Following</a>        
         <button class="bg-primary hover:bg-primary-dark text-white font-semibold py-2 px-4 rounded transition">Add Credit</button>
         <a href="{{ route('auctions.create') }}" class="bg-orange-400 hover:bg-orange-500 text-white font-semibold py-2 px-4 rounded transition text-center">Start New Auction</a>
-        <a href="{{ route('users.password.edit', $user->id) }}" class="button bg-gray-600! hover:bg-gray-800!">Change Password</a>
-
     </div>
     @endif
 

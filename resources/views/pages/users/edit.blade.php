@@ -67,6 +67,7 @@
     </div>
 
     <button type="submit" class="w-full bg-primary hover:bg-primary-dark text-white font-semibold py-2 px-4 rounded transition">Update Profile</button>
+    <a href="{{ route('users.password.edit', $user->id) }}" class="w-full text-center bg-gray-600 hover:bg-gray-800 text-white font-semibold py-2 px-4 rounded transition">Change Password</a>
 </form>
 
 <div class="max-w-md w-full mx-auto mt-8 mb-12 bg-red-50 border-2 border-red-200 rounded-lg p-8 shadow-md px-8">
