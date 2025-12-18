@@ -49,6 +49,7 @@ Route::get('/users/{user}', [App\Http\Controllers\UserController::class, 'show']
 // Auctions (public view + authenticated actions)
 Route::controller(AuctionController::class)->group(function () {
     Route::get('/auctions/create', 'create')->name('auctions.create')->middleware('auth'); 
+    Route::get('/auctions/search', 'search')->name('auctions.search');
     Route::get('/auctions', 'index')->name('auctions.index');
     Route::get('/auctions/{auction}', 'show')->name('auctions.show');
 });
