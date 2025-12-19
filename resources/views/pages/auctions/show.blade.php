@@ -221,7 +221,7 @@
                         <a href="{{ route('users.show', $auction->user->id) }}" class="text-lg font-semibold hover:underline text-gray-900">
                             {{ $auction->user->username ?? $auction->user->name }}
                         </a>
-                        <p class="text-sm text-gray-500 mt-1">Seller since {{ optional($auction->user->created_at)->format('M Y') ?? '—' }}</p>
+                        <p class="text-sm text-gray-500 mt-1">Seller since {{ optional($auction->user->creation_date)->format('M Y') ?? '—' }}</p>
                     </div>
                     @auth
                     @if($auction->user->id != Auth::user()->id)
