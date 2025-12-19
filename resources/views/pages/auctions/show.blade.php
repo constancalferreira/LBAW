@@ -238,6 +238,17 @@
                                 </a>
                                 <p class="text-sm text-gray-500 mt-1">Seller since
                                     {{ optional($auction->user->creation_date)->format('M Y') ?? '—' }}</p>
+                                <strong>Rating:</strong>
+                                @if($auction->user->rating==0)
+                                    Null
+                                @else
+                                <span style="color:#ffcc00; font-size:18px;">
+                                    {{ str_repeat('★', $auction->user->rating) }}
+                                </span>
+                                <span style="color:#ccc; font-size:18px;">
+                                    {{ str_repeat('★', 5 - $auction->user->rating) }}
+                                </span>
+                                @endif
                             </div>
                             @auth
                                 @php
