@@ -4,7 +4,13 @@
     $status = $bid->auction->status;
     $isClosed = $status === 'Closed';
     $isCanceled = $status === 'Canceled';
-    $isDeletedBidder = isset($bid->user) && ($bid->user->status ?? null) === 'Deleted';
+    $canReview = $isHighest && $isClosed;
+    $existingReview = $canReview
+        ? \App\Models\Review::where('id_sender', $user->id)
+            ->where('id_auction', $bid->auction->id)
+            ->first()
+        : null;
+    $hasReview = $existingReview !== null;
 
     $now = now();
     $end = \Carbon\Carbon::parse($bid->auction->end_date);
@@ -18,7 +24,7 @@
     } elseif ($isHighest && $isClosed) {
         $cardClass = 'border-yellow-400 bg-yellow-50';
         $buttonClass = 'bg-yellow-400 text-white hover:bg-yellow-500';
-        $buttonText = 'You won!';
+        $buttonText = $hasReview ? 'Edit Review' : 'Review';
     } elseif (!$isHighest && $isClosed) {
         $cardClass = 'border-gray-400 bg-gray-100 text-gray-400';
         $buttonClass = 'bg-gray-400 text-white hover:bg-gray-500';
@@ -49,8 +55,188 @@
     </ul>
     
     <div class="flex mt-1">
-        <a href="{{ route('auctions.show', $bid->auction->id) }}" class="w-full px-2 py-1 rounded font-semibold shadow text-center text-xs transition {{ $buttonClass }}">
+        @if($canReview)
+        <button
+            onclick="openReviewModal({{ $bid->auction->id }})"
+            class="w-full px-2 py-1 rounded font-semibold shadow text-center text-xs transition bg-indigo-600 text-white hover:bg-indigo-700">
             {{ $buttonText }}
-        </a>
+        </button>
+        @else
+            <a href="{{ route('auctions.show', $bid->auction->id) }}"
+                class="w-full px-2 py-1 rounded font-semibold shadow text-center text-xs transition {{ $buttonClass }}">
+                {{ $buttonText }}
+            </a>
+        @endif
     </div>
 </article>
+
+{{-- REVIEW MODAL --}}
+<div
+    id="review-modal-{{ $bid->auction->id }}"
+    class="hidden fixed inset-0 z-50 flex items-start justify-center bg-black/60 p-4 pt-24">
+
+    <div class="bg-white w-full max-w-md rounded-xl shadow-lg p-5">
+        <h3 class="text-lg font-semibold mb-4">
+            {{ $hasReview ? 'Edit your review' : 'Leave a review' }}
+        </h3>
+
+        <form
+            action="{{ $hasReview
+                ? route('reviews.update', $existingReview->id)
+                : route('reviews.store', $bid->auction->id) }}"
+            method="POST"
+            class="space-y-3">
+
+            @csrf
+            @if($hasReview) @method('PATCH') @endif
+
+            <input
+                type="text"
+                name="title"
+                required
+                placeholder="Title"
+                value="{{ $hasReview ? $existingReview->title : '' }}"
+                class="w-full border border-gray-200 rounded p-2">
+
+            {{-- Stars --}}
+<div class="flex items-center gap-2">
+    <div id="stars-{{ $bid->auction->id }}" class="flex gap-1 text-2xl">
+        @for($i = 1; $i <= 5; $i++)
+            <button type="button" class="star-btn" data-value="{{ $i }}" aria-label="Rate {{ $i }}">
+                <svg class="w-6 h-6 transition-colors duration-200" viewBox="0 0 24 24" fill="{{ $hasReview && $i <= $existingReview->rating ? '#f6c14b' : 'none' }}" stroke="{{ $hasReview && $i <= $existingReview->rating ? '#f6c14b' : '#cbd5e1' }}" stroke-width="1.5">
+                    <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+                </svg>
+            </button>
+        @endfor
+    </div>
+    <input
+        type="number"
+        id="rating-input-{{ $bid->auction->id }}"
+        name="rating"
+        value="{{ $hasReview ? $existingReview->rating : 0 }}"
+        min="1"
+        max="5"
+        class="sr-only"
+        required>
+</div>
+
+            <textarea
+                name="comment"
+                rows="4"
+                placeholder="Comment (optional)"
+                class="w-full border border-gray-200 rounded p-2 resize-y">{{ $hasReview ? $existingReview->comment : '' }}</textarea>
+
+            <div class="flex justify-end gap-2 pt-3">
+                <button
+                    type="button"
+                    onclick="closeReviewModal({{ $bid->auction->id }})"
+                    class="px-4 py-2 rounded bg-gray-300 hover:bg-gray-400">
+                    Cancel
+                </button>
+
+                <button
+                    type="submit"
+                    class="px-4 py-2 rounded bg-green-600 text-white hover:bg-green-700">
+                    Save
+                </button>
+            </div>
+        </form>
+
+        @if($hasReview)
+            <form
+                action="{{ route('reviews.destroy', $existingReview->id) }}"
+                method="POST"
+                class="mt-3 text-right">
+                @csrf @method('DELETE')
+                <button class="text-sm text-rose-600 hover:underline">
+                    Delete review
+                </button>
+            </form>
+        @endif
+    </div>
+</div>
+
+<script>
+    window.openReviewModal = function (auctionId) {
+        document.getElementById(`review-modal-${auctionId}`).classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    }
+
+    window.closeReviewModal = function (auctionId) {
+        document.getElementById(`review-modal-${auctionId}`).classList.add('hidden');
+        document.body.style.overflow = 'auto';
+    }
+
+    window.setRating = function (auctionId, value) {
+        document.getElementById(`rating-input-${auctionId}`).value = value;
+    }
+</script>
+
+<script>
+    function initStars(auctionId) {
+        const starsContainer = document.getElementById(`stars-${auctionId}`);
+        const ratingInput = document.getElementById(`rating-input-${auctionId}`);
+        const stars = starsContainer.querySelectorAll('button.star-btn');
+
+        stars.forEach(star => {
+            star.addEventListener('click', () => {
+                const value = parseInt(star.dataset.value);
+                ratingInput.value = value;
+
+                stars.forEach(s => {
+                    const svg = s.querySelector('svg');
+                    if (parseInt(s.dataset.value) <= value) {
+                        svg.setAttribute('fill', '#f6c14b');
+                        svg.setAttribute('stroke', '#f6c14b');
+                        svg.classList.add('scale-110'); // pequena animação
+                        setTimeout(() => svg.classList.remove('scale-110'), 150);
+                    } else {
+                        svg.setAttribute('fill', 'none');
+                        svg.setAttribute('stroke', '#cbd5e1');
+                    }
+                });
+            });
+
+            // Hover effect
+            star.addEventListener('mouseenter', () => {
+                const hoverValue = parseInt(star.dataset.value);
+                stars.forEach(s => {
+                    const svg = s.querySelector('svg');
+                    if (parseInt(s.dataset.value) <= hoverValue) {
+                        svg.setAttribute('fill', '#f6c14b');
+                        svg.setAttribute('stroke', '#f6c14b');
+                    } else {
+                        svg.setAttribute('fill', 'none');
+                        svg.setAttribute('stroke', '#cbd5e1');
+                    }
+                });
+            });
+
+            star.addEventListener('mouseleave', () => {
+                const currentValue = parseInt(ratingInput.value);
+                stars.forEach(s => {
+                    const svg = s.querySelector('svg');
+                    if (parseInt(s.dataset.value) <= currentValue) {
+                        svg.setAttribute('fill', '#f6c14b');
+                        svg.setAttribute('stroke', '#f6c14b');
+                    } else {
+                        svg.setAttribute('fill', 'none');
+                        svg.setAttribute('stroke', '#cbd5e1');
+                    }
+                });
+            });
+        });
+    }
+
+    // Inicializa para cada modal (chame isto depois de abrir o modal)
+    window.openReviewModal = function (auctionId) {
+        document.getElementById(`review-modal-${auctionId}`).classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+        initStars(auctionId); // ativa animação das estrelas
+    }
+
+    window.closeReviewModal = function (auctionId) {
+        document.getElementById(`review-modal-${auctionId}`).classList.add('hidden');
+        document.body.style.overflow = 'auto';
+    }
+</script>

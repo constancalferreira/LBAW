@@ -314,7 +314,6 @@ class AuctionController extends Controller
                 ->first();
         }
         $allReviews = Review::where('id_receiver', $auction->user->id)
-            ->where('id_auction', $auction->id)
             ->with('sender')
             ->get();
         $latestReviews = $allReviews->take(2);

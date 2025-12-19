@@ -189,22 +189,22 @@
             {{-- ATTRIBUTES --}}
             <div class="bg-white p-5 rounded-lg shadow-sm">
                 <h3 class="text-lg font-semibold mb-3">Details</h3>
-                    @if(optional($auction->item)->attributes && collect($auction->item->attributes)->count() > 0)
-                    <dl class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                        @foreach(collect($auction->item->attributes) as $attr)
-                            <div class="border border-gray-100 rounded-lg p-4 flex flex-col">
-                                <dt class="text-sm font-medium text-gray-500 mb-1 break-words">
-                                    {{ $attr->title }}
-                                </dt>
-                                <dd class="text-gray-800 break-words">
-                                    {{ $attr->description }}
-                                </dd>
-                            </div>
-                        @endforeach
-                    </dl>
-                    @else
-                        <p class="text-gray-400">No attributes available.</p>
-                    @endif
+                @if(optional($auction->item)->attributes && collect($auction->item->attributes)->count() > 0)
+                <dl class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                    @foreach(collect($auction->item->attributes) as $attr)
+                    <div class="border border-gray-100 rounded-lg p-4 flex flex-col">
+                        <dt class="text-sm font-medium text-gray-500 mb-1 break-words">
+                            {{ $attr->title }}
+                        </dt>
+                        <dd class="text-gray-800 break-words">
+                            {{ $attr->description }}
+                        </dd>
+                    </div>
+                    @endforeach
+                </dl>
+                @else
+                <p class="text-gray-400">No attributes available.</p>
+                @endif
             </div>
 
             @php
@@ -224,7 +224,14 @@
                         <p class="text-sm text-gray-500 mt-1">Seller since {{ optional($auction->user->creation_date)->format('M Y') ?? '—' }}</p>
                     </div>
                     @auth
-                    @if($auction->user->id != Auth::user()->id)
+                    @php
+                    $status = $auction->status;
+                    $highestBid = $auction->lastBid()?->amount ?? $auction->start_price;
+                    $notOwner = $auction->user->id != Auth::user()->id;
+                    $isClosed = $status === 'Closed';
+                    $canReview = $highestBid && $isClosed && $notOwner;
+                    @endphp
+                    @if($canReview)
                     <button onclick="document.getElementById('review-box').classList.toggle('hidden')" class="ml-auto bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 rounded-md text-sm"> {{ $hasReview ? 'Edit Review' : 'Review' }} </button>
                     @endif
                     @endauth
@@ -267,45 +274,62 @@
             </div>
 
             {{-- LATEST REVIEWS (accordion) --}}
-            <div class="bg-white p-5 rounded-lg shadow-sm">
+            <div class="bg-white p-5 rounded-xl shadow-sm">
                 <div class="flex items-center justify-between">
                     <h3 class="text-lg font-semibold">Reviews</h3>
+
                     @if($allReviews->count() > 2)
-                    <button id="toggle-reviews" class="text-sm text-indigo-600">Show All</button>
+                    <button
+                        id="toggle-reviews"
+                        class="text-sm font-medium text-indigo-600 hover:underline"
+                        onclick="toggleReviews()">
+                        Show all
+                    </button>
                     @endif
                 </div>
 
-                <div id="latest-reviews" class="mt-4 space-y-3">
-                    @foreach($latestReviews as $review)
-                    <div class="p-3 border border-gray-100 rounded">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <h4 class="font-medium">{{ $review->title }}</h4>
-                                <a href="{{ route('users.show', $review->sender->id) }}" class="text-sm text-gray-500 hover:underline">{{ $review->sender->username ?? $review->sender->name }}</a>
-                            </div>
-                            <div class="text-yellow-400">
-                                @for($i=1;$i<=5;$i++)<span>{{ $i <= $review->rating ? '★' : '☆' }}</span>@endfor
-                            </div>
-                        </div>
-                        <p class="mt-2 text-gray-700">{{ $review->comment }}</p>
-                    </div>
-                    @endforeach
-                </div>
+                <div id="reviews-list" class="mt-4 space-y-4">
+                    @foreach($allReviews as $index => $review)
+                    <article
+                        class="p-4 border border-gray-100 rounded-lg bg-gray-50
+                       {{ $index >= 2 ? 'hidden extra-review' : '' }}">
 
-                <div id="all-reviews" class="hidden mt-4 space-y-3">
-                    @foreach($allReviews as $review)
-                    <div class="p-3 border border-gray-100 rounded">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <h4 class="font-medium">{{ $review->title }}</h4>
-                                <a href="{{ route('users.show', $review->sender->id) }}" class="text-sm text-gray-500 hover:underline">{{ $review->sender->username ?? $review->sender->name }}</a>
-                            </div>
-                            <div class="text-yellow-400">
-                                @for($i=1;$i<=5;$i++)<span>{{ $i <= $review->rating ? '★' : '☆' }}</span>@endfor
-                            </div>
+                        {{-- Stars --}}
+                        <div class="flex items-center text-yellow-400 mb-1">
+                            @for($i = 1; $i <= 5; $i++)
+                                <span class="text-lg">
+                                {{ $i <= $review->rating ? '★' : '☆' }}
+                                </span>
+                                @endfor
                         </div>
-                        <p class="mt-2 text-gray-700">{{ $review->comment }}</p>
-                    </div>
+
+                        {{-- Title --}}
+                        <h4 class="font-semibold text-gray-800 leading-tight">
+                            {{ $review->title }}
+                        </h4>
+
+                        {{-- Comment --}}
+                        @if($review->comment)
+                        <p class="mt-2 text-gray-700 text-sm leading-relaxed">
+                            {{ $review->comment }}
+                        </p>
+                        @endif
+
+                        {{-- Meta --}}
+                        <div class="mt-3 text-xs text-gray-500 flex flex-wrap gap-x-1">
+                            <span>By</span>
+                            <a href="{{ route('users.show', $review->sender->id) }}"
+                                class="hover:underline font-medium">
+                                {{ $review->sender->username ?? $review->sender->name }}
+                            </a>
+                            <span>·</span>
+                            <span>On</span>
+                            <a href="{{ route('auctions.show', $review->auction->id) }}"
+                                class="hover:underline">
+                                {{ $review->auction->title }}
+                            </a>
+                        </div>
+                    </article>
                     @endforeach
                 </div>
             </div>
@@ -344,9 +368,9 @@
                 </div>
 
                 {{-- BID FORM --}}
-                @php 
-                    $userIsWinning = Auth::check() && $auction->lastBid() && $auction->lastBid()->id_user === Auth::id();
-                    $currentBid = $auction->lastBid()?->amount ?? $auction->start_price;
+                @php
+                $userIsWinning = Auth::check() && $auction->lastBid() && $auction->lastBid()->id_user === Auth::id();
+                $currentBid = $auction->lastBid()?->amount ?? $auction->start_price;
                 @endphp
                 <form action="{{ route('auctions.bid', $auction) }}" method="POST" class="mt-4 space-y-3">
                     @csrf
@@ -613,6 +637,21 @@
         update();
         setInterval(update, 1000);
     })();
+</script>
+
+{{-- Reviews --}}
+<script>
+    function toggleReviews() {
+        const hidden = document.querySelectorAll('.extra-review');
+        const button = document.getElementById('toggle-reviews');
+
+        hidden.forEach(el => el.classList.toggle('hidden'));
+
+        button.textContent =
+            button.textContent === 'Show all'
+                ? 'Show less'
+                : 'Show all';
+    }
 </script>
 
 @endsection
