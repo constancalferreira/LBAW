@@ -69,17 +69,17 @@
                 $admin = Auth::guard('admin')->user();
                 $isEditable = $auction->end_date > now();
                 $noBids = !$auction->lastBid();
+                $open = $auction->status != 'Closed';
                 @endphp
 
-                @if(($isOwner && $noBids && $isEditable) || $admin)
+                @if((($isOwner && $noBids) || $admin) && $isEditable && $open)
                 <div class="flex flex-wrap gap-2">
                     <a href="{{ route($base.'.edit', $auction->id) }}" class="inline-block">
                         <button class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 rounded-md shadow-sm text-sm transition">
                             Edit
                         </button>
                     </a>
-
-                    @if($auction->bids()->count() == 0)
+                    @if($noBids)
                     <form action="{{ route($base.'.change', $auction->id) }}" method="POST" onsubmit="return confirm('{{ $auction->status == 'Open' ? 'Are you sure you want to temporarily close this auction?' : 'Are you sure you want to reopen your auction?' }}');" class="inline">
                         @csrf @method('PATCH')
                         <button class="bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-2 rounded-md text-sm shadow-sm transition">

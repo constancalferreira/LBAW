@@ -115,7 +115,7 @@ Route::get('/notifications/past', [UserController::class, 'pastNotifications'])-
 Route::post('/notifications/{notification}/mark-unread', [UserController::class, 'markNotificationUnread'])->name('notifications.markUnread');
 
 
-// Admin routes for managing auctions
+// Admin routes
 Route::middleware('auth:admin')->prefix('admin')->group(function () {
     Route::get('panel', [AdminController::class, 'showPanel'])->name('admin.panel');
     Route::get('users/create', [AdminController::class, 'createUserForm'])->name('admin.users.create');
@@ -128,6 +128,7 @@ Route::middleware('auth:admin')->prefix('admin')->group(function () {
     
     Route::get('dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
 
+    Route::get('auctions', [AuctionController::class, 'adminIndex'])->name('admin.auctions.index');
     Route::get('auctions/{auction}/edit', [AuctionController::class, 'edit'])->name('admin.auctions.edit');
     Route::patch('auctions/{auction}', [AuctionController::class, 'update'])->name('admin.auctions.update');
     Route::patch('auctions/{auction}/change', [AuctionController::class, 'change'])->name('admin.auctions.change');

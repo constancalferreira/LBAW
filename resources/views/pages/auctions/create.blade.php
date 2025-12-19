@@ -10,6 +10,17 @@
         <form method="POST" action="{{ route('auctions.store') }}" enctype="multipart/form-data" class="flex flex-col gap-6">
             @csrf
 
+            @if($errors->any())
+                <div class="mb-4 p-4 bg-red-50 border border-red-200 text-red-700 rounded">
+                    <strong>Oops! There were some problems with your input:</strong>
+                    <ul class="mt-2 list-disc list-inside">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
             {{-- Auction Details --}}
             <div>
                 <h2 class="text-xl font-bold text-primary mb-4 pb-2 border-b border-gray-300">Auction Details</h2>
@@ -160,11 +171,13 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
+        const minDate = new Date();
+        minDate.setMinutes(minDate.getMinutes() + 5);
         flatpickr("#auction_range", {
             mode: "range",
             enableTime: true,
             dateFormat: "Y-m-d H:i",
-            minDate: "today",
+            minDate: minDate,
             onClose: function(selectedDates) {
                 if (selectedDates.length === 2) {
                     const start = selectedDates[0];

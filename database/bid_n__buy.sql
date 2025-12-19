@@ -489,7 +489,7 @@ END;
 $$;
 
 CREATE TRIGGER auction_start_date_before_ins_up
-BEFORE INSERT OR UPDATE ON auction
+BEFORE INSERT ON auction
 FOR EACH ROW EXECUTE FUNCTION trg_auction_start_date_check();
 
 
