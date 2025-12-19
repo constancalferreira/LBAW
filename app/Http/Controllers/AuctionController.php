@@ -170,7 +170,7 @@ class AuctionController extends Controller
 
         // Condition filter
         if ($conditions = $request->input('condition')) {
-            $query->whereHas('item', function($q) use ($conditions) {
+            $query->whereHas('item', function ($q) use ($conditions) {
                 $q->whereIn('condition', $conditions);
             });
         }
@@ -538,7 +538,20 @@ class AuctionController extends Controller
         $user = auth()->user();
 
         $request->validate([
-            'amount' => 'required|numeric|min:' . (($auction->lastBid()?->amount ?? $auction->start_price) + 1),
+            'amount' => [
+                'required',
+                'numeric',
+                function ($attribute, $value, $fail) use ($auction) {
+                    $min = ($auction->lastBid()?->amount ?? $auction->start_price) + 0.01;
+                    $max = $auction->max_price ?? PHP_INT_MAX;
+                    if ($value < $min) {
+                        $fail('Bid too low. Minimum allowed: ' . number_format($min, 2));
+                    }
+                    if ($value > $max) {
+                        $fail('Bid too high. Maximum allowed: ' . number_format($max, 2));
+                    }
+                }
+            ]
         ]);
 
         $bid = new Bid([
