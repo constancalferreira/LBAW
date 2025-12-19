@@ -67,9 +67,11 @@
                 $isOwner = $user && $auction->user && $auction->user->id === $user->id;
                 $base = $isOwner ? 'auctions' : 'admin.auctions';
                 $admin = Auth::guard('admin')->user();
+                $isEditable = $auction->end_date > now();
+                $noBids = !$auction->lastBid();
                 @endphp
 
-                @if($isOwner || $admin)
+                @if(($isOwner && $noBids && $isEditable) || $admin)
                 <div class="flex flex-wrap gap-2">
                     <a href="{{ route($base.'.edit', $auction->id) }}" class="inline-block">
                         <button class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 rounded-md shadow-sm text-sm transition">

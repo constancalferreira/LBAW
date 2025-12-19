@@ -8,18 +8,30 @@
     $admin = Auth::guard('admin')->user();
 @endphp
 
-<section class="page-title">
-    <h1>Admin Dashboard</h1>
+<section class="text-center my-8">
+    <h1 class="text-3xl font-bold text-gray-800">Admin Dashboard</h1>
 </section>
 
-<div class="admin-dashboard" style="max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #ccc;">
+<div class="max-w-lg mx-auto p-6 bg-white shadow-md rounded-lg border border-gray-200">
 
-    <div style="display: flex; flex-direction: column; gap: 1rem;">
-        <a class="button" href="{{ route('auctions.index') }}" style="background-color: #1e40af;">Manage Auctions</a>
-        <a class="button" href="{{ route('admin.panel') }}" style="background-color: #2563eb;">Manage Users</a>
-        <a class="button" href="{{ route('admin.reports.index') }}" style="background-color: #3b82f6;">See Reports</a>
+    <div class="flex flex-col gap-4">
+        <a href="{{ route('auctions.index') }}" 
+           class="w-full text-white bg-blue-700 hover:bg-blue-800 font-semibold py-3 px-4 rounded text-center transition">
+           Manage Auctions
+        </a>
+        <a href="{{ route('admin.panel') }}" 
+           class="w-full text-white bg-indigo-600 hover:bg-indigo-700 font-semibold py-3 px-4 rounded text-center transition">
+           Manage Users
+        </a>
+        <a href="{{ route('admin.reports.index') }}" 
+           class="w-full text-white bg-blue-500 hover:bg-blue-600 font-semibold py-3 px-4 rounded text-center transition">
+           See Reports
+        </a>
         @if($admin->role == 'SuperAdmin')
-        <a class="button" href="{{ route('admin.show', ['admin' => Auth::guard('admin')->id()]) }}" style="background-color: #0f172a;">Manage Administrators</a>
+        <a href="{{ route('admin.show', ['admin' => Auth::guard('admin')->id()]) }}" 
+           class="w-full text-white bg-gray-900 hover:bg-gray-800 font-semibold py-3 px-4 rounded text-center transition">
+           Manage Administrators
+        </a>
         @endif
     </div>
 </div>

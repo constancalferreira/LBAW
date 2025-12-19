@@ -4,43 +4,46 @@
 
 @section('content')
 @php
-$admin = Auth::guard('admin')->user();
+    $admin = Auth::guard('admin')->user();
 @endphp
 
-<section class="page-title">
-    <h1>Reports</h1>
+<section class="text-center my-8">
+    <h1 class="text-3xl font-bold text-gray-800">Reports</h1>
 </section>
 
-<div class="admin-dashboard" style="padding: 20px;">
+<div class="max-w-6xl mx-auto p-4 space-y-6">
 
-    <form method="GET" action="{{ route('admin.reports.index') }}" style="display:flex; gap: 8px; margin-bottom: 1rem; align-items:center;">
+    <!-- Search / Filter Form -->
+    <form method="GET" action="{{ route('admin.reports.index') }}" class="flex flex-col sm:flex-row gap-4 items-center">
         <input
             type="text"
             name="query"
-            placeholder="Search here..."
-            value="{{ old('query', $query ?? '') }}"/>
+            placeholder="Search reports..."
+            value="{{ old('query', $query ?? '') }}"
+            class="flex-1 p-3 border border-gray-300 rounded shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
 
-        <select name="status" style="padding:8px; width: 120px">
+        <select name="status" class="p-3 border border-gray-300 rounded shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-40">
             <option value="all" {{ (isset($status) && $status === 'all') ? 'selected' : '' }}>All</option>
             <option value="Pending" {{ (isset($status) && $status === 'Pending') ? 'selected' : '' }}>Pending</option>
             <option value="Resolved" {{ (isset($status) && $status === 'Resolved') ? 'selected' : '' }}>Resolved</option>
             <option value="Dismissed" {{ (isset($status) && $status === 'Dismissed') ? 'selected' : '' }}>Dismissed</option>
         </select>
 
-        <button type="submit">Search</button>
+        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded shadow transition">Search</button>
     </form>
 
-    <section id="reports">
+    <!-- Reports Grid -->
+    <section id="reports" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         @forelse ($reports as $report)
-        @include('partials.report', ['report' => $report])
+            @include('partials.report', ['report' => $report])
         @empty
-        <div>
-            No reports to show.
-        </div>
+            <div class="text-center text-gray-500 col-span-full p-6 border rounded">No reports to show.</div>
         @endforelse
     </section>
 
-    <div style="margin-top: 1rem;">
+    <!-- Pagination -->
+    <div class="mt-4">
         {{ $reports->links() }}
     </div>
 </div>

@@ -1,5 +1,5 @@
 @extends('layouts.app')
-
+ 
 @section('title', 'Start New Auction')
 
 @section('content')
