@@ -20,20 +20,40 @@ class BidPolicy
     public function create(User $user, Bid $bid)
     {
         $auction = $bid->auction;
+        $amount = $bid->amount;
 
+        // Verifica se o usuário é o dono do leilão
         if ($auction->id_user === $user->id) {
             return Response::deny('As the owner of the auction you cannot bid on it.');
         }
 
-        if($auction->lastBid() && $auction->lastBid()->id_user === $user->id){
-            return Response::deny('You just placed a bid. For now you are winning.');
+        // Verifica se o leilão está aberto
+        if ($auction->status !== 'Open') {
+            return Response::deny('The auction is not open.');
         }
 
-        if($auction->status !== 'Open'){
-            return Response::deny('The auction is not open.');
+        // Verifica se o valor do lance é válido
+        $currentBid = $auction->lastBid()?->amount ?? $auction->start_price;
+        $maxBid = $auction->max_price ?? PHP_INT_MAX; // opcional, se houver limite máximo
+
+        // Se for maximum bid
+        if ((float)$amount === (float)$maxBid) {
+            return Response::allow();
+        }
+
+        if ($amount <= $currentBid) {
+            return Response::deny('Bid too low. Minimum allowed: ' . ($currentBid + 1));
+        }
+
+        if ($amount > $maxBid) {
+            return Response::deny('Bid too high. Maximum allowed: ' . $maxBid);
+        }
+
+        // Verifica se o usuário já a ganhar
+        if ($auction->lastBid() && $auction->lastBid()->id_user === $user->id) {
+            return Response::deny('You just placed a bid. For now you are winning.');
         }
 
         return Response::allow();
     }
-
 }

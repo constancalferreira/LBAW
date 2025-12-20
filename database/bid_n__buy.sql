@@ -489,7 +489,7 @@ END;
 $$;
 
 CREATE TRIGGER auction_start_date_before_ins_up
-BEFORE INSERT OR UPDATE ON auction
+BEFORE INSERT ON auction
 FOR EACH ROW EXECUTE FUNCTION trg_auction_start_date_check();
 
 
@@ -612,6 +612,7 @@ CREATE OR REPLACE FUNCTION trg_prevent_duplicate_highest_bid()
 RETURNS TRIGGER AS $$
 DECLARE
     top_bidder INT;
+    auction_max_price NUMERIC;
 BEGIN
     SELECT id_user INTO top_bidder
     FROM bid
@@ -619,7 +620,11 @@ BEGIN
     ORDER BY amount DESC, date ASC
     LIMIT 1;
 
-    IF top_bidder = NEW.id_user THEN
+    SELECT max_price INTO auction_max_price
+    FROM auction
+    WHERE id = NEW.id_auction;
+
+    IF top_bidder = NEW.id_user AND (auction_max_price IS NULL OR NEW.amount < auction_max_price) THEN
         RAISE EXCEPTION 'User already has the highest bid';
     END IF;
     RETURN NEW;

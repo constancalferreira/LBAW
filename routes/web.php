@@ -104,10 +104,13 @@ Route::middleware('auth')->group(function () {
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
+    Route::get('/users/{user}/bids', [UserController::class, 'showBiddingHistory'])->name('users.bids');
     Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
     Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
     Route::get('/users/{user}/password', [UserController::class, 'editPassword'])->name('users.password.edit');
     Route::put('/users/{user}/password', [UserController::class, 'updatePassword'])->name('users.password.update');
+    Route::get('/users/{user}/credit', [UserController::class, 'showCreditPage'])->name('users.credit.show');
+    Route::post('/users/{user}/credit', [UserController::class, 'addCredit'])->name('users.credit.add');
 });
 
 
@@ -124,7 +127,7 @@ Route::get('/notifications/past', [UserController::class, 'pastNotifications'])-
 Route::post('/notifications/{notification}/mark-unread', [UserController::class, 'markNotificationUnread'])->name('notifications.markUnread');
 
 
-// Admin routes for managing auctions
+// Admin routes
 Route::middleware('auth:admin')->prefix('admin')->group(function () {
     Route::get('panel', [AdminController::class, 'showPanel'])->name('admin.panel');
     Route::get('users/create', [AdminController::class, 'createUserForm'])->name('admin.users.create');
@@ -137,6 +140,7 @@ Route::middleware('auth:admin')->prefix('admin')->group(function () {
     
     Route::get('dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
 
+    Route::get('auctions', [AuctionController::class, 'adminIndex'])->name('admin.auctions.index');
     Route::get('auctions/{auction}/edit', [AuctionController::class, 'edit'])->name('admin.auctions.edit');
     Route::patch('auctions/{auction}', [AuctionController::class, 'update'])->name('admin.auctions.update');
     Route::patch('auctions/{auction}/change', [AuctionController::class, 'change'])->name('admin.auctions.change');

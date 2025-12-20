@@ -71,7 +71,7 @@
         <a href="#myauctions" class="bg-gray-200 hover:bg-gray-300 text-primary-darker font-semibold py-2 px-4 rounded transition text-center">My Auctions</a> 
         <a href="#mypurchases" class="bg-gray-200 hover:bg-gray-300 text-primary-darker font-semibold py-2 px-4 rounded transition text-center">My Purchases</a>     
         <a href="#following" class="bg-gray-200 hover:bg-gray-300 text-primary-darker font-semibold py-2 px-4 rounded transition text-center">Following</a>        
-        <button class="bg-primary hover:bg-primary-dark text-white font-semibold py-2 px-4 rounded transition">Add Credit</button>
+        <a href="{{ route('users.credit.show', ['user' => $user->id]) }}" class="bg-primary hover:bg-primary-dark text-white font-semibold py-2 px-4 rounded transition text-center">Add Credit</a>
         <a href="{{ route('auctions.create') }}" class="bg-orange-400 hover:bg-orange-500 text-white font-semibold py-2 px-4 rounded transition text-center">Start New Auction</a>
     </div>
     @endif
@@ -82,7 +82,10 @@
     <!-- if i am seeing my profile... -->
     @if(auth()->check() && auth()->id() === $user->id)
         <hr class="my-8">
-        <h2 class="text-2xl font-bold mb-4">My Bids</h2>
+        <div class="flex items-center justify-between mb-4 max-w-[1200px] mx-auto">
+            <h2 class="text-2xl font-bold mb-0">My Bids</h2>
+            <a href="{{ route('users.bids', $user) }}" class="text-primary hover:text-primary-dark underline font-semibold">View My Bidding History</a>
+        </div>
         <section id="mybids" class="flex flex-wrap justify-start gap-4 mx-auto max-w-[1200px] mb-8">
             @forelse($latestBids as $bid)
                 @include('partials.userbid', ['bid' => $bid])
