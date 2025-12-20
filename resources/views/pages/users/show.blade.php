@@ -44,11 +44,11 @@
 
         <!-- ROW 2 -->
         <div id="user-reviews" class="">
-            <h4 class="text-lg font-semibold mb-1">What do people think of me...</h4>
+            <h4 class="text-lg font-semibold mb-1">What others think of me...</h4>
             <div class="mb-0">
                 <strong>Rating:</strong>
                 @if($user->rating==0)
-                    Null
+                    No ratings yet
                 @else
                 <span style="color:#ffcc00; font-size:18px;">
                     {{ str_repeat('★', $user->rating) }}
@@ -81,7 +81,7 @@
 <section id="user-things" class="max-w-[1200px] w-full mx-auto px-4">
     <!-- if i am seeing my profile... -->
     @if(auth()->check() && auth()->id() === $user->id)
-        <hr class="my-8">
+        <hr id="mybids" class="my-8">
         <div class="mb-6">
             <div class="flex flex-wrap items-end gap-7 mb-4">
                 <h2 class="text-2xl font-bold">My Bids</h2>
@@ -109,7 +109,7 @@
             </div>
         </div>
         
-        <section id="mybids" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-5 gap-4 mx-auto max-w-[1200px] mb-8">
+        <section class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-5 gap-4 mx-auto max-w-[1200px] mb-8">
             @forelse($latestBids as $bid)
                 @include('partials.userbid', ['bid' => $bid])
             @empty
@@ -122,18 +122,22 @@
                 </a>
             </div>
         </section>
-        <hr class="my-8">
+
+
+        <hr id="myauctions" class="my-8">
         <h2 class="text-2xl font-bold mb-4">My Auctions</h2>
-        <section id="myauctions" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-5 gap-4 mx-auto max-w-[1200px] mb-8">
+        <section class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-5 gap-4 mx-auto max-w-[1200px] mb-8">
             @forelse($user->auctions as $auction)
                 @include('partials.auction', ['auction' => $auction, 'editable' => true])
             @empty
                 <p class="col-span-full text-primary-darker">You have no auctions yet.</p>
             @endforelse
         </section>
-        <hr class="my-8">
+
+
+        <hr id="mypurchases" class="my-8">
         <h2 class="text-2xl font-bold mb-4">My Purchases</h2>
-        <section id="mypurchases" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-5 gap-4 mx-auto max-w-[1200px] mb-8">
+        <section class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-5 gap-4 mx-auto max-w-[1200px] mb-8">
             @forelse($purchases as $bid)
                 @include('partials.userbid', ['bid' => $bid])
             @empty
@@ -141,9 +145,9 @@
             @endforelse
         </section>
 
-        <hr class="my-8">
+        <hr id="following" class="my-8">
         <h2 class="text-2xl font-bold mb-4">Following</h2>
-        <section id="following" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-5 gap-4 mx-auto max-w-[1200px] mb-8">
+        <section class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-5 gap-4 mx-auto max-w-[1200px] mb-8">
             @forelse($followedAuctions as $auction)
                 @include('partials.auction', ['auction' => $auction, 'editable' => false])
             @empty
@@ -153,9 +157,9 @@
 
     <!-- if i am seeing other profile... -->
     @else
-        <hr class="my-8">
+        <hr id="myauctions"class="my-8">
         <h2 class="text-2xl font-bold mb-4">Auctions</h2>
-        <section id="myauctions" class="flex flex-wrap justify-start gap-4 mx-auto max-w-[1200px] mb-8">
+        <section class="flex flex-wrap justify-start gap-4 mx-auto max-w-[1200px] mb-8">
             @forelse($user->auctions as $auction)
                 @include('partials.auction', ['auction' => $auction, 'editable' => false])
             @empty
@@ -164,9 +168,9 @@
         </section>
     @endif
     
-    <hr class="my-8">
+    <hr id="reviews" class="my-8">
     <h2 class="text-2xl font-bold mb-4">{{ $user->name }}'s Reviews</h2>
-    <section id="reviews" class="flex flex-wrap justify-start gap-4 mx-auto max-w-[1200px] mb-8">
+    <section  class="flex flex-wrap justify-start gap-4 mx-auto max-w-[1200px] mb-8">
         @forelse($user->reviewsReceived as $review)
             @include('partials.review', ['review' => $review])
         @empty
