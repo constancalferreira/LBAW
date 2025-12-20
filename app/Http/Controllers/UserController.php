@@ -181,4 +181,45 @@ class UserController extends Controller
 
         return redirect()->route('users.show', $user->id)->with('status', 'Password updated successfully!');
     }
+    
+    public function showBiddingHistory(User $user)
+    {
+        $bids = $user->bids()
+                    ->with('auction')
+                    ->orderBy('date', 'desc')
+                    ->get();
+
+        return view('pages.bids.history', [
+            'user' => $user,
+            'bids' => $bids
+        ]);
+    }
+
+
+    public function showCreditPage(User $user)
+    {
+        return view('pages.users.credit', compact('user'));
+    }
+
+    public function addCredit(Request $request) 
+    {
+        $request->validate([
+            'amount' => 'required|numeric|min:1|max:1000',
+            'payment_method' => 'required|in:credit_card,debit_card,paypal,bank_transfer',
+        ]);
+
+        $user = auth()->user();
+        $amount = $request->amount;
+
+        $user->credit += $amount;
+        $user->save();
+
+        return redirect()->route('users.credit.show', ['user' => $user->id])
+            ->with('success', "Successfully added ". number_format($amount, 2) . "€ to your account!");
+
+    }
+
+
+
+
 }

@@ -3,587 +3,737 @@
 @section('title', $auction->title . ' | ' . config('app.name'))
 
 @section('content')
-<div style="padding:20px;">
+    <div class="p-4 md:p-8 max-w-7xl mx-auto overflow-x-hidden">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
 
-    <div style="display:flex; gap:40px;">
+            {{-- LEFT: Main content (imagens + descrição) --}}
+            <div class="md:col-span-2 space-y-6">
 
-        {{-- LEFT COLUMN --}}
-        <div style="width:60%;">
-            @php
-            $user = Auth::user();
-            $isOwner = $user && $auction->user && $auction->user->id === $user->id;
-            $base = $isOwner ? 'auctions' : 'admin.auctions';
-            $admin = Auth::guard('admin')->user();
-            @endphp
-            @if($isOwner || $admin)
-            <div class="button-group mb-4">
-                <a href="{{ route($base.'.edit', $auction->id) }}">
-                    <button type="button" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded transition">
-                        Edit
-                    </button>
-                </a>
-                @if($auction->bids()->count() == 0)
-                <form action="{{ route($base.'.change', $auction->id) }}" method="POST"
-                    onsubmit="return confirm('{{ $auction->status == 'Open' ? 'Are you sure you want to temporarily close this auction?' : 'Are you sure you want to reopen your auction?' }}');"
-                    class="inline-block m-0">
-                    @csrf
-                    @method('PATCH')
-                    <button type="submit" class="bg-yellow-600! hover:bg-yellow-700! text-white font-semibold py-2 px-4 rounded transition">
-                        {{ $auction->status == 'Open' ? 'Close' : 'Reopen' }}
-                    </button>
-                </form>
-                <form action="{{ route($base.'.destroy', $auction->id) }}" method="POST"
-                    onsubmit="return confirm('Are you sure you want to delete this auction?');"
-                    class="inline-block m-0 p-0">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="bg-red-600! hover:bg-red-700! text-white font-semibold py-2 px-4 rounded transition">
-                        Delete
-                    </button>
-                </form>
-                @endif
-            </div>
-            @endif
+                {{-- CATEGORY + ACTIONS --}}
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <span
+                            class="inline-block text-xs font-semibold uppercase tracking-wide text-indigo-700 bg-indigo-100 px-2 py-1 rounded">
+                            {{ $auction->category->name ?? 'No category' }}
+                        </span>
+                        <div class="text-sm text-gray-500">• {{ $auction->followers->count() }}
+                            follower{{ $auction->followers->count() == 1 ? '' : 's' }}</div>
+                        @auth
+                            @if(
+                                    $auction->user &&
+                                    $auction->user->id !== Auth::id() &&
+                                    $auction->status === 'Open'
+                                )
+                                @if(!$auction->isFollowedBy(Auth::user()))
+                                    <form action="{{ route('auctions.follow', $auction) }}" method="POST">
+                                        @csrf
+                                        <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium
+                                       text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-full
+                                       hover:bg-indigo-100 hover:border-indigo-300 transition">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                                            </svg>
+                                            Follow
+                                        </button>
+                                    </form>
+                                @else
+                                    <form action="{{ route('auctions.unfollow', $auction) }}" method="POST">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium
+                                       text-rose-700 bg-rose-50 border border-rose-200 rounded-full
+                                       hover:bg-rose-100 hover:border-rose-300 transition">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M18 12H6" />
+                                            </svg>
+                                            Unfollow
+                                        </button>
+                                    </form>
+                                @endif
+                            @endif
+                        @endauth
 
-            {{-- Category --}}
-            <div style="font-size:18px; font-weight:bold; color:#888;">
-                {{ $auction->category->name ?? 'No category' }}
-            </div>
 
-            {{-- Follow --}}
-            <div style="margin-top:15px; display:flex; gap:15px;">
-                <h4>{{ $auction->followers->count() }} Follower{{ $auction->followers->count() == 1 ? '' : 's' }}</h4>
+                    </div>
 
-                @auth
-                @if($auction->user->id != Auth::user()->id && $auction->status == 'Open')
-                @if(!$auction->isFollowedBy(Auth::user()))
-                <form action="{{ route('auctions.follow', $auction) }}" method="POST">
-                    @csrf
-                    <button type="submit" style="background:#007b66; color:white; border:none;">
-                        Follow
-                    </button>
-                </form>
-                @else
-                <form action="{{ route('auctions.unfollow', $auction) }}" method="POST">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" style="background:#aa3545; color:white; border:none;">
-                        Unfollow
-                    </button>
-                </form>
-                @endif
-                @endif
-                @endauth
+                    @php
+                        $user = Auth::user();
+                        $isOwner = $user && $auction->user && $auction->user->id === $user->id;
+                        $base = $isOwner ? 'auctions' : 'admin.auctions';
+                        $admin = Auth::guard('admin')->user();
+                        $isEditable = $auction->end_date > now();
+                        $noBids = !$auction->lastBid();
+                        $open = $auction->status != 'Closed';
+                    @endphp
 
-            </div>
+                    @if((($isOwner && $noBids) || $admin) && $isEditable && $open)
+                        <div class="flex flex-wrap gap-2">
+                            <a href="{{ route($base . '.edit', $auction->id) }}" class="inline-block">
+                                <button
+                                    class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 rounded-md shadow-sm text-sm transition">
+                                    Edit
+                                </button>
+                            </a>
+                            @if($noBids)
+                                <form action="{{ route($base . '.change', $auction->id) }}" method="POST"
+                                    onsubmit="return confirm('{{ $auction->status == 'Open' ? 'Are you sure you want to temporarily close this auction?' : 'Are you sure you want to reopen your auction?' }}');"
+                                    class="inline">
+                                    @csrf @method('PATCH')
+                                    <button
+                                        class="bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-2 rounded-md text-sm shadow-sm transition">
+                                        {{ $auction->status == 'Open' ? 'Close' : 'Reopen' }}
+                                    </button>
+                                </form>
 
-            {{-- Title --}}
-            <h1>{{ $auction->title }}</h1>
-
-            {{-- Item name --}}
-            <h3 style="margin-top:10px;">
-                {{ optional($auction->item)->name ?? 'No item name available' }}
-            </h3>
-
-            {{-- IMAGES --}}
-            <div style="margin-top:20px;">
-                @if(optional($auction->item)->images && collect($auction->item->images)->count() > 0)
-                @php $images = collect($auction->item->images); @endphp
-                <div id="carousel-wrapper" style="position:relative; width:100%; max-width:450px;">
-                    @foreach($images as $index => $img)
-                    <img src="{{ $img->url }}"
-                        class="carousel-img"
-                        data-index="{{ $index }}"
-                        @if($index !==0) style="display:none;" @endif>
-                    @endforeach
-
-                    @if($images->count() > 1)
-                    <button id="prevImg" style="position:absolute; left:0; top:50%; transform:translateY(-50%); background:#ddd;">◀</button>
-                    <button id="nextImg" style="position:absolute; right:0; top:50%; transform:translateY(-50%); background:#ddd;">▶</button>
+                                <form action="{{ route($base . '.destroy', $auction->id) }}" method="POST"
+                                    onsubmit="return confirm('Are you sure you want to delete this auction?');" class="inline">
+                                    @csrf @method('DELETE')
+                                    <button
+                                        class="bg-rose-600 hover:bg-rose-700 text-white px-3 py-2 rounded-md text-sm shadow-sm transition">
+                                        Delete
+                                    </button>
+                                </form>
+                            @endif
+                        </div>
                     @endif
                 </div>
-                @else
-                <div style="color:#999;">No images available.</div>
-                @endif
+
+                {{-- TITLE --}}
+                <div>
+                    <h1 class="text-3xl md:text-4xl font-extrabold leading-tight text-gray-900">
+                        {{ $auction->title }}
+                    </h1>
+                    <p class="text-lg text-gray-600 mt-1">{{ optional($auction->item)->name ?? 'No item name available' }}
+                    </p>
+                </div>
+
+                {{-- IMAGE HERO + THUMBNAILS --}}
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="relative bg-gradient-to-r from-indigo-50 to-white p-6 md:p-8">
+                        @if(optional($auction->item)->images && collect($auction->item->images)->count() > 0)
+                            @php $images = collect($auction->item->images); @endphp
+
+                            <div id="gallery" class="grid grid-cols-1 gap-4">
+                                <div class="relative">
+                                    {{-- Main image --}}
+                                    <div id="main-image-wrapper" class="rounded-lg overflow-hidden shadow-md">
+                                        <img id="main-image" src="{{ $images[0]->url }}" alt="{{ $auction->title }}"
+                                            class="w-full h-[420px] md:h-[520px] object-contain transition-transform duration-300 ease-out cursor-zoom-in">
+                                    </div>
+
+                                    {{-- arrows --}}
+                                    @if($images->count() > 1)
+                                        <button id="prevBtn" aria-label="Previous image"
+                                            class="absolute left-4 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white p-2 rounded-full shadow">
+                                            ‹
+                                        </button>
+                                        <button id="nextBtn" aria-label="Next image"
+                                            class="absolute right-4 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white p-2 rounded-full shadow">
+                                            ›
+                                        </button>
+                                    @endif
+
+                                    {{-- LIGHTBOX TRIGGER --}}
+                                    <button id="open-lightbox" aria-label="Open image lightbox"
+                                        class="absolute right-4 bottom-4 bg-black/60 text-white px-3 py-1.5 rounded-md text-sm hover:bg-black/70">
+                                        View
+                                    </button>
+                                </div>
+
+                                {{-- thumbnails --}}
+                                <div class="flex items-center gap-3 overflow-auto py-2">
+                                    @foreach($images as $index => $img)
+                                        <button
+                                            class="thumb relative rounded-md overflow-hidden shrink-0 ring-2 ring-transparent hover:ring-indigo-300 transition"
+                                            data-index="{{ $index }}">
+                                            <img src="{{ $img->url }}" alt="Thumbnail {{ $index + 1 }}"
+                                                class="w-20 h-14 object-contain">
+                                            @if($index === 0)
+                                                <span
+                                                    class="absolute inset-0 ring-2 ring-indigo-500 rounded-md pointer-events-none"></span>
+                                            @endif
+                                        </button>
+                                    @endforeach
+                                </div>
+                            </div>
+
+                            {{-- Lightbox modal --}}
+                            <div id="lightbox" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-6">
+                                <div class="max-w-5xl w-full">
+                                    <div class="relative">
+                                        <img id="lightbox-img" src="{{ $images[0]->url }}" alt="Lightbox image"
+                                            class="w-full h-[70vh] object-contain rounded-md">
+                                        <button id="close-lightbox"
+                                            class="absolute right-3 top-3 bg-white/90 rounded-full p-2 shadow">✕</button>
+                                        <button id="lb-prev"
+                                            class="absolute left-3 top-1/2 -translate-y-1/2 bg-white/90 rounded-full p-2 shadow">‹</button>
+                                        <button id="lb-next"
+                                            class="absolute right-12 top-1/2 -translate-y-1/2 bg-white/90 rounded-full p-2 shadow">›</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                        @else
+                            <div class="p-12 text-center text-gray-400">No images available.</div>
+                        @endif
+                    </div>
+                </div>
+
+                {{-- CONDITION --}}
+                <div class="bg-white p-5 rounded-lg shadow-sm">
+                    <h3 class="text-lg font-semibold mb-2">Condition</h3>
+                    <p class="text-gray-700 break-words">
+                        {{ $auction->item->condition ?? 'No condition available.' }}
+                    </p>
+                </div>
+
+                {{-- DESCRIPTION --}}
+                <div class="bg-white p-5 rounded-lg shadow-sm">
+                    <h3 class="text-lg font-semibold mb-2">Description</h3>
+
+                    <div class="prose prose-gray max-w-none
+                                prose-p:leading-relaxed
+                                break-words hyphens-auto">
+                        {!! nl2br(e($auction->description ?? 'No description available.')) !!}
+                    </div>
+                </div>
+
+
+                {{-- ATTRIBUTES --}}
+                <div class="bg-white p-5 rounded-lg shadow-sm">
+                    <h3 class="text-lg font-semibold mb-3">Details</h3>
+                    @if(optional($auction->item)->attributes && collect($auction->item->attributes)->count() > 0)
+                        <dl class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                            @foreach(collect($auction->item->attributes) as $attr)
+                                <div class="border border-gray-100 rounded-lg p-4 flex flex-col">
+                                    <dt class="text-sm font-medium text-gray-500 mb-1 break-words">
+                                        {{ $attr->title }}
+                                    </dt>
+                                    <dd class="text-gray-800 break-words">
+                                        {{ $attr->description }}
+                                    </dd>
+                                </div>
+                            @endforeach
+                        </dl>
+                    @else
+                        <p class="text-gray-400">No attributes available.</p>
+                    @endif
+                </div>
+
+                @php
+                    $hasReview = isset($existingReview) && $existingReview !== null;
+                @endphp
+
+
+                {{-- SELLER + REVIEW --}}
+                <div class="bg-white p-5 rounded-lg shadow-sm">
+                    <div class="flex items-start gap-4">
+                        @if($auction->user)
+                            <img src="{{ $auction->user->getProfileImage() }}" alt="Seller"
+                                class="w-16 h-16 rounded-full object-contain shadow-sm">
+                            <div class="flex-1">
+                                <a href="{{ route('users.show', $auction->user->id) }}"
+                                    class="text-lg font-semibold hover:underline text-gray-900">
+                                    {{ $auction->user->username ?? $auction->user->name }}
+                                </a>
+                                <p class="text-sm text-gray-500 mt-1">Seller since
+                                    {{ optional($auction->user->creation_date)->format('M Y') ?? '—' }}</p>
+                                <strong>Rating:</strong>
+                                @if($auction->user->rating==0)
+                                    Null
+                                @else
+                                <span style="color:#ffcc00; font-size:18px;">
+                                    {{ str_repeat('★', $auction->user->rating) }}
+                                </span>
+                                <span style="color:#ccc; font-size:18px;">
+                                    {{ str_repeat('★', 5 - $auction->user->rating) }}
+                                </span>
+                                @endif
+                            </div>
+                            @auth
+                                @php
+                                    $status = $auction->status;
+                                    $highestBid = $auction->lastBid()?->amount ?? $auction->start_price;
+                                    $notOwner = $auction->user->id != Auth::user()->id;
+                                    $isClosed = $status === 'Closed';
+                                    $canReview = $highestBid && $isClosed && $notOwner;
+                                @endphp
+                                @if($canReview)
+                                    <button onclick="document.getElementById('review-box').classList.toggle('hidden')"
+                                        class="ml-auto bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 rounded-md text-sm">
+                                        {{ $hasReview ? 'Edit Review' : 'Review' }} </button>
+                                @endif
+                            @endauth
+                        @else
+                            <p class="text-gray-400">No seller information available.</p>
+                        @endif
+                    </div>
+
+                    {{-- Review box --}}
+                    <div id="review-box" class="hidden mt-4">
+                        <form
+                            action="{{ $hasReview ? route('reviews.update', $existingReview->id) : route('reviews.store', $auction->id) }}"
+                            method="POST" class="space-y-3">
+                            @csrf @if($hasReview) @method('PATCH') @endif
+                            <input type="text" name="title" required placeholder="Title"
+                                value="{{ $hasReview ? $existingReview->title : '' }}"
+                                class="w-full border border-gray-200 rounded p-2">
+                            <div class="flex items-center gap-2">
+                                <div id="stars" class="flex gap-1 text-2xl">
+                                    @for($i = 1; $i <= 5; $i++)
+                                        <button type="button" class="star-btn" data-value="{{ $i }}" aria-label="Rate {{ $i }}">
+                                            <svg class="w-5 h-5" viewBox="0 0 24 24"
+                                                fill="{{ $hasReview && $i <= $existingReview->rating ? '#f6c14b' : 'none' }}"
+                                                stroke="{{ $hasReview && $i <= $existingReview->rating ? '#f6c14b' : '#cbd5e1' }}"
+                                                stroke-width="1.5">
+                                                <path
+                                                    d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+                                            </svg>
+                                        </button>
+                                    @endfor
+                                </div>
+                                <input type="number" name="rating" id="rating-input"
+                                    value="{{ $hasReview ? $existingReview->rating : 0 }}" min="1" max="5" class="sr-only"
+                                    required>
+                            </div>
+                            <textarea name="comment" rows="4" placeholder="Comment (optional)"
+                                class="w-full border border-gray-200 rounded p-2 resize-y">{{ $hasReview ? $existingReview->comment : '' }}</textarea>
+
+                            <div class="flex gap-3">
+                                <button type="submit"
+                                    class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded">Submit</button>
+                                <button type="button"
+                                    onclick="document.getElementById('review-box').classList.add('hidden')"
+                                    class="bg-gray-300 hover:bg-gray-400 px-4 py-2 rounded">Cancel</button>
+                                @if($hasReview)
+                                    <form action="{{ route('reviews.destroy', $existingReview->id) }}" method="POST"
+                                        class="inline">
+                                        @csrf @method('DELETE')
+                                        <button type="submit"
+                                            class="bg-rose-600 hover:bg-rose-700 text-white px-3 py-2 rounded">Delete</button>
+                                    </form>
+                                @endif
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                {{-- LATEST REVIEWS (accordion) --}}
+                <div class="bg-white p-5 rounded-xl shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-semibold">Reviews</h3>
+
+                        @if($allReviews->count() > 2)
+                            <button id="toggle-reviews" class="text-sm font-medium text-indigo-600 hover:underline"
+                                onclick="toggleReviews()">
+                                Show all
+                            </button>
+                        @endif
+                    </div>
+
+                    <div id="reviews-list" class="mt-4 space-y-4">
+                        @foreach($allReviews as $index => $review)
+                            <article class="p-4 border border-gray-100 rounded-lg bg-gray-50
+                               {{ $index >= 2 ? 'hidden extra-review' : '' }}">
+
+                                {{-- Stars --}}
+                                <div class="flex items-center text-yellow-400 mb-1">
+                                    @for($i = 1; $i <= 5; $i++)
+                                        <span class="text-lg">
+                                            {{ $i <= $review->rating ? '★' : '☆' }}
+                                        </span>
+                                    @endfor
+                                </div>
+
+                                {{-- Title --}}
+                                <h4 class="font-semibold text-gray-800 leading-tight">
+                                    {{ $review->title }}
+                                </h4>
+
+                                {{-- Comment --}}
+                                @if($review->comment)
+                                    <p class="mt-2 text-gray-700 text-sm leading-relaxed">
+                                        {{ $review->comment }}
+                                    </p>
+                                @endif
+
+                                {{-- Meta --}}
+                                <div class="mt-3 text-xs text-gray-500 flex flex-wrap gap-x-1">
+                                    <span>By</span>
+                                    <a href="{{ route('users.show', $review->sender->id) }}"
+                                        class="hover:underline font-medium">
+                                        {{ $review->sender->username ?? $review->sender->name }}
+                                    </a>
+                                    <span>·</span>
+                                    <span>On</span>
+                                    <a href="{{ route('auctions.show', $review->auction->id) }}" class="hover:underline">
+                                        {{ $review->auction->title }}
+                                    </a>
+                                </div>
+                            </article>
+                        @endforeach
+                    </div>
+                </div>
+
             </div>
 
-            {{-- Condition --}}
-            <h3 style="margin-top:20px;">Condition</h3>
-            <div style="font-size:22px;">
-                {{ $auction->item->condition ? $auction->item->condition : "No condition available." }}
-            </div>
+            {{-- RIGHT: Sticky sidebar with price + bid --}}
+            <aside class="md:sticky md:top-[96px] space-y-5">
 
-            {{-- Description --}}
-            <h3 style="margin-top:20px;">Description</h3>
-            <div style="font-size:22px;">
-                {{ $auction->description ? $auction->description : "No description available." }}
-            </div>
-
-            {{-- Details --}}
-            <h3 style="margin-top:30px;">Details</h3>
-            @if(optional($auction->item)->attributes && collect($auction->item->attributes)->count() > 0)
-            <ul>
-                @foreach(collect($auction->item->attributes) as $attr)
-                <li><strong>{{ $attr->title }}</strong>: {{ $attr->description }}</li>
-                @endforeach
-            </ul>
-            @else
-            <p style="color:#999;">No attributes available.</p>
-            @endif
-
-            @php
-            $hasReview = $existingReview !== null;
-            @endphp
-
-                        {{-- Report --}}
-            @auth
-            @if(
-            $auction->user &&
-            $auction->user->id !== Auth::id()
-            )
-            @php
-            $alreadyReported = \App\Models\Report::where('id_creator', Auth::id())
-            ->where('id_auction', $auction->id)
-            ->exists();
-            @endphp
-
-            @if(!$alreadyReported)
-            <button
-                onclick="openReportModal()"
-                style="margin-top:15px;background:#dc3545;color:white;border:none;border-radius:5px;">
-                Report auction
-            </button>
-            @else
-            <p style="margin-top:15px;color:#999;font-size:14px;">
-                You already reported this auction.
-            </p>
-            @endif
-            @endif
-            @endauth
-
-            {{-- Seller --}}
-            <h3 style="margin-top:30px;">Seller</h3>
-            @if($auction->user)
-            <div style="display:flex; align-items:center; gap:15px;">
-                <img src="{{ $auction->user->getProfileImage()  }}"
-                    style="width:60px;height:60px;border-radius:50%;object-fit:cover;">
-                <a href="{{ route('users.show', $auction->user->id) }}">
-                    {{ $auction->user->username ?? $auction->user->name }}
-                </a>
-
-                @auth
-                @if($auction->user->id != Auth::user()->id)
-
-                <button
-                    onclick="document.getElementById('review-box').style.display = document.getElementById('review-box').style.display === 'none' ? 'block' : 'none'"
-                    style="background:#0077cc; color:white; border:none; border-radius:5px;">
-                    {{ $hasReview ? 'Edit Review' : 'Review' }}
-                </button>
-
-                @endif
-                @endauth
-            </div>
-            @else
-            <p style="color:#999;">No seller information available.</p>
-            @endif
-
-            {{-- Review --}}
-            <div id="review-box" style="display:none; margin-top:20px; padding:15px; border:1px solid #ccc; border-radius:6px;">
-
-                <form
-                    action="{{ $hasReview ? route('reviews.update', $existingReview->id) : route('reviews.store', $auction->id) }}"
-                    method="POST">
-
-                    @csrf
-                    @if($hasReview)
-                    @method('PATCH')
+                <div class="bg-gradient-to-br from-white to-indigo-50 border border-gray-100 rounded-xl p-5 shadow-md">
+                    {{-- Countdown / start date --}}
+                    @if($auction->start_date > now())
+                        <p class="text-sm text-gray-500">Starts on</p>
+                        <div class="text-lg font-semibold text-gray-900 mt-1">{{ $auction->start_date }}</div>
+                    @else
+                        <p class="text-sm text-gray-500">Time remaining</p>
+                        <div id="countdown" data-end="{{ $auction->end_date }}" class="text-2xl font-bold text-indigo-700 mt-1">
+                        </div>
                     @endif
 
-                    {{-- Title --}}
-                    <input type="text" name="title" required
-                        placeholder="Title of your review"
-                        value="{{ $hasReview ? $existingReview->title : '' }}"
-                        style="width:100%; padding:10px; margin-bottom:10px;">
-
-                    {{-- Rating (5 stars) --}}
-                    <div style="font-size:30px; margin-bottom:10px;">
-                        @for($i = 1; $i <= 5; $i++)
-                            <span class="star"
-                            data-value="{{ $i }}"
-                            style="cursor:pointer; color:{{ $hasReview && $i <= $existingReview->rating ? '#ffcc00' : '#ccc' }};">
-                            ★
-                            </span>
-                            @endfor
+                    <div class="mt-4 grid grid-cols-2 gap-3">
+                        <div>
+                            <p class="text-xs text-gray-500">Start Price</p>
+                            <div class="text-lg font-semibold">
+                                {{ $auction->start_price ? "€ " . $auction->start_price : "—" }} </div>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500">Buy now</p>
+                            <div class="text-lg font-semibold"> {{ $maxBid ? "€ $maxBid" : "—" }} </div>
+                        </div>
                     </div>
-                    <input type="number" name="rating" id="rating-input"
-                        value="{{ $hasReview ? $existingReview->rating : 0 }}"
-                        min="1" max="5"
-                        required
-                        style="opacity:0; width:1px; height:1px; position:absolute;">
 
-                    {{-- Comment --}}
-                    <textarea name="comment" rows="3" style="width:100%; padding:10px;"
-                        placeholder="Write a comment (optional)...">{{ $hasReview ? $existingReview->comment : '' }}</textarea>
+                    <div class="mt-4">
+                        <p class="text-xs text-gray-500">Current Bid</p>
+                        <div class="text-3xl font-extrabold text-gray-900 mt-1">
+                            {{ $auction->lastBid()?->amount ? '€ ' . $auction->lastBid()?->amount : 'No bids yet' }}
+                        </div>
+                    </div>
 
-                    <div style="margin-top:10px; display:flex; gap:10px;">
-                        <button type="submit" style="background:#28a745; color:white; border:none; border-radius:5px;">
-                            Submit
+                    {{-- BID FORM --}}
+                    @php
+                        $userCredit = Auth::check() ? Auth::user()->credit : 0;
+                        $minBid = $currentBid + 0.01;
+                        $canPlaceBid = $userCredit >= $minBid;
+                        $canBuyNow = $userCredit >= $maxBid;
+                        $userIsWinning = Auth::check() && $auction->lastBid() && $auction->lastBid()->id_user === Auth::id();
+                        $currentBid = $auction->lastBid()?->amount ?? $auction->start_price;
+                        $addCreditUrl = Auth::check() ? route('users.credit.add', Auth::id()) : route('login');
+                    @endphp
+                    <form id="bid-form-{{ $auction->id }}" action="{{ route('auctions.bid', $auction) }}" method="POST"
+                        class="mt-4 space-y-3" @if(!$canPlaceBid) disabled @endif>
+                        @csrf
+                        <input type="hidden" name="auction_id" value="{{ $auction->id }}">
+                        <input type="number" name="amount" step="0.01" min="{{$minBid}}" placeholder="Your bid..." required
+                            class="w-full p-3 border border-gray-200 rounded">
+                        {{-- Place Bid --}}
+                        <button type="button"
+                            onclick="if({{ $canPlaceBid ? 'true' : 'false' }}){ document.getElementById('bid-form-{{ $auction->id }}').submit(); } else { if(confirm('Insufficient credit. Add credit?')) { window.location='{{ $addCreditUrl }}'; } }"
+                            class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded font-semibold disabled:opacity-50"
+                            @if($auction->status !== 'Open' || !$user || ($auction->user && $auction->user->id === $user->id) || $userIsWinning || $auction->start_date > now()) disabled @endif>
+                            Place bid
                         </button>
+                        {{-- Buy Now --}}
+                        @if($maxBid)
+                            <button type="button"
+                                onclick="if({{ $canBuyNow ? 'true' : 'false' }}){ buyNow({{ $auction->id }}, {{ $maxBid }}) } else { if(confirm('Insufficient credit. Add credit?')) { window.location='{{ $addCreditUrl }}'; } }"
+                                class="w-full mt-1 text-emerald-700 hover:underline bg-transparent py-1 px-0 text-center"
+                                @if($auction->status !== 'Open' || !$user || ($auction->user && $auction->user->id === $user->id) || $userIsWinning || $auction->start_date > now()) disabled @endif>
+                                Buy Now
+                            </button>
+                        @endif
 
-                        <button type="button" onclick="document.getElementById('review-box').style.display='none';"
-                            style="background:#aaa; color:white; border:none; border-radius:5px;">
-                            Cancel
-                        </button>
-
-
-                    </div>
-
-                </form>
-                @if($hasReview)
-                <form action="{{ route('reviews.destroy', $existingReview->id) }}" method="POST" style="display:inline;">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" style="background:#dc3545; color:white; border:none; border-radius:5px;">
-                        Delete
-                    </button>
-                </form>
-                @endif
-            </div>
-
-            {{--See Reviews--}}
-            <h3 style="margin-top:40px;">Latest Reviews</h3>
-
-            @if($latestReviews->count() > 0)
-
-            {{-- Mostrar só as duas mais recentes --}}
-            <div id="latest-reviews">
-                @foreach($latestReviews as $review)
-                <div style="border:1px solid #ddd; padding:12px; margin-bottom:10px; border-radius:6px;">
-                    <h4>{{ $review->title }}</h4>
-
-                    <a href="{{ route('users.show', $review->sender->id) }}">
-                        {{ $review->sender->username ?? $review->sender->name }}
-                    </a>
-
-                    <div style="color:#ffcc00; font-size:20px;">
-                        @for($i = 1; $i <= 5; $i++)
-                            <span>{{ $i <= $review->rating ? '★' : '☆' }}</span>
-                            @endfor
-                    </div>
-
-                    <p style="margin-top:5px;">{{ $review->comment }}</p>
+                        {{-- feedback messages --}}
+                        <div class="text-sm mt-2">
+                            @if($auction->status !== 'Open')
+                                <div class="text-rose-600 text-center">This auction is not open.</div>
+                            @elseif($auction->start_date > now())
+                                <div class="text-rose-600 text-center">This auction has not started yet.</div>
+                            @elseif(!$user)
+                                <div class="text-rose-600 text-center">You must log in to bid.</div>
+                            @elseif($auction->user && $auction->user->id === $user->id)
+                                <div class="text-rose-600 text-center">You are the owner; you cannot bid.</div>
+                            @elseif($userIsWinning)
+                                <div class="text-emerald-600 text-center">You are winning! No need to bid.</div>
+                            @elseif(!$canPlaceBid)
+                                <div class="text-rose-600 text-center">Insufficient credit</div>
+                            @endif
+                        </div>
+                    </form>
                 </div>
-                @endforeach
-            </div>
 
-            {{-- Todas as reviews (inicialmente escondidas) --}}
-            <div id="all-reviews" style="display:none;">
-                @foreach($allReviews as $review)
-                <div style="border:1px solid #ddd; padding:12px; margin-bottom:10px; border-radius:6px;">
-                    <h4>{{ $review->title }}</h4>
+                {{-- LATEST BIDDERS --}}
+                <div class="bg-white border border-gray-100 rounded-xl p-4 shadow-sm">
+                    <h4 class="font-semibold text-gray-900">Latest Bidders</h4>
+                    @if($latestBids->count() > 0)
+                        <ul id="latest-bids" class="mt-3 space-y-2 text-gray-700">
+                            @foreach($latestBids as $bid)
+                                @php $isDeletedBidder = $bid->user && $bid->user->status === 'Deleted'; @endphp
+                                <li class="flex justify-between">
+                                    <span
+                                        class="{{ $isDeletedBidder ? 'text-gray-400 italic' : '' }}">{{ $bid->user->name ?? 'Unknown user' }}</span>
+                                    <span>€ {{ $bid->amount }}</span>
+                                </li>
+                            @endforeach
+                        </ul>
 
-                    <a href="{{ route('users.show', $review->sender->id) }}">
-                        {{ $review->sender->username ?? $review->sender->name }}
-                    </a>
+                        <ul id="all-bids" class="hidden mt-3 space-y-2 text-gray-700">
+                            @foreach($allBids as $bid)
+                                @php $isDeletedBidder = $bid->user && $bid->user->status === 'Deleted'; @endphp
+                                <li class="flex justify-between">
+                                    <span
+                                        class="{{ $isDeletedBidder ? 'text-gray-400 italic' : '' }}">{{ $bid->user->name ?? 'Unknown user' }}</span>
+                                    <span>€ {{ $bid->amount }}</span>
+                                </li>
+                            @endforeach
+                        </ul>
 
-                    <div style="color:#ffcc00; font-size:20px;">
-                        @for($i = 1; $i <= 5; $i++)
-                            <span>{{ $i <= $review->rating ? '★' : '☆' }}</span>
-                            @endfor
-                    </div>
-
-                    <p style="margin-top:5px;">{{ $review->comment }}</p>
+                        @if($allBids->count() > 5)
+                            <button id="toggle-bids"
+                                class="mt-3 w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded">Show All Bids</button>
+                        @endif
+                    @else
+                        <p class="text-gray-400 mt-2">No bids yet.</p>
+                    @endif
                 </div>
-                @endforeach
-            </div>
 
-            {{-- Botão para mostrar tudo --}}
-            @if($allReviews->count() > 2)
-            <button id="toggle-reviews"
-                style="background:#007bff; color:white; border:none; margin-top:10px; border-radius:5px;">
-                Show All Reviews
-            </button>
-            @endif
+                {{-- REPORT BUTTON --}}
+                @auth
+                    @if($auction->user && $auction->user->id !== Auth::id())
+                        @php
+                            $alreadyReported = \App\Models\Report::where('id_creator', Auth::id())->where('id_auction', $auction->id)->exists();
+                        @endphp
 
-            @else
-            <p style="color:#999;">No reviews yet.</p>
-            @endif
+                        <div class="bg-white border border-gray-100 rounded-xl p-4 text-center">
+                            @if(!$alreadyReported)
+                                <button onclick="openReportModal()" class="text-sm text-rose-600 underline">Report this auction</button>
+                            @else
+                                <p class="text-sm text-gray-500">You already reported this auction.</p>
+                            @endif
+                        </div>
+                    @endif
+                @endauth
+
+            </aside>
 
         </div>
+    </div>
 
-        {{-- RIGHT COLUMN --}}
-        <div style="width:35%; border-left:1px solid #ddd; padding-left:20px;">
+    <script>
+        window.auctionId = {{ $auction->id }};
+    </script>
 
-            @if($auction->start_date > now())
-            {{-- start Date --}}
-            <h3>Starts on:</h3>
-            <div>{{ $auction->start_date }}</div>
-            @else
-            {{-- Countdown --}}
-            <h3 style="margin-top:20px;">Time remaining</h3>
-            <div id="countdown" data-end="{{ $auction->end_date }}" style="font-size:20px;"></div>
-            @endif
-
-
-            <h4 style="margin-top:20px;">Start Price</h4>
-            <div>
-                {{ $auction->start_price ? "€ ".$auction->start_price : "No value available." }}
-            </div>
-
-            {{-- Max Bid --}}
-            <h4 style="margin-top:20px;">Buy now Price</h4>
-            <div>
-                {{ $maxBid ? "€ $maxBid" : "No value available." }}
-            </div>
-
-
-            {{-- Current Bid --}}
-            <h3 style="margin-top:20px;">Current Bid</h3>
-            <div style="font-size:24px;">
-                {{ $auction->lastBid()?->amount ? '€ '.$auction->lastBid()?->amount : 'No bids yet' }}
-            </div>
-            @php
-            $userIsWinning = Auth::check() && $auction->lastBid() && $auction->lastBid()->id_user === Auth::id();
-            @endphp
-
-            {{-- Bid form --}}
-            <form action="{{ route('auctions.bid', $auction) }}" method="POST">
+    {{-- Report modal --}}
+    <div id="report-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+        <div class="bg-white w-full max-w-md rounded-lg p-5">
+            <h3 class="text-lg font-semibold">Report auction</h3>
+            <form action="{{ route('reports.store', $auction->id) }}" method="POST" class="mt-3">
                 @csrf
-
-                {{-- Valor do user --}}
-                <input type="hidden" name="auction_id" value="{{ $auction->id }}">
-
-                {{-- Campo do value --}}
-                <input type="number"
-                    name="amount"
-                    step="1"
-                    style="width:100%;padding:10px;margin-bottom:10px;"
-                    placeholder="Your bid..."
-                    required>
-
-                {{-- Submit bid button --}}
-                <button type="submit"
-                    style="background:#4CAF50;color:white;border:none;"
-                    @if(
-                    $auction->status !== 'Open' ||
-                    !$user ||
-                    ($auction->user && $auction->user->id === $user->id) ||
-                    $userIsWinning ||
-                    $auction->start_date>now()
-                    )disabled @endif>
-                    Bid
-                </button>
-
-                {{-- Mensage --}}
-                @if($auction->status !== 'Open')
-                <div style="color:red; margin-top:8px;">This auction is not open.</div>
-                @elseif($auction->start_date>now())
-                <div style="color:red; margin-top:8px;">This auction has not started yet.</div>
-                @elseif(!$user)
-                <div style="color:red; margin-top:8px;">You must log in to bid.</div>
-                @elseif($auction->user && $auction->user->id === $user->id)
-                <div style="color:red; margin-top:8px;">You are the owner; you cannot bid.</div>
-                @elseif($userIsWinning)
-                <div style="color:green; margin-top:8px;">You are winning! No need to bid.</div>
-                @endif
+                <textarea name="reason" required rows="4" placeholder="Describe the reason..."
+                    class="w-full border border-gray-200 rounded p-2"></textarea>
+                <div class="mt-4 flex justify-end gap-2">
+                    <button type="button" onclick="closeReportModal()"
+                        class="px-4 py-2 rounded bg-gray-300 hover:bg-gray-400">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded bg-rose-600 text-white hover:bg-rose-700">Submit
+                        report</button>
+                </div>
             </form>
-
-            {{-- Last Bidders --}}
-            <h3 style="margin-top:30px;">Latest Bidders</h3>
-
-            @if($latestBids->count() > 0)
-            {{-- Lista curta (5) --}}
-            <ul id="latest-bids">
-                @foreach($latestBids as $bid)
-                @php $isDeletedBidder = $bid->user && $bid->user->status === 'Deleted'; @endphp
-                <li>
-                    @if($isDeletedBidder)
-                        <em class="text-gray-300">{{ $bid->user->name ?? 'Deleted user' }} — € {{ $bid->amount }}</em>
-                    @else
-                        {{ $bid->user->name ?? 'Unknown user' }} — € {{ $bid->amount }}
-                    @endif
-                </li>
-                @endforeach
-            </ul>
-
-            {{-- Lista completa (escondida no início) --}}
-            <ul id="all-bids" style="display:none;">
-                @foreach($allBids as $bid)
-                @php $isDeletedBidder = $bid->user && $bid->user->status === 'Deleted'; @endphp
-                <li>
-                    @if($isDeletedBidder)
-                        <em class="text-gray-500">{{ $bid->user->name ?? 'Deleted user' }} — € {{ $bid->amount }}</em>
-                    @else
-                        {{ $bid->user->name ?? 'Unknown user' }} — € {{ $bid->amount }}
-                    @endif
-                </li>
-                @endforeach
-            </ul>
-
-            {{-- Botão só aparece se houver mais de 5 --}}
-            @if($allBids->count() > 5)
-            <button id="toggle-bids"
-                style="background:#007bff; color:white; border:none; margin-top:10px;">
-                Show All Bids
-            </button>
-            @endif
-            @else
-            <p style="color:#999;">No bids yet.</p>
-            @endif
-
         </div>
-
     </div>
-</div>
 
-<script>
-    window.auctionId = {{ $auction->id }};
-</script>
+    {{-- LIGHTBOX & GALLERY JS (vanilla, touch friendly) --}}
+    <script>
+        (function () {
+            // elements
+            const thumbs = document.querySelectorAll('.thumb');
+            const mainImage = document.getElementById('main-image');
+            const images = @json(optional($auction->item)->images ? collect($auction->item->images)->map(fn($i) => $i->url)->values() : []);
+            let current = 0;
 
+            function setMain(idx) {
+                if (!images[idx]) return;
+                current = idx;
+                mainImage.src = images[idx];
+                // highlight thumb
+                thumbs.forEach(t => t.classList.remove('ring-2', 'ring-indigo-500'));
+                if (thumbs[idx]) thumbs[idx].classList.add('ring-2', 'ring-indigo-500');
+                // also update lightbox image if open
+                const lbImg = document.getElementById('lightbox-img');
+                if (lbImg) lbImg.src = images[idx];
+            }
 
-{{-- Report modal --}}
-<div id="report-modal"
-     style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;
-            background:rgba(0,0,0,0.5);z-index:999;">
-
-    <div style="background:white;width:400px;max-width:90%;
-                margin:10% auto;padding:20px;border-radius:8px;">
-
-        <h3>Report auction</h3>
-
-        <form action="{{ route('reports.store', $auction->id) }}" method="POST">
-            @csrf
-
-            <textarea
-                name="reason"
-                required
-                rows="4"
-                placeholder="Describe the reason for your report..."
-                style="width:100%;padding:10px;margin-top:10px;"></textarea>
-
-            <div style="margin-top:15px;display:flex;gap:10px;justify-content:flex-end;">
-                <button type="button"
-                        onclick="closeReportModal()"
-                        style="background:#aaa;color:white;border:none;border-radius:4px;">
-                    Cancel
-                </button>
-
-                <button type="submit"
-                        style="background:#dc3545;color:white;border:none;border-radius:4px;">
-                    Submit report
-                </button>
-            </div>
-        </form>
-    </div>
-</div>
-
-{{-- Report --}}
-<script>
-    function openReportModal() {
-        document.getElementById('report-modal').style.display = 'block';
-    }
-
-    function closeReportModal() {
-        document.getElementById('report-modal').style.display = 'none';
-    }
-</script>
-
-{{-- Carousel JS --}}
-<script>
-    const imgs = document.querySelectorAll('.carousel-img');
-    let current = 0;
-
-    function showImg(i) {
-        imgs.forEach(img => img.style.display = 'none');
-        imgs[i].style.display = 'block';
-    }
-    const prev = document.getElementById('prevImg');
-    const next = document.getElementById('nextImg');
-    if (prev && next) {
-        prev.onclick = () => {
-            current = (current - 1 + imgs.length) % imgs.length;
-            showImg(current);
-        }
-        next.onclick = () => {
-            current = (current + 1) % imgs.length;
-            showImg(current);
-        }
-    }
-</script>
-
-{{-- All Bids --}}
-<script>
-    const btn = document.getElementById('toggle-bids');
-    if (btn) {
-        btn.addEventListener('click', () => {
-            const all = document.getElementById('all-bids');
-            const latest = document.getElementById('latest-bids');
-
-            const isHidden = all.style.display === 'none';
-
-            all.style.display = isHidden ? 'block' : 'none';
-            latest.style.display = isHidden ? 'none' : 'block';
-
-            btn.textContent = isHidden ? 'Show Less' : 'Show All Bids';
-        });
-    }
-</script>
-
-{{-- All Reviews --}}
-<script>
-    const btnRev = document.getElementById('toggle-reviews');
-    if (btnRev) {
-        btnRev.addEventListener('click', () => {
-            const all = document.getElementById('all-reviews');
-            const latest = document.getElementById('latest-reviews');
-
-            const isHidden = all.style.display === 'none';
-
-            all.style.display = isHidden ? 'block' : 'none';
-            latest.style.display = isHidden ? 'none' : 'block';
-
-            btnRev.textContent = isHidden ? 'Show Less' : 'Show All Reviews';
-        });
-    }
-</script>
-
-{{-- Countdown JS --}}
-<script>
-    const countdown = document.getElementById('countdown');
-    const end = new Date(countdown.dataset.end);
-
-    function updateCountdown() {
-        const now = new Date();
-        let diff = end - now;
-        if (diff <= 0) {
-            countdown.textContent = "Finished";
-            return;
-        }
-        const d = Math.floor(diff / 86400000);
-        const h = Math.floor((diff % 86400000) / 3600000);
-        const m = Math.floor((diff % 3600000) / 60000);
-        const s = Math.floor((diff % 60000) / 1000);
-        countdown.textContent = `${d}d ${h}h ${m}m ${s}s`;
-    }
-    updateCountdown();
-    setInterval(updateCountdown, 1000);
-</script>
-
-{{-- Stars --}}
-<script>
-    const stars = document.querySelectorAll('.star');
-    const ratingInput = document.getElementById('rating-input');
-
-    stars.forEach(star => {
-        star.addEventListener('click', () => {
-            const value = star.dataset.value;
-            ratingInput.value = value;
-
-            stars.forEach(s => {
-                s.style.color = s.dataset.value <= value ? '#ffcc00' : '#ccc';
+            thumbs.forEach(btn => {
+                btn.addEventListener('click', () => setMain(parseInt(btn.dataset.index)));
             });
-        });
-    });
-</script>
+
+            // prev/next buttons
+            const prev = document.getElementById('prevBtn');
+            const next = document.getElementById('nextBtn');
+            if (prev) prev.addEventListener('click', () => setMain((current - 1 + images.length) % images.length));
+            if (next) next.addEventListener('click', () => setMain((current + 1) % images.length));
+
+            // touch swipe on main image
+            (function () {
+                const el = document.getElementById('main-image-wrapper') || mainImage;
+                let startX = 0;
+                el && el.addEventListener('touchstart', (e) => startX = e.changedTouches[0].clientX);
+                el && el.addEventListener('touchend', (e) => {
+                    const endX = e.changedTouches[0].clientX;
+                    const diff = endX - startX;
+                    if (Math.abs(diff) > 40) {
+                        if (diff < 0) setMain((current + 1) % images.length);
+                        else setMain((current - 1 + images.length) % images.length);
+                    }
+                });
+            })();
+
+            // lightbox
+            const lightbox = document.getElementById('lightbox');
+            const openLB = document.getElementById('open-lightbox');
+            const closeLB = document.getElementById('close-lightbox');
+            const lbPrev = document.getElementById('lb-prev');
+            const lbNext = document.getElementById('lb-next');
+            if (openLB) openLB.addEventListener('click', () => {
+                lightbox.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            });
+            if (closeLB) closeLB.addEventListener('click', () => {
+                lightbox.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+            });
+            if (lbPrev) lbPrev.addEventListener('click', () => setMain((current - 1 + images.length) % images.length));
+            if (lbNext) lbNext.addEventListener('click', () => setMain((current + 1) % images.length));
+            if (lightbox) lightbox.addEventListener('click', (e) => {
+                if (e.target === lightbox) {
+                    lightbox.classList.add('hidden');
+                    document.body.style.overflow = 'auto';
+                }
+            });
+
+            // set initial
+            setMain(0);
+
+            // stars rating (review)
+            const stars = document.querySelectorAll('.star-btn');
+            const ratingInput = document.getElementById('rating-input');
+            stars.forEach(s => {
+                s.addEventListener('click', () => {
+                    const v = parseInt(s.dataset.value);
+                    ratingInput.value = v;
+                    stars.forEach(btn => {
+                        const svg = btn.querySelector('svg');
+                        if (parseInt(btn.dataset.value) <= v) {
+                            svg.setAttribute('fill', '#f6c14b');
+                            svg.setAttribute('stroke', '#f6c14b');
+                        } else {
+                            svg.setAttribute('fill', 'none');
+                            svg.setAttribute('stroke', '#cbd5e1');
+                        }
+                    });
+                });
+            });
+
+            // toggle bids & reviews
+            const toggleBids = document.getElementById('toggle-bids');
+            if (toggleBids) {
+                toggleBids.addEventListener('click', () => {
+                    const all = document.getElementById('all-bids');
+                    const latest = document.getElementById('latest-bids');
+                    const hidden = all.classList.contains('hidden');
+                    if (hidden) {
+                        all.classList.remove('hidden');
+                        latest.classList.add('hidden');
+                        toggleBids.textContent = 'Show Less';
+                    } else {
+                        all.classList.add('hidden');
+                        latest.classList.remove('hidden');
+                        toggleBids.textContent = 'Show All Bids';
+                    }
+                });
+            }
+
+            const toggleRev = document.getElementById('toggle-reviews');
+            if (toggleRev) {
+                toggleRev.addEventListener('click', () => {
+                    const all = document.getElementById('all-reviews');
+                    const latest = document.getElementById('latest-reviews');
+                    const hidden = all.classList.contains('hidden');
+                    if (hidden) {
+                        all.classList.remove('hidden');
+                        latest.classList.add('hidden');
+                        toggleRev.textContent = 'Show Less';
+                    } else {
+                        all.classList.add('hidden');
+                        latest.classList.remove('hidden');
+                        toggleRev.textContent = 'Show All';
+                    }
+                });
+            }
+
+            // report modal
+            window.openReportModal = function () {
+                document.getElementById('report-modal').classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            }
+            window.closeReportModal = function () {
+                document.getElementById('report-modal').classList.add('hidden');
+                document.body.style.overflow = 'auto';
+            }
+        })();
+    </script>
+
+    {{-- Countdown --}}
+    <script>
+        (function () {
+            const countdownEl = document.getElementById('countdown');
+            if (!countdownEl) return;
+            const end = new Date(countdownEl.dataset.end);
+
+            function update() {
+                const now = new Date();
+                let diff = end - now;
+                if (diff <= 0) {
+                    countdownEl.textContent = 'Finished';
+                    return;
+                }
+                const d = Math.floor(diff / 86400000);
+                diff %= 86400000;
+                const h = Math.floor(diff / 3600000);
+                diff %= 3600000;
+                const m = Math.floor(diff / 60000);
+                const s = Math.floor((diff % 60000) / 1000);
+                countdownEl.textContent = `${d}d ${h}h ${m}m ${s}s`;
+            }
+            update();
+            setInterval(update, 1000);
+        })();
+    </script>
+
+    {{-- Reviews --}}
+    <script>
+        function toggleReviews() {
+            const hidden = document.querySelectorAll('.extra-review');
+            const button = document.getElementById('toggle-reviews');
+
+            hidden.forEach(el => el.classList.toggle('hidden'));
+
+            button.textContent =
+                button.textContent === 'Show all'
+                    ? 'Show less'
+                    : 'Show all';
+        }
+    </script>
+
+    {{-- Buy Now --}}
+    <script>
+        function buyNow(auctionId, maxBid) {
+            if (confirm(`Are you sure you want to buy this auction for €${maxBid}?`)) {
+                const form = document.getElementById(`bid-form-${auctionId}`);
+                const input = form.querySelector('input[name="amount"]');
+                input.value = maxBid; // define o valor do Buy Now
+                form.submit();
+            }
+        }
+    </script>
 
 @endsection

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Support\Facades\Gate;
 use App\Models\Auction;
 use App\Models\Review;
 use Illuminate\Http\Request;
@@ -11,6 +12,8 @@ class ReviewController extends Controller
 {
     public function store(Request $request, Auction $auction)
     {
+        Gate::authorize('create', [Review::class, $auction]);
+
         $request->validate([
             'title'   => 'required|string|max:30',
             'rating' => 'required|integer|min:1|max:5',

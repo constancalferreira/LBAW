@@ -1,122 +1,163 @@
 @extends('layouts.app')
-
+ 
 @section('title', 'Start New Auction')
 
 @section('content')
-<section class="page-title">
-    <h1>Start a New Auction</h1>
-</section>
+<div class="max-w-[1200px] mx-auto px-4 py-8">
+    <h1 class="text-3xl font-bold text-primary-darker mb-8 text-center">Start a New Auction</h1>
 
-<div class="form-container" style="max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #ccc;">
+    <div class="max-w-2xl mx-auto bg-white rounded-lg shadow-lg p-8 border border-gray-200">
+        <form method="POST" action="{{ route('auctions.store') }}" enctype="multipart/form-data" class="flex flex-col gap-6">
+            @csrf
 
-    <form method="POST" action="{{ route('auctions.store') }}" enctype="multipart/form-data">
-        @csrf
+            @if($errors->any())
+                <div class="mb-4 p-4 bg-red-50 border border-red-200 text-red-700 rounded">
+                    <strong>Oops! There were some problems with your input:</strong>
+                    <ul class="mt-2 list-disc list-inside">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
 
-        {{-- Auction Details --}}
+            {{-- Auction Details --}}
+            <div>
+                <h2 class="text-xl font-bold text-primary mb-4 pb-2 border-b border-gray-300">Auction Details</h2>
 
-        <h2 style="margin-top: 25px; border-bottom: 1px solid #ddd; padding-bottom: 5px;">Auction Details</h2>
+                <div class="flex flex-col gap-4">
+                    <div>
+                        <label for="title" class="block text-sm font-medium text-gray-700 mb-1">Auction Title</label>
+                        <input id="title" type="text" name="title" value="{{ old('title') }}" required 
+                            class="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-primary text-sm">
+                        @error('title') <span class="text-xs text-red-500 mt-1 block">{{ $message }}</span> @enderror
+                    </div>
 
-        <label for="title">Auction Title</label>
-        <input id="title" type="text" name="title" value="{{ old('title') }}" required>
-        @error('title') <span class="error" style="color: red;">{{ $message }}</span> @enderror
+                    <div>
+                        <label for="description" class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                        <textarea id="description" name="description" rows="5" required 
+                            class="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-primary text-sm">{{ old('description') }}</textarea>
+                        @error('description') <span class="text-xs text-red-500 mt-1 block">{{ $message }}</span> @enderror
+                    </div>
 
-        <label for="description">Description</label>
-        <textarea id="description" name="description" rows="5" required>{{ old('description') }}</textarea>
-        @error('description') <span class="error" style="color: red;">{{ $message }}</span> @enderror
+                    <div>
+                        <label for="id_category" class="block text-sm font-medium text-gray-700 mb-1">Category</label>
+                        <select id="id_category" name="id_category" required 
+                            class="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-primary text-sm">
+                            <option value="" disabled selected>Select a Category</option>
+                            @foreach ($categories as $category)
+                            <option value="{{ $category->id }}" {{ old('id_category') == $category->id ? 'selected' : '' }}>
+                                {{ $category->name }}
+                            </option>
+                            @endforeach
+                        </select>
+                        @error('id_category') <span class="text-xs text-red-500 mt-1 block">{{ $message }}</span> @enderror
+                    </div>
 
-        <label for="id_category">Category</label>
-        <select id="id_category" name="id_category" required>
-            <option value="" disabled selected>Select a Category</option>
-            {{-- $categories is passed from AuctionController@create --}}
-            @foreach ($categories as $category)
-            <option value="{{ $category->id }}" {{ old('id_category') == $category->id ? 'selected' : '' }}>
-                {{ $category->name }}
-            </option>
-            @endforeach
-        </select>
-        @error('id_category') <span class="error" style="color: red;">{{ $message }}</span> @enderror
+                    <div>
+                        <label for="start_price" class="block text-sm font-medium text-gray-700 mb-1">Start Price (€)</label>
+                        <input id="start_price" type="number" name="start_price" value="{{ old('start_price') }}" min="0.01" step="0.01" required 
+                            class="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-primary text-sm">
+                        @error('start_price') <span class="text-xs text-red-500 mt-1 block">{{ $message }}</span> @enderror
+                    </div>
 
-        <label for="start_price">Start Price (€)</label>
-        <input id="start_price" type="number" name="start_price" value="{{ old('start_price') }}" min="0.01" step="0.01" required>
-        @error('start_price') <span class="error" style="color: red;">{{ $message }}</span> @enderror
+                    <div>
+                        <label for="max_price" class="block text-sm font-medium text-gray-700 mb-1">Max Price (Optional, Must be higher than Start Price)</label>
+                        <input id="max_price" type="number" name="max_price" value="{{ old('max_price') }}" min="0.01" step="0.01" 
+                            class="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-primary text-sm">
+                        @error('max_price') <span class="text-xs text-red-500 mt-1 block">{{ $message }}</span> @enderror
+                    </div>
 
-        <label for="max_price">Max Price (Optional, Must be higher than Start Price)</label>
-        <input id="max_price" type="number" name="max_price" value="{{ old('max_price') }}" min="0.01" step="0.01">
-        @error('max_price') <span class="error" style="color: red;">{{ $message }}</span> @enderror
+                    <div>
+                        <label for="auction_range" class="block text-sm font-medium text-gray-700 mb-1">Auction Duration</label>
+                        <input type="text" id="auction_range" placeholder="Select start and end date" required class="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-primary text-sm mb-2">
+                    </div>
+                </div>
+            </div>
 
-        <label for="auction_range">Auction Duration</label>
-        <input type="text" id="auction_range" placeholder="Select start and end date" style="width:100%; margin-bottom:10px;" required>
+            <!-- real start_date -->
+            <input type="hidden" id="start_date" name="start_date" value="{{ now()->addDay()->format('Y-m-d\TH:i') }}">
+            <!-- real end_date -->
+            <input type="hidden" id="end_date" name="end_date" value="{{ now()->addDay()->format('Y-m-d\TH:i') }}">
+            @error('end_date') <span class="text-xs text-red-500 mt-1 block">{{ $message }}</span> @enderror
 
-        <!-- real start_date -->
-        <input type="hidden" id="start_date" name="start_date" value="{{ now()->addDay()->format('Y-m-d\TH:i') }}">
-        <!-- real end_date -->
-        <input type="hidden" id="end_date" name="end_date" value="{{ now()->addDay()->format('Y-m-d\TH:i') }}">
-        @error('end_date') <span class="error" style="color: red;">{{ $message }}</span> @enderror
+            {{-- Item Details --}}
+            <div>
+                <h2 class="text-xl font-bold text-primary mb-4 pb-2 border-b border-gray-300">Item Details</h2>
 
-        {{-- Item Details --}}
+                <div class="flex flex-col gap-4">
+                    <div>
+                        <label for="item_name" class="block text-sm font-medium text-gray-700 mb-1">Item Name</label>
+                        <input id="item_name" type="text" name="item_name" value="{{ old('item_name') }}" required 
+                            class="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-primary text-sm">
+                        @error('item_name') <span class="text-xs text-red-500 mt-1 block">{{ $message }}</span> @enderror
+                    </div>
 
-        <h2 style="margin-top: 25px; border-bottom: 1px solid #ddd; padding-bottom: 5px;">Item Details</h2>
+                    <div>
+                        <label for="item_condition" class="block text-sm font-medium text-gray-700 mb-1">Condition</label>
+                        <select id="item_condition" name="condition" required 
+                            class="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-primary text-sm">
+                            <option value="" disabled selected>Select Item Condition</option>
+                            <option value="Excellent" {{ old('condition') == 'Excellent' ? 'selected' : '' }}>Excellent</option>
+                            <option value="Good" {{ old('condition') == 'Good' ? 'selected' : '' }}>Good</option>
+                            <option value="Bad" {{ old('condition') == 'Bad' ? 'selected' : '' }}>Bad</option>
+                        </select>
+                        @error('condition') <span class="text-xs text-red-500 mt-1 block">{{ $message }}</span> @enderror
+                    </div>
+                </div>
+            </div>
 
-        <label for="item_name">Item Name</label>
-        <input id="item_name" type="text" name="item_name" value="{{ old('item_name') }}" required>
-        @error('item_name') <span class="error" style="color: red;">{{ $message }}</span> @enderror
+            {{-- Images --}}
+            <div>
+                <h2 class="text-xl font-bold text-primary mb-4 pb-2 border-b border-gray-300">Images</h2>
 
-        <label for="item_condition">Condition</label>
-        <select id="item_condition" name="condition" required>
-            <option value="" disabled selected>Select Item Condition</option>
-            <option value="Excellent" {{ old('condition') == 'Excellent' ? 'selected' : '' }}>Excellent</option>
-            <option value="Good" {{ old('condition') == 'Good' ? 'selected' : '' }}>Good</option>
-            <option value="Bad" {{ old('condition') == 'Bad' ? 'selected' : '' }}>Bad</option>
-        </select>
-        @error('condition') <span class="error" style="color: red;">{{ $message }}</span> @enderror
+                <div>
+                    <label for="files" class="block text-sm font-medium text-gray-700 mb-1">Upload Photos (Max 10)</label>
+                    <input
+                        id="files"
+                        type="file"
+                        name="files[]"
+                        accept=".png,.jpg,.jpeg,.gif"
+                        multiple
+                        required
+                        class="block w-full text-sm text-gray-700 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                    @error('files') <span class="text-xs text-red-500 mt-1 block">{{ $message }}</span> @enderror
+                    @error('files.*') <span class="text-xs text-red-500 mt-1 block">{{ $message }}</span> @enderror
 
-        {{-- Images --}}
+                    <div id="image-preview-container" class="flex flex-wrap gap-3 mt-4"></div>
+                </div>
+            </div>
 
-        <h2 style="margin-top: 25px; border-bottom: 1px solid #ddd; padding-bottom: 5px;">Images</h2>
+            {{-- Attributes --}}
+            <div>
+                <h2 class="text-xl font-bold text-primary mb-4 pb-2 border-b border-gray-300">Attributes (Optional, Max 10)</h2>
 
-        <label for="files">Upload Photos (Max 10)</label>
-        <input
-            id="files"
-            type="file"
-            name="files[]"
-            accept=".png,.jpg,.jpeg,.gif"
-            multiple
-            required>
-        @error('files') <span class="error" style="color: red;">{{ $message }}</span> @enderror
-        @error('files.*') <span class="error" style="color: red;">{{ $message }}</span> @enderror
+                <div id="new-attributes-container" class="flex flex-col gap-3"></div>
 
-        <div id="image-preview-container"
-            style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px;">
-        </div>
+                <button type="button" id="add-attribute" 
+                    class="mt-3 bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded transition">
+                    + Add Attribute
+                </button>
+                <small class="block mt-2 text-xs text-gray-600">Provide details like Color, Size, etc.</small>
 
-        {{-- Attributes --}}
+                @error('new_attributes') <span class="text-xs text-red-500 mt-1 block">{{ $message }}</span> @enderror
+                @error('new_attributes.*.title') <span class="text-xs text-red-500 mt-1 block">{{ $message }}</span> @enderror
+                @error('new_attributes.*.description') <span class="text-xs text-red-500 mt-1 block">{{ $message }}</span> @enderror
+            </div>
 
-        <h2 style="margin-top: 25px; border-bottom: 1px solid #ddd; padding-bottom: 5px;">Attributes (Optional, Max 10)</h2>
-
-        <div id="new-attributes-container">
-            {{-- Dynamic attribute fields will be inserted here --}}
-        </div>
-
-        <button type="button" id="add-attribute" class="button" style="background-color: #007bff; color: white; margin-top: 10px;">
-            + Add Attribute
-        </button>
-        <small style="display: block; margin-top: 5px; color: #666;">Provide details like Color, Size, etc.</small>
-
-        @error('new_attributes') <span class="error" style="color: red;">{{ $message }}</span> @enderror
-        @error('new_attributes.*.title') <span class="error" style="color: red;">{{ $message }}</span> @enderror
-        @error('new_attributes.*.description') <span class="error" style="color: red;">{{ $message }}</span> @enderror
-
-        {{-- Submit --}}
-
-        <div style="margin-top: 20px;">
-            <button type="button" onclick="history.back()" class="button" style="background-color: gray; color: white;">
-                Cancel
-            </button>
-            <button type="submit" class="button" style="background-color: green;">
-                List Auction
-            </button>
-        </div>
-    </form>
+            {{-- Submit --}}
+            <div class="flex gap-3 mt-6">
+                <button type="button" onclick="history.back()" 
+                    class="flex-1 bg-gray-500 hover:bg-gray-600 text-white font-semibold py-2 px-4 rounded transition">
+                    Cancel
+                </button>
+                <button type="submit" 
+                    class="flex-1 bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded transition">
+                    List Auction
+                </button>
+            </div>
+        </form>
+    </div>
 </div>
 @endsection
 
@@ -130,11 +171,13 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
+        const minDate = new Date();
+        minDate.setMinutes(minDate.getMinutes() + 5);
         flatpickr("#auction_range", {
             mode: "range",
             enableTime: true,
             dateFormat: "Y-m-d H:i",
-            minDate: "today",
+            minDate: minDate,
             onClose: function(selectedDates) {
                 if (selectedDates.length === 2) {
                     const start = selectedDates[0];
