@@ -39,6 +39,10 @@ Route::get('/pages/contacts', function () {
 Route::get('/contact', [ContactController::class, 'index'])->name('contact');
 Route::post('/contact', [ContactController::class, 'submit'])->name('contact.submit');
 
+Route::get('/features', function () {
+    return view('pages.features');
+})->name('features');
+
 
 Route::middleware('auth')->controller(AuctionController::class)->group(function () {
     Route::get('/auction', 'index')->name('auction.index');
