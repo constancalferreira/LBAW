@@ -528,7 +528,8 @@ BEGIN
   SET name = '[deleted]',
       email = CONCAT('deleted_user_', OLD.id, '@example.com'),
       username = CONCAT('deleted_user_', OLD.id),
-      picture = NULL,
+      picture = NULL,      
+      address = NULL,
       status = 'Deleted'
   WHERE id = OLD.id;
 
@@ -553,6 +554,43 @@ BEGIN
     UPDATE auction
     SET status = 'Canceled'
     WHERE id = auc.id;
+  END LOOP;
+
+  -- For each open auction where the deleted user is the highest bidder (but not the owner)
+  FOR auc IN
+    SELECT a.id
+    FROM auction a
+    JOIN bid b ON b.id_auction = a.id
+    WHERE a.status = 'Open'
+      AND a.id_user <> OLD.id
+      AND b.id_user = OLD.id
+      AND b.amount = (
+        SELECT MAX(amount) FROM bid WHERE id_auction = a.id
+      )
+    FOR UPDATE
+  LOOP
+    -- Refund the deleted user
+    SELECT amount INTO v_bid_amount
+    FROM bid
+    WHERE id_auction = auc.id AND id_user = OLD.id
+    ORDER BY amount DESC, date ASC
+    LIMIT 1;
+
+    IF v_bid_amount IS NOT NULL THEN
+      UPDATE users SET credit = credit + v_bid_amount WHERE id = OLD.id;
+    END IF;
+
+    -- Deduct credit from the new highest (non-deleted) bidder, if any
+    SELECT b.id_user, b.amount INTO v_winner_id, v_bid_amount
+    FROM bid b
+    JOIN users u ON u.id = b.id_user
+    WHERE b.id_auction = auc.id AND u.status <> 'Deleted'
+    ORDER BY b.amount DESC, b.date ASC
+    LIMIT 1;
+
+    IF v_winner_id IS NOT NULL THEN
+      UPDATE users SET credit = credit - v_bid_amount WHERE id = v_winner_id;
+    END IF;
   END LOOP;
 
   -- Returning NULL cancels the DELETE; the row remains anonymized.
