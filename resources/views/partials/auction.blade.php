@@ -2,7 +2,7 @@
 $admin = Auth::guard('admin')->user();
 @endphp
 
-<a href="{{ route('auctions.show', $auction->id) }}" class="block group w-48 h-48">
+<a href="{{ route('auctions.show', $auction->id) }}" class="block group h-full">
 <article class="card auction rounded-lg shadow {{ ($auction->status === 'Closed' || $auction->status === 'Canceled') ? 'opacity-70 bg-gray-50' : 'bg-white' }} flex flex-col transition ring-2 ring-transparent group-hover:ring-gray-300 cursor-pointer w-full h-full">
 
     @php
@@ -13,8 +13,8 @@ $admin = Auth::guard('admin')->user();
         $timeLeft = $end->isPast() ? null : $end->diffForHumans($now, true);
     @endphp
 
-    {{-- Top: image (2/3 of card) --}}
-    <div class="w-full relative flex items-center justify-center bg-gray-100 h-2/3 overflow-hidden rounded-t-lg">
+    {{-- Top: image --}}
+    <div class="w-full h-40 relative flex items-center justify-center bg-gray-100 rounded-t-lg overflow-hidden">
         @if($firstImage)
             <img src="{{ $firstImage }}" alt="{{ $auction->title }}" class="w-full h-full object-cover rounded-t-lg block">
         @else
@@ -32,18 +32,14 @@ $admin = Auth::guard('admin')->user();
         @endif
     </div>
 
-    {{-- Bottom: info (1/3 of card) --}}
-    <div class="p-2 h-1/3 flex flex-col justify-between">
-        <div>
-            <h2 class="text-sm font-semibold truncate text-gray-800 group-hover:underline">{{ $auction->title }}</h2>
-        </div>
-
-        <div class="flex items-center justify-between mt-1 text-xs text-gray-700">
+    {{-- Bottom: info --}}
+    <div class="p-1 flex flex-col gap-1 justify-start">
+        <h2 class="text-sm font-semibold truncate text-gray-800 group-hover:underline">{{ $auction->title }}</h2>
+        <div class="flex items-start justify-between text-xs text-gray-700 gap-1">
             <div>
                 <div class="font-medium">{{ $currentBid ? '€ '.number_format($currentBid, 2) : 'No bids yet' }}</div>
                 <div class="text-[11px] text-gray-500">Current Bid</div>
             </div>
-
             <div class="text-right">
                 @if($timeLeft && $auction->status === 'Open')
                     <div class="font-medium">{{ $timeLeft }} left</div>
