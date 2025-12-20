@@ -79,8 +79,6 @@
             <h3 class="text-sm font-medium text-blue-900 mb-2">Password Tips</h3>
             <ul class="text-xs text-blue-800 space-y-1">
                 <li>• Use at least 8 characters</li>
-                <li>• Include uppercase and lowercase letters</li>
-                <li>• Add numbers and special characters</li>
             </ul>
         </div>
     </div>
