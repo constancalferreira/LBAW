@@ -12,9 +12,18 @@
         : null;
     $hasReview = $existingReview !== null;
 
-    $now = now();
+    $now = \Carbon\Carbon::now();
     $end = \Carbon\Carbon::parse($bid->auction->end_date);
-    $timeLeft = $end->isFuture() ? $end->diffForHumans($now, ['parts' => 2, 'short' => true]) : 'Ended';
+    if ($isClosed || !$end->isFuture()) {
+        $timeLeft = 'Finished';
+    } else {
+        $diff = $end->diff($now);
+        $parts = [];
+        if ($diff->d > 0) $parts[] = $diff->d . 'd';
+        if ($diff->h > 0) $parts[] = $diff->h . 'h';
+        if ($diff->i > 0 && count($parts) < 2) $parts[] = $diff->i . 'm';
+        $timeLeft = $parts ? implode(' ', $parts) : 'Less than 1m';
+    }
 
     // Color logic
     if ($isCanceled) {
@@ -51,7 +60,7 @@
     <ul class="text-xs text-gray-700 space-y-1 flex-1 flex flex-col justify-center">
         <li><span class="font-semibold">Highest Bid:</span> ${{ number_format($highestBid ?? $bid->auction->start_price, 2) }}</li>
         <li><span class="font-semibold">Your Bid:</span> ${{ number_format($bid->amount, 2) }}</li>
-        <li><span class="font-semibold">Time Left:</span> {{ $timeLeft }}</li>
+        <li><span class="font-semibold">Time Left:</span> {{ $isClosed ? 'Finished' : $timeLeft }}</li>
     </ul>
     
     <div class="flex mt-1">

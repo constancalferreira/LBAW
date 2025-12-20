@@ -35,7 +35,9 @@ $admin = Auth::guard('admin')->user();
             </div>
 
             <div class="text-right">
-                @if($timeLeft)
+                @if($auction->status === 'Closed')
+                    <span class="inline-block bg-gray-300 text-gray-700 text-xs font-bold px-2 py-1 rounded">Closed</span>
+                @elseif($timeLeft)
                     <div class="font-medium">{{ $timeLeft }} left</div>
                     <div class="text-[11px] text-gray-500">Time remaining</div>
                 @else
