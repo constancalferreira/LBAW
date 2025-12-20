@@ -2,8 +2,8 @@
 $admin = Auth::guard('admin')->user();
 @endphp
 
-<a href="{{ route('auctions.show', $auction->id) }}" class="block group" style="width:12rem;height:12rem;">
-<article class="card auction rounded-lg shadow {{ $auction->status === 'Closed' ? 'opacity-70 bg-gray-50' : 'bg-white' }} flex flex-col transition ring-2 ring-transparent group-hover:ring-gray-300 cursor-pointer" style="width:100%;height:100%;">
+<a href="{{ route('auctions.show', $auction->id) }}" class="block group w-48 h-48">
+<article class="card auction rounded-lg shadow {{ ($auction->status === 'Closed' || $auction->status === 'Canceled') ? 'opacity-70 bg-gray-50' : 'bg-white' }} flex flex-col transition ring-2 ring-transparent group-hover:ring-gray-300 cursor-pointer w-full h-full">
 
     @php
         $firstImage = optional(collect(optional($auction->item)->images)->first())->url;
@@ -14,16 +14,26 @@ $admin = Auth::guard('admin')->user();
     @endphp
 
     {{-- Top: image (2/3 of card) --}}
-    <div class="w-full" style="height:66%; overflow:hidden; background:#f3f4f6; display:flex; align-items:center; justify-content:center;">
+    <div class="w-full relative flex items-center justify-center bg-gray-100 h-2/3 overflow-hidden rounded-t-lg">
         @if($firstImage)
-            <img src="{{ $firstImage }}" alt="{{ $auction->title }}" class="w-full h-full object-cover rounded-lg" style="display:block;">
+            <img src="{{ $firstImage }}" alt="{{ $auction->title }}" class="w-full h-full object-cover rounded-t-lg block">
         @else
             <span class="text-gray-400">No image</span>
+        @endif
+
+        @if($auction->status === 'Closed')
+            <div class="absolute inset-0 flex items-center justify-center bg-gray-900/60">
+                <span class="text-2xl font-bold text-white drop-shadow-lg">Closed</span>
+            </div>
+        @elseif($auction->status === 'Canceled')
+            <div class="absolute inset-0 flex items-center justify-center bg-red-900/60">
+                <span class="text-2xl font-bold text-white drop-shadow-lg">Canceled</span>
+            </div>
         @endif
     </div>
 
     {{-- Bottom: info (1/3 of card) --}}
-    <div class="p-2" style="height:34%; display:flex; flex-direction:column; justify-content:space-between;">
+    <div class="p-2 h-1/3 flex flex-col justify-between">
         <div>
             <h2 class="text-sm font-semibold truncate text-gray-800 group-hover:underline">{{ $auction->title }}</h2>
         </div>
@@ -35,9 +45,7 @@ $admin = Auth::guard('admin')->user();
             </div>
 
             <div class="text-right">
-                @if($auction->status === 'Closed')
-                    <span class="inline-block bg-gray-300 text-gray-700 text-xs font-bold px-2 py-1 rounded">Closed</span>
-                @elseif($timeLeft)
+                @if($timeLeft && $auction->status === 'Open')
                     <div class="font-medium">{{ $timeLeft }} left</div>
                     <div class="text-[11px] text-gray-500">Time remaining</div>
                 @else
