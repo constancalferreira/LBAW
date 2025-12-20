@@ -548,26 +548,59 @@ class AuctionController extends Controller
             'date' => now(),
         ]);
 
-        // Make sure auction is loaded in the bid so the policy can access it
         $bid->setRelation('auction', $auction);
 
-        // Gate check
         Gate::authorize('create', $bid);
 
         $bid->save();
+    $bid->load('auction');
 
-        // Load auction relation for event
-        $bid->load('auction');
+    if ($auction->max_price && $bid->amount >= $auction->max_price) {
+        $auction->status = 'Closed';
+        $auction->save();
 
-        // Fire Pusher event for real-time notifications
+        $notificationId = DB::table('notification')->insertGetId([
+            'date' => now(),
+            'is_read' => false
+        ]);
+
+        DB::table('auction_notification')->insert([
+            'id_notification' => $notificationId,
+            'id_auction' => $auction->id,
+            'id_receiver' => $auction->id_user, 
+            'type' => 'AuctionWon'
+        ]);
+
+        event(new \App\Events\AuctionWinned($bid));
+
+    } else {
         event(new \App\Events\BidPlaced($bid));
-
-        if ($auction->max_price && $bid->amount >= $auction->max_price) {
-            $auction->status = 'Closed';
-            $auction->save();
-        }
-
-
-        return redirect()->route('auctions.show', $auction->id);
     }
+
+    return redirect()->route('auctions.show', $auction->id);
+}
+
+    public function closeAuction(Auction $auction) {
+    $auction->update(['status' => 'Closed']);
+
+    $winningBid = Bid::where('id_auction', $auction->id)
+        ->orderBy('amount', 'desc')
+        ->first();
+
+    if ($winningBid) {
+        $notificationId = DB::table('notification')->insertGetId([
+            'date' => now(),
+            'is_read' => false
+        ]);
+
+        DB::table('auction_notification')->insert([
+            'id_notification' => $notificationId,
+            'id_auction' => $auction->id,
+            'id_receiver' => $auction->id_user, 
+            'type' => 'AuctionWon'
+        ]);
+
+        event(new AuctionWinned($winningBid));
+    }
+}
 }
