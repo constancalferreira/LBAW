@@ -182,16 +182,21 @@ class AuctionController extends Controller
                 $query->where('status', 'Open')->orderBy('end_date', 'asc');
                 break;
             case 'newest':
-                $query->orderBy('start_date', 'desc');
+                $query->orderByRaw("CASE WHEN status = 'Open' THEN 0 ELSE 1 END")
+                      ->orderBy('start_date', 'desc');
                 break;
             case 'popular':
-                $query->withCount('bids')->orderBy('bids_count', 'desc');
+                $query->withCount('bids')
+                      ->orderByRaw("CASE WHEN status = 'Open' THEN 0 ELSE 1 END")
+                      ->orderBy('bids_count', 'desc');
                 break;
             case 'price_low':
-                $query->orderBy('start_price', 'asc');
+                $query->orderByRaw("CASE WHEN status = 'Open' THEN 0 ELSE 1 END")
+                      ->orderBy('start_price', 'asc');
                 break;
             case 'price_high':
-                $query->orderBy('start_price', 'desc');
+                $query->orderByRaw("CASE WHEN status = 'Open' THEN 0 ELSE 1 END")
+                      ->orderBy('start_price', 'desc');
                 break;
         }
 
