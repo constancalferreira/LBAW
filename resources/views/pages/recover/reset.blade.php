@@ -1,20 +1,17 @@
 @extends('layouts.app')
 @section('content')
-<div class="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+<div class="min-h-screen py-12 px-4 sm:px-6 lg:px-8">
     <div class="max-w-md mx-auto">
-        <!-- Header -->
         <div class="text-center mb-8">
             <h2 class="text-3xl font-bold text-gray-900">Choose New Password</h2>
             <p class="mt-2 text-sm text-gray-600">Enter your new password below to reset your account</p>
         </div>
 
-        <!-- Form Card -->
         <div class="bg-white rounded-lg shadow-md p-8">
             <form method="POST" action="{{ route('password.update') }}" class="space-y-6">
                 @csrf
                 <input type="hidden" name="token" value="{{ $token }}">
 
-                <!-- Email Address (Read-only) -->
                 <div>
                     <label for="email" class="block text-sm font-medium text-gray-700 mb-2">
                         Email Address
@@ -30,7 +27,6 @@
                     >
                 </div>
 
-                <!-- New Password -->
                 <div>
                     <label for="password" class="block text-sm font-medium text-gray-700 mb-2">
                         New Password
@@ -45,7 +41,6 @@
                     >
                 </div>
 
-                <!-- Confirm New Password -->
                 <div>
                     <label for="password_confirmation" class="block text-sm font-medium text-gray-700 mb-2">
                         Confirm New Password
@@ -62,7 +57,6 @@
                     @enderror
                 </div>
 
-                <!-- Submit Button -->
                 <div class="pt-4">
                     <button 
                         type="submit" 
@@ -74,7 +68,6 @@
             </form>
         </div>
 
-        <!-- Password Requirements -->
         <div class="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-4">
             <h3 class="text-sm font-medium text-blue-900 mb-2">Password Requirements</h3>
             <ul class="text-xs text-blue-800 space-y-1">
