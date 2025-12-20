@@ -86,7 +86,7 @@
             <h2 class="text-2xl font-bold mb-0">My Bids</h2>
             <a href="{{ route('users.bids', $user) }}" class="text-primary hover:text-primary-dark underline font-semibold">View My Bidding History</a>
         </div>
-        <section id="mybids" class="flex flex-wrap justify-start gap-4 mx-auto max-w-[1200px] mb-8">
+        <section id="mybids" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 mx-auto max-w-[1200px] mb-8">
             @forelse($latestBids as $bid)
                 @include('partials.userbid', ['bid' => $bid])
             @empty
@@ -95,7 +95,7 @@
         </section>
         <hr class="my-8">
         <h2 class="text-2xl font-bold mb-4">My Auctions</h2>
-        <section id="myauctions" class="flex flex-wrap justify-start gap-4 mx-auto max-w-[1200px] mb-8">
+        <section id="myauctions" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 mx-auto max-w-[1200px] mb-8">
             @forelse($user->auctions as $auction)
                 @include('partials.auction', ['auction' => $auction, 'editable' => true])
             @empty
@@ -104,7 +104,7 @@
         </section>
         <hr class="my-8">
         <h2 class="text-2xl font-bold mb-4">My Purchases</h2>
-        <section id="mypurchases" class="flex flex-wrap justify-start gap-4 mx-auto max-w-[1200px] mb-8">
+        <section id="mypurchases" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 mx-auto max-w-[1200px] mb-8">
             @forelse($purchases as $bid)
                 @include('partials.userbid', ['bid' => $bid])
             @empty
@@ -114,11 +114,11 @@
 
         <hr class="my-8">
         <h2 class="text-2xl font-bold mb-4">Following</h2>
-        <section id="following" class="mb-8">
+        <section id="following" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 mx-auto max-w-[1200px] mb-8">
             @forelse($followedAuctions as $auction)
                 @include('partials.auction', ['auction' => $auction, 'editable' => false])
             @empty
-                <p class="text-primary-darker">You aren't following any auctions yet.</p>
+                <p class="col-span-full text-primary-darker">You aren't following any auctions yet.</p>
             @endforelse
         </section>
 

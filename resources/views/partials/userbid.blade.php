@@ -49,7 +49,8 @@
     }
 @endphp
 
-<article class="border-2 {{ $cardClass }} rounded-lg shadow p-3 mb-4 flex flex-col gap-2 items-stretch" style="width:12rem;height:12rem;">
+<div class="h-full">
+<article class="border-2 {{ $cardClass }} rounded-lg shadow p-3 flex flex-col gap-2 items-stretch w-full h-full">
     <header class="mb-1">
         <h2 class="text-sm font-bold text-gray-800 truncate">
             <a href="{{ route('auctions.show', $bid->auction->id) }}" class="hover:underline">
@@ -78,6 +79,7 @@
         @endif
     </div>
 </article>
+</div>
 
 {{-- REVIEW MODAL --}}
 <div
