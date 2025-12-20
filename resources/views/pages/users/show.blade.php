@@ -82,45 +82,49 @@
     <!-- if i am seeing my profile... -->
     @if(auth()->check() && auth()->id() === $user->id)
         <hr class="my-8">
-        <div class="flex items-center justify-between mb-4 max-w-[1200px] mx-auto">
-            <h2 class="text-2xl font-bold mb-0">My Bids</h2>
-            <a href="{{ route('users.bids', $user) }}" class="text-primary hover:text-primary-dark underline font-semibold">View My Bidding History</a>
+        <div class="mb-6">
+            <div class="flex flex-wrap items-end gap-7 mb-4">
+                <h2 class="text-2xl font-bold">My Bids</h2>
+                
+                <!-- Filter Controls -->
+                <form method="GET" action="{{ route('users.show', $user) }}" class="flex flex-wrap gap-3" id="bid-filters-form">
+                    <div>
+                        <select name="auction_state" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary" onchange="this.form.submit()">
+                            <option value="all" {{ $auctionStateFilter === 'all' ? 'selected' : '' }}>All States</option>
+                            <option value="open" {{ $auctionStateFilter === 'open' ? 'selected' : '' }}>Open Auction </option>
+                            <option value="closed" {{ $auctionStateFilter === 'closed' ? 'selected' : '' }}>Closed Auction</option>
+                            <option value="canceled" {{ $auctionStateFilter === 'canceled' ? 'selected' : '' }}>Canceled Auction</option>
+                        </select>
+                    </div>
+                    @if($auctionStateFilter === 'all' || $auctionStateFilter === 'open')
+                    <div>
+                        <select name="bid_status" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary" onchange="this.form.submit()">
+                            <option value="all" {{ $bidStatusFilter === 'all' ? 'selected' : '' }}>All Bids</option>
+                            <option value="winning" {{ $bidStatusFilter === 'winning' ? 'selected' : '' }}>Winning</option>
+                            <option value="losing" {{ $bidStatusFilter === 'losing' ? 'selected' : '' }}>Losing</option>
+                        </select>
+                    </div>
+                    @endif
+                </form>
+            </div>
         </div>
         
-        <!-- Filter Controls -->
-        <form method="GET" action="{{ route('users.show', $user) }}" class="mb-4 flex flex-wrap gap-4" id="bid-filters-form">
-            
-            <div>
-                <label class="text-sm font-semibold text-gray-700 mb-1 block">Auction State:</label>
-                <select name="auction_state" class="border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary" onchange="this.form.submit()">
-                    <option value="all" {{ $auctionStateFilter === 'all' ? 'selected' : '' }}>All States</option>
-                    <option value="open" {{ $auctionStateFilter === 'open' ? 'selected' : '' }}>Open</option>
-                    <option value="closed" {{ $auctionStateFilter === 'closed' ? 'selected' : '' }}>Closed</option>
-                    <option value="canceled" {{ $auctionStateFilter === 'canceled' ? 'selected' : '' }}>Canceled</option>
-                </select>
-            </div>
-            @if($auctionStateFilter === 'all' || $auctionStateFilter === 'open')
-            <div>
-                <label class="text-sm font-semibold text-gray-700 mb-1 block">Bid Status:</label>
-                <select name="bid_status" class="border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary" onchange="this.form.submit()">
-                    <option value="all" {{ $bidStatusFilter === 'all' ? 'selected' : '' }}>All Bids</option>
-                    <option value="winning" {{ $bidStatusFilter === 'winning' ? 'selected' : '' }}>Winning</option>
-                    <option value="losing" {{ $bidStatusFilter === 'losing' ? 'selected' : '' }}>Losing</option>
-                </select>
-            </div>
-            @endif
-        </form>
-        
-        <section id="mybids" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 mx-auto max-w-[1200px] mb-8">
+        <section id="mybids" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-5 gap-4 mx-auto max-w-[1200px] mb-8">
             @forelse($latestBids as $bid)
                 @include('partials.userbid', ['bid' => $bid])
             @empty
                 <p class="col-span-full text-primary-darker">You haven't placed any bids yet.</p>
             @endforelse
+            
+            <div class="flex items-center justify-center">
+                <a href="{{ route('users.bids', $user) }}" class="text-primary-lighter hover:text-primary-light underline font-semibold text-center">
+                    View Bidding History
+                </a>
+            </div>
         </section>
         <hr class="my-8">
         <h2 class="text-2xl font-bold mb-4">My Auctions</h2>
-        <section id="myauctions" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 mx-auto max-w-[1200px] mb-8">
+        <section id="myauctions" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-5 gap-4 mx-auto max-w-[1200px] mb-8">
             @forelse($user->auctions as $auction)
                 @include('partials.auction', ['auction' => $auction, 'editable' => true])
             @empty
@@ -129,7 +133,7 @@
         </section>
         <hr class="my-8">
         <h2 class="text-2xl font-bold mb-4">My Purchases</h2>
-        <section id="mypurchases" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 mx-auto max-w-[1200px] mb-8">
+        <section id="mypurchases" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-5 gap-4 mx-auto max-w-[1200px] mb-8">
             @forelse($purchases as $bid)
                 @include('partials.userbid', ['bid' => $bid])
             @empty
@@ -139,7 +143,7 @@
 
         <hr class="my-8">
         <h2 class="text-2xl font-bold mb-4">Following</h2>
-        <section id="following" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 mx-auto max-w-[1200px] mb-8">
+        <section id="following" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-5 gap-4 mx-auto max-w-[1200px] mb-8">
             @forelse($followedAuctions as $auction)
                 @include('partials.auction', ['auction' => $auction, 'editable' => false])
             @empty
