@@ -18,7 +18,6 @@
     </div>
 </div>
 
-<!-- What Makes Us Different Section -->
 <section class="bg-white py-16">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center mb-12">
@@ -27,7 +26,6 @@
         </div>
         
         <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
-            <!-- Feature 1 -->
             <div class="bg-gray-50 rounded-lg p-6 border border-gray-200">
                 <div class="flex items-start">
                     <div class="flex-shrink-0">
@@ -44,7 +42,6 @@
                 </div>
             </div>
 
-            <!-- Feature 2 -->
             <div class="bg-gray-50 rounded-lg p-6 border border-gray-200">
                 <div class="flex items-start">
                     <div class="flex-shrink-0">
@@ -64,7 +61,6 @@
                 </div>
             </div>
 
-            <!-- Feature 3 -->
             <div class="bg-gray-50 rounded-lg p-6 border border-gray-200">
                 <div class="flex items-start">
                     <div class="flex-shrink-0">
@@ -81,7 +77,6 @@
                 </div>
             </div>
 
-            <!-- Feature 4 -->
             <div class="bg-gray-50 rounded-lg p-6 border border-gray-200">
                 <div class="flex items-start">
                     <div class="flex-shrink-0">
@@ -102,7 +97,6 @@
     </div>
 </section>
 
-<!-- CTA Section -->
 <div class="bg-gray-900 py-16">
     <div class="max-w-4xl mx-auto text-center px-4 sm:px-6 lg:px-8">
         <h2 class="text-3xl font-bold text-white mb-4">Ready to Start Bidding?</h2>
@@ -115,7 +109,6 @@
     </div>
 </div>
 
-<!-- Statistics Section -->
 <div class="bg-white py-16">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
@@ -135,13 +128,11 @@
     </div>
 </div>
 
-<!-- Testimonials Section -->
 <section class="bg-gray-50 py-16">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <h2 class="text-4xl font-bold text-gray-900 text-center mb-12">What Our Users Say</h2>
         
         <div class="grid md:grid-cols-2 gap-8 max-w-6xl mx-auto">
-            <!-- Testimonial 1 -->
             <div class="bg-white rounded-lg shadow-md p-8 border border-gray-200">
                 <p class="text-gray-700 mb-6">
                     "I used to spend hours browsing fairs and other websites for antiques. Bid n' Buy changed that completely. The simple filters helped me find a rare vintage chandelier in minutes! The best part is the bidding, it's so transparent. Everything from checkout to delivery was secure and fast. This is the only platform I use now."
@@ -155,7 +146,6 @@
                 </div>
             </div>
 
-            <!-- Testimonial 2 -->
             <div class="bg-white rounded-lg shadow-md p-8 border border-gray-200">
                 <p class="text-gray-700 mb-6">
                     "As a seller of rare collectibles, dealing with non-paying bidders was a huge headache on other platforms. Bid n' Buy eliminates that risk completely. Listing my items here means I save time, reduce stress, and guarantee a successful, secure transaction every single time. It's the only platform where I feel safe selling my most valuable inventory."
@@ -172,7 +162,6 @@
     </div>
 </section>
 
-<!-- Team Section -->
 <section class="bg-white py-16">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center mb-12">
@@ -181,28 +170,24 @@
         </div>
         
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 max-w-5xl mx-auto">
-            <!-- Team Member 1 -->
             <div class="bg-gray-50 rounded-lg p-6 text-center border border-gray-200 hover:shadow-md transition-shadow">
                 <img src="/about/carlos.jpg" alt="Carlos Cristelo" class="w-24 h-24 rounded-full mx-auto mb-4" />
                 <h3 class="font-semibold text-gray-900">Carlos Cristelo</h3>
                 <p class="text-sm text-gray-600">Developer</p>
             </div>
 
-            <!-- Team Member 2 -->
             <a href="https://github.com/constancalferreira" target="_blank" class="bg-gray-50 rounded-lg p-6 text-center border border-gray-200 hover:shadow-md transition-shadow block">
                 <img src="/about/cuca.jpg" alt="Constança Ferreira" class="w-24 h-24 rounded-full mx-auto mb-4" />
                 <h3 class="font-semibold text-gray-900">Constança Ferreira</h3>
                 <p class="text-sm text-gray-600">Developer</p>
             </a>
 
-            <!-- Team Member 3 -->
             <a href="https://github.com/mipgit" target="_blank" class="bg-gray-50 rounded-lg p-6 text-center border border-gray-200 hover:shadow-md transition-shadow block">
                 <img src="/about/ines.jpg" alt="Inês Pinho" class="w-24 h-24 rounded-full mx-auto mb-4" />
                 <h3 class="font-semibold text-gray-900">Inês Pinho</h3>
                 <p class="text-sm text-gray-600">Developer</p>
             </a>
 
-            <!-- Team Member 4 -->
             <a href="https://gitlab.up.pt/up202307047" target="_blank" class="bg-gray-50 rounded-lg p-6 text-center border border-gray-200 hover:shadow-md transition-shadow block">
                 <img src="/about/jose.jpg" alt="José Torres" class="w-24 h-24 rounded-full mx-auto mb-4" />
                 <h3 class="font-semibold text-gray-900">José Torres</h3>
