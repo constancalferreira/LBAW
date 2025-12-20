@@ -27,7 +27,7 @@
 
     // Color logic
     if ($isCanceled) {
-        $cardClass = 'border-gray-300 bg-gray-100 text-gray-400';
+        $cardClass = 'border-gray-300 bg-gray-50 text-gray-400';
         $buttonClass = 'bg-gray-200 text-gray-500 hover:bg-gray-300';
         $buttonText = 'Auction Canceled';
     } elseif ($isHighest && $isClosed) {

@@ -12,7 +12,7 @@ use App\Models\AuctionNotification;
 
 class UserController extends Controller
 {
-    public function show(User $user)
+    public function show(Request $request, User $user)
     {
         // Load user's auctions and bids
         $user->load([
@@ -21,16 +21,57 @@ class UserController extends Controller
             'reviewsReceived'
         ]);
 
+        // Get filter parameters
+        $bidStatusFilter = $request->get('bid_status', 'all');
+        $auctionStateFilter = $request->get('auction_state', 'all');
+
         // Get only the latest bid per auction, excluding those where the user won (those go to purchases)
         $latestBids = $user->bids
             ->sortByDesc('date')
             ->unique('id_auction')
-            ->filter(function ($bid) {
+            ->filter(function ($bid) use ($bidStatusFilter, $auctionStateFilter) {
                 $auction = $bid->auction;
                 if (!$auction) return false;
+                
                 $highestBidAmount = $auction->bids->max('amount');
+                $isWinning = $bid->amount == $highestBidAmount;
+                
                 // Exclude if auction is closed and this bid is the highest (i.e., user won)
-                return !($auction->status === 'Closed' && $bid->amount == $highestBidAmount);
+                if ($auction->status === 'Closed' && $isWinning) {
+                    return false;
+                }
+                
+                // Applying auction state filter first
+                if ($auctionStateFilter !== 'all') {
+                    $status = strtolower($auction->status);
+                    if ($status !== $auctionStateFilter) {
+                        return false;
+                    }
+                }
+                
+                // Applying bid status filter ONLY for open auctions (or all when status is open)
+                if ($auction->status === 'Open') {
+                    if ($bidStatusFilter === 'winning' && !$isWinning) {
+                        return false;
+                    }
+                    if ($bidStatusFilter === 'losing' && $isWinning) {
+                        return false;
+                    }
+                } else {
+                    // For closed/canceled auctions, exclude them when filtering by winning/losing
+                    if ($bidStatusFilter !== 'all') {
+                        return false;
+                    }
+                }
+                
+                return true;
+            })
+            ->sortByDesc(function ($bid) {
+                // Priority: Open > Closed > Canceled
+                $status = $bid->auction->status;
+                if ($status === 'Open') return 3;
+                if ($status === 'Closed') return 2;
+                return 1; // Canceled
             })
             ->values();
 
@@ -44,7 +85,7 @@ class UserController extends Controller
 
         $followedAuctions = $user->follows()->with('item', 'category')->get();
 
-        return view('pages.users.show', compact('user', 'latestBids', 'purchases', 'followedAuctions'));
+        return view('pages.users.show', compact('user', 'latestBids', 'purchases', 'followedAuctions', 'bidStatusFilter', 'auctionStateFilter'));
     }
 
 

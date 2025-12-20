@@ -86,6 +86,31 @@
             <h2 class="text-2xl font-bold mb-0">My Bids</h2>
             <a href="{{ route('users.bids', $user) }}" class="text-primary hover:text-primary-dark underline font-semibold">View My Bidding History</a>
         </div>
+        
+        <!-- Filter Controls -->
+        <form method="GET" action="{{ route('users.show', $user) }}" class="mb-4 flex flex-wrap gap-4" id="bid-filters-form">
+            
+            <div>
+                <label class="text-sm font-semibold text-gray-700 mb-1 block">Auction State:</label>
+                <select name="auction_state" class="border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary" onchange="this.form.submit()">
+                    <option value="all" {{ $auctionStateFilter === 'all' ? 'selected' : '' }}>All States</option>
+                    <option value="open" {{ $auctionStateFilter === 'open' ? 'selected' : '' }}>Open</option>
+                    <option value="closed" {{ $auctionStateFilter === 'closed' ? 'selected' : '' }}>Closed</option>
+                    <option value="canceled" {{ $auctionStateFilter === 'canceled' ? 'selected' : '' }}>Canceled</option>
+                </select>
+            </div>
+            @if($auctionStateFilter === 'all' || $auctionStateFilter === 'open')
+            <div>
+                <label class="text-sm font-semibold text-gray-700 mb-1 block">Bid Status:</label>
+                <select name="bid_status" class="border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary" onchange="this.form.submit()">
+                    <option value="all" {{ $bidStatusFilter === 'all' ? 'selected' : '' }}>All Bids</option>
+                    <option value="winning" {{ $bidStatusFilter === 'winning' ? 'selected' : '' }}>Winning</option>
+                    <option value="losing" {{ $bidStatusFilter === 'losing' ? 'selected' : '' }}>Losing</option>
+                </select>
+            </div>
+            @endif
+        </form>
+        
         <section id="mybids" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 mx-auto max-w-[1200px] mb-8">
             @forelse($latestBids as $bid)
                 @include('partials.userbid', ['bid' => $bid])
