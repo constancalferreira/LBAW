@@ -5,7 +5,7 @@
 @section('content')
 <section class=" max-w-[1200px] container mx-auto px-4 py-8">
     <div class="flex items-center justify-between mb-6">
-        <h1 class="text-3xl font-bold text-gray-800">Manage Categories</h1>
+        <h1 class="text-3xl font-bold text-gray-800">Categories Management</h1>
         <a href="{{ route('admin.categories.create') }}" 
            class="bg-primary hover:bg-primary-dark text-white font-semibold py-2 px-4 rounded transition">
             Create New Category
