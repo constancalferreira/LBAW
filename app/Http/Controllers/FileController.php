@@ -11,7 +11,7 @@ use App\Models\User;
 class FileController extends Controller
 {
     static $default = 'default.jpg';
-    static $diskName = 'Tutorial02';
+    static $diskName = 'Disk2542';
 
     static $systemTypes = [
         'profile' => ['png', 'jpg', 'jpeg', 'gif'],

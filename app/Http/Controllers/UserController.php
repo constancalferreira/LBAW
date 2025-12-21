@@ -117,7 +117,7 @@ class UserController extends Controller
         if ($request->hasFile('profile_image')) {
             // Delete old profile image if not default
             if ($user->picture && $user->picture !== 'default.jpg') {
-                Storage::disk('Tutorial02')->delete('profile/' . $user->picture);
+                Storage::disk('Disk2542')->delete('profile/' . $user->picture);
             }
 
             $fileName = FileController::store($request->file('profile_image'), 'profile');
@@ -190,6 +190,11 @@ class UserController extends Controller
         // for now, only allow the user themselves to delete their account
         if (!auth()->check() || auth()->id() !== $user->id) {
             abort(403);
+        }
+
+        // Delete profile image if not default
+        if ($user->picture && $user->picture !== 'default.jpg') {
+            \Storage::disk('Disk2542')->delete('profile/' . $user->picture);
         }
 
         // Perform DELETE; the DB trigger `trg_anonymize_user_data` 

@@ -3,7 +3,7 @@
 @section('title', $auction->title . ' | ' . config('app.name'))
 
 @section('content')
-<div class="p-4 md:p-8 max-w-7xl mx-auto overflow-x-hidden">
+<div class="p-4 md:p-8 max-w-[1200px] mx-auto overflow-x-hidden">
     <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
 
         {{-- LEFT: Main content (imagens + descrição) --}}
@@ -109,72 +109,49 @@
 
             {{-- IMAGE HERO + THUMBNAILS --}}
             <div class="bg-white rounded-xl shadow-lg overflow-hidden">
-                <div class="relative bg-gradient-to-r from-indigo-50 to-white p-6 md:p-8">
-                    @if(optional($auction->item)->images && collect($auction->item->images)->count() > 0)
-                    @php $images = collect($auction->item->images); @endphp
-
-                    <div id="gallery" class="grid grid-cols-1 gap-4">
-                        <div class="relative">
-                            {{-- Main image --}}
-                            <div id="main-image-wrapper" class="rounded-lg overflow-hidden shadow-md">
+                <div class="bg-gradient-to-r from-indigo-50 to-white p-4 md:p-8">
+                    @php $images = collect(optional($auction->item)->images ?? []); @endphp
+                    @if($images->count() > 0)
+                        <div class="flex flex-col gap-4">
+                            <div class="relative flex justify-center items-center">
                                 <img id="main-image" src="{{ $images[0]->url }}" alt="{{ $auction->title }}"
-                                    class="w-full h-[420px] md:h-[520px] object-contain transition-transform duration-300 ease-out cursor-zoom-in">
-                            </div>
-
-                            {{-- arrows --}}
-                            @if($images->count() > 1)
-                            <button id="prevBtn" aria-label="Previous image"
-                                class="absolute left-4 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white p-2 rounded-full shadow">
-                                ‹
-                            </button>
-                            <button id="nextBtn" aria-label="Next image"
-                                class="absolute right-4 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white p-2 rounded-full shadow">
-                                ›
-                            </button>
-                            @endif
-
-                            {{-- LIGHTBOX TRIGGER --}}
-                            <button id="open-lightbox" aria-label="Open image lightbox"
-                                class="absolute right-4 bottom-4 bg-black/60 text-white px-3 py-1.5 rounded-md text-sm hover:bg-black/70">
-                                View
-                            </button>
-                        </div>
-
-                        {{-- thumbnails --}}
-                        <div class="flex items-center gap-3 overflow-auto py-2">
-                            @foreach($images as $index => $img)
-                            <button
-                                class="thumb relative rounded-md overflow-hidden shrink-0 ring-2 ring-transparent hover:ring-indigo-300 transition"
-                                data-index="{{ $index }}">
-                                <img src="{{ $img->url }}" alt="Thumbnail {{ $index + 1 }}"
-                                    class="w-20 h-14 object-contain">
-                                @if($index === 0)
-                                <span
-                                    class="absolute inset-0 ring-2 ring-indigo-500 rounded-md pointer-events-none"></span>
+                                    class="rounded-lg shadow-md w-full max-h-[420px] md:max-h-[520px] object-contain bg-white border border-gray-100" />
+                                @if($images->count() > 1)
+                                    <button id="prevBtn" aria-label="Previous image"
+                                        class="absolute left-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white p-2 rounded-full shadow text-xl">‹</button>
+                                    <button id="nextBtn" aria-label="Next image"
+                                        class="absolute right-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white p-2 rounded-full shadow text-xl">›</button>
                                 @endif
-                            </button>
-                            @endforeach
+                                <button id="open-lightbox" aria-label="Open image lightbox"
+                                    class="absolute right-2 bottom-2 bg-black/70 text-white px-3 py-1.5 rounded-md text-xs hover:bg-black/80">View</button>
+                            </div>
+                            @if($images->count() > 1)
+                                <div class="flex gap-2 justify-center items-center overflow-x-auto py-1">
+                                    @foreach($images as $index => $img)
+                                        <button class="thumb group relative rounded-md overflow-hidden border-2 border-transparent focus:outline-none focus:border-indigo-500 transition" data-index="{{ $index }}">
+                                            <img src="{{ $img->url }}" alt="Thumbnail {{ $index + 1 }}" class="w-16 h-12 object-contain group-hover:opacity-80 transition" />
+                                            @if($index === 0)
+                                                <span class="absolute inset-0 border-2 border-indigo-500 rounded-md pointer-events-none"></span>
+                                            @endif
+                                        </button>
+                                    @endforeach
+                                </div>
+                            @endif
                         </div>
-                    </div>
-
-                    {{-- Lightbox modal --}}
-                    <div id="lightbox" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-6">
-                        <div class="max-w-5xl w-full">
-                            <div class="relative">
-                                <img id="lightbox-img" src="{{ $images[0]->url }}" alt="Lightbox image"
-                                    class="w-full h-[70vh] object-contain rounded-md">
-                                <button id="close-lightbox"
-                                    class="absolute right-3 top-3 bg-white/90 rounded-full p-2 shadow">✕</button>
-                                <button id="lb-prev"
-                                    class="absolute left-3 top-1/2 -translate-y-1/2 bg-white/90 rounded-full p-2 shadow">‹</button>
-                                <button id="lb-next"
-                                    class="absolute right-12 top-1/2 -translate-y-1/2 bg-white/90 rounded-full p-2 shadow">›</button>
+                        {{-- Lightbox modal --}}
+                        <div id="lightbox" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/80 p-4">
+                            <div class="max-w-3xl w-full">
+                                <div class="relative">
+                                    <img id="lightbox-img" src="{{ $images[0]->url }}" alt="Lightbox image"
+                                        class="w-full max-h-[70vh] object-contain rounded-md bg-white" />
+                                    <button id="close-lightbox" class="absolute right-3 top-3 bg-white/90 rounded-full p-2 shadow">✕</button>
+                                    <button id="lb-prev" class="absolute left-3 top-1/2 -translate-y-1/2 bg-white/90 rounded-full p-2 shadow">‹</button>
+                                    <button id="lb-next" class="absolute right-12 top-1/2 -translate-y-1/2 bg-white/90 rounded-full p-2 shadow">›</button>
+                                </div>
                             </div>
                         </div>
-                    </div>
-
                     @else
-                    <div class="p-12 text-center text-gray-400">No images available.</div>
+                        <div class="p-12 text-center text-gray-400">No images available.</div>
                     @endif
                 </div>
             </div>
@@ -241,7 +218,7 @@
                         </p>
                         <strong>Rating:</strong>
                         @if($auction->user->rating==0)
-                        Null
+                        No ratings yet
                         @else
                         <span style="color:#ffcc00; font-size:18px;">
                             {{ str_repeat('★', $auction->user->rating) }}
@@ -322,7 +299,7 @@
             {{-- LATEST REVIEWS (accordion) --}}
             <div class="bg-white p-5 rounded-xl shadow-sm">
                 <div class="flex items-center justify-between">
-                    <h3 class="text-lg font-semibold">Reviews</h3>
+                    <h3 class="text-lg font-semibold">Reviews given to this user</h3>
 
                     @if($allReviews->count() > 2)
                     <button id="toggle-reviews" class="text-sm font-medium text-indigo-600 hover:underline"
@@ -379,19 +356,21 @@
         </div>
 
         {{-- RIGHT: Sticky sidebar with price + bid --}}
-        <aside class="md:sticky md:top-[96px] space-y-5">
+        <aside class="md:sticky md:top-24 space-y-5">
 
-            <div class="bg-gradient-to-br from-white to-indigo-50 border border-gray-100 rounded-xl p-5 shadow-md">
+            <div class="bg-gradient-to-br from-white to-indigo-50 border border-gray-50 rounded-xl p-5 shadow-md space-y-5">
+
                 {{-- Countdown / start date --}}
                 @if($auction->start_date > now())
-                <p class="text-sm text-gray-500">Starts on</p>
-                <div class="text-lg font-semibold text-gray-900 mt-1">{{ $auction->start_date }}</div>
+                <p class="text-sm text-gray-500 mb-0">Starts on</p>
+                <div class="text-lg font-semibold text-gray-900">{{ $auction->start_date }}</div>
                 @else
-                <p class="text-sm text-gray-500">Time remaining</p>
+                <p class="text-sm text-gray-500 mb-0">Time remaining</p>
                 <div id="countdown" data-end="{{ $auction->end_date }}" class="text-2xl font-bold text-indigo-700 mt-1">
                 </div>
                 @endif
 
+                {{-- PRICES --}}
                 <div class="mt-4 grid grid-cols-2 gap-3">
                     <div>
                         <p class="text-xs text-gray-500">Start Price</p>
@@ -405,6 +384,7 @@
                     </div>
                 </div>
 
+                {{-- CURRENT BID --}}
                 <div class="mt-4">
                     <p class="text-xs text-gray-500">Current Bid</p>
                     <div class="text-3xl font-extrabold text-gray-900 mt-1">
@@ -423,8 +403,25 @@
                 $addCreditUrl = Auth::check() ? route('users.credit.add', Auth::id()) : route('login');
                 @endphp
 
+                {{-- feedback messages --}}
+                <div class="text-sm mt-2 mb-4">
+                    @if($auction->status !== 'Open')
+                    <div class="text-rose-600 text-center">This auction is not open.</div>
+                    @elseif($auction->start_date > now())
+                    <div class="text-rose-600 text-center">This auction has not started yet.</div>
+                    @elseif(!$user)
+                    <div class="text-rose-600 text-center">You must log in to bid.</div>
+                    @elseif($auction->user && $auction->user->id === $user->id)
+                    <div class="text-rose-600 text-center">You are the owner; you cannot bid.</div>
+                    @elseif($userIsWinning)
+                    <div class="text-emerald-600 text-center">You are winning! No need to bid.</div>
+                    @elseif(!$canPlaceBid)
+                    <div class="text-rose-600 text-center">Insufficient credit</div>
+                    @endif
+                </div>
+
                 {{-- NORMAL BID FORM --}}
-                <form id="bid-form-{{ $auction->id }}" action="{{ route('auctions.bid', $auction) }}" method="POST" class="mt-4 space-y-3">
+                <form id="bid-form-{{ $auction->id }}" action="{{ route('auctions.bid', $auction) }}" method="POST" class="space-y-3">
                     @csrf
                     <input type="hidden" name="auction_id" value="{{ $auction->id }}">
 
@@ -439,7 +436,7 @@
                         window.location='{{ $addCreditUrl }}'; 
                         } 
                         }"
-                        class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded font-semibold disabled:opacity-50"
+                        class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded font-semibold disabled:opacity-20"
                         @if($auction->status !== 'Open' || !$user || ($auction->user && $auction->user->id === $user->id) || $userIsWinning || $auction->start_date > now()) disabled @endif>
                         Place bid
                     </button>
@@ -447,10 +444,10 @@
                     {{-- Buy Now --}}
                     @if($maxBid)
                     <button type="button"
-                        onclick="if({{ $canBuyNow ? 'true' : 'false' }}){ buyNow({{ $auction->id }}, {{ $maxBid }}) } else { if(confirm('Insufficient credit. Add credit?')) { window.location='{{ $addCreditUrl }}'; } }"
-                        class="w-full mt-1 text-emerald-700 hover:underline bg-transparent py-1 px-0 text-center"
-                        @if($auction->status !== 'Open' || !$user || ($auction->user && $auction->user->id === $user->id) || $auction->start_date > now()) disabled @endif>
-                        Buy Now
+                            onclick="if({{ $canBuyNow ? 'true' : 'false' }}){ buyNow({{ $auction->id }}, {{ $maxBid }}) } else { if(confirm('Insufficient credit. Add credit?')) { window.location='{{ $addCreditUrl }}'; } }"
+                            class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded font-semibold disabled:opacity-20"
+                            @if($auction->status !== 'Open' || !$user || ($auction->user && $auction->user->id === $user->id) || $auction->start_date > now()) disabled @endif>
+                        Buy Now for € {{ number_format($maxBid,2) }}
                     </button>
                     @endif
                 </form>
@@ -458,112 +455,127 @@
                 @php
                 $autoBidStep = max(0.01, $auction->max_price * 0.005);
                 $autoBidMin = $currentBid + $autoBidStep;
+                $autoBidDisabled =
+                    $auction->status !== 'Open' ||
+                    !$user ||
+                    ($auction->user && $auction->user->id === $user->id) ||
+                    $userIsWinning ||
+                    $auction->start_date > now();
                 @endphp
 
                 {{-- AUTO-BID FORM --}}
-                <form action="{{ route('auctions.autoBid', $auction) }}" method="POST" class="mt-4 space-y-3"
-                    @if(!$canPlaceBid) disabled @endif>
-                    @csrf
-                    <input type="hidden" name="auction_id" value="{{ $auction->id }}">
-
-                    <input
-                        type="number"
-                        name="auto_bid_max"
-                        step="0.01"
-                        min="{{ $autoBidMin }}"
-                        placeholder="Maximum auto-bid amount..."
-                        required
-                        class="w-full p-3 border border-gray-200 rounded"
-                        @if($auction->status !== 'Open' || !$user || ($auction->user && $auction->user->id === $user->id) || $userIsWinning || $auction->start_date > now())
-                    disabled
-                    @endif
-                    >
-
-                    <input
-                        type="number"
-                        name="auto_bid_step"
-                        step="0.01"
-                        min="{{ $autoBidStep }}"
-                        placeholder="Increment step..."
-                        required
-                        class="w-full p-3 border border-gray-200 rounded"
-                        @if($auction->status !== 'Open' || !$user || ($auction->user && $auction->user->id === $user->id) || $userIsWinning || $auction->start_date > now())
-                    disabled
-                    @endif
-                    >
-
-                    <button
-                        onclick="if({{ $canBuyNow ? 'true' : 'false' }}){ buyNow({{ $auction->id }}, {{ $maxBid }}) } else { if(confirm('Insufficient credit. Add credit?')) { window.location='{{ $addCreditUrl }}'; } }"
-                        type="submit"
-                        class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded font-semibold disabled:opacity-50"
-                        @if($auction->status !== 'Open' || !$user || ($auction->user && $auction->user->id === $user->id) || $userIsWinning || $auction->start_date > now())
-                        disabled
-                        @endif
-                        >
-                        Enable Auto-Bid
+                <div class="pt-1">
+                    <button type="button"
+                            onclick="toggleAutoBid()"
+                            class="flex items-center justify-between w-full text-sm font-medium text-indigo-600">
+                        Auto bidding
+                        <span id="autoBidChevron">▸</span>
                     </button>
 
-                    {{-- feedback messages --}}
-                    <div class="text-sm mt-2 mb-4">
-                        @if($auction->status !== 'Open')
-                        <div class="text-rose-600 text-center">This auction is not open.</div>
-                        @elseif($auction->start_date > now())
-                        <div class="text-rose-600 text-center">This auction has not started yet.</div>
-                        @elseif(!$user)
-                        <div class="text-rose-600 text-center">You must log in to bid.</div>
-                        @elseif($auction->user && $auction->user->id === $user->id)
-                        <div class="text-rose-600 text-center">You are the owner; you cannot bid.</div>
-                        @elseif($userIsWinning)
-                        <div class="text-emerald-600 text-center">You are winning! No need to bid.</div>
-                        @elseif(!$canPlaceBid)
-                        <div class="text-rose-600 text-center">Insufficient credit</div>
+                    @php
+                        $currentAutoBid = null;
+                        if (Auth::check()) {
+                            $currentAutoBid = $auction->autoBids()->where('id_user', Auth::id())->latest('date')->first();
+                        }
+                        $autoBidIsActive = $currentAutoBid && $currentAutoBid->max_amount > $currentBid;
+                    @endphp
+
+                    <div id="autoBidBox" class="hidden mt-4 space-y-3">
+                        @if($autoBidIsActive)
+                            <div class="text-indigo text-sm">
+                                <strong>You are currently auto-bidding</strong><br>
+                                Until: <span class="font-semibold">€ {{ number_format($currentAutoBid->max_amount, 2) }}</span><br>
+                                With a step of: <span class="font-semibold">€ {{ number_format($currentAutoBid->step, 2) }}</span>
+                            </div>
+                        @else
+                        <form action="{{ route('auctions.autoBid', $auction) }}" method="POST" class="space-y-3">
+                            @csrf
+                            <p class="text-xs text-gray-500">
+                                We will automatically bid for you up to your maximum and with the interval you define.
+                            </p>
+                            <input type="hidden" name="auction_id" value="{{ $auction->id }}">
+                            <input
+                                type="number"
+                                name="auto_bid_max"
+                                step="0.01"
+                                min="{{ $autoBidMin }}"
+                                placeholder="Maximum auto-bid amount..."
+                                required
+                                class="w-full p-3 border rounded {{ $autoBidDisabled ? 'bg-gray-100 cursor-not-allowed' : '' }}"
+                                {{ $autoBidDisabled ? 'readonly' : '' }}
+                            >
+                            <input
+                                type="number"
+                                name="auto_bid_step"
+                                step="0.01"
+                                min="{{ $autoBidStep }}"
+                                placeholder="Increment step..."
+                                required
+                                class="w-full p-3 border rounded {{ $autoBidDisabled ? 'bg-gray-100 cursor-not-allowed' : '' }}"
+                                {{ $autoBidDisabled ? 'readonly' : '' }}
+                            >
+                            <button
+                                onclick="return handleAutoBidClick({{ $canBuyNow ? 'true' : 'false' }}, {{ $autoBidDisabled ? 'true' : 'false' }})"
+                                type="submit"
+                                class="w-full bg-complementary hover:bg-complementary-dark text-white py-2 rounded font-semibold disabled:opacity-20"
+                            >
+                                Enable Auto-Bid
+                            </button>
+                        </form>
                         @endif
                     </div>
-                </form>
-
-                {{-- LATEST BIDDERS --}}
-                <div class="bg-white border border-gray-100 rounded-xl p-4 shadow-sm">
-                    <h4 class="font-semibold text-gray-900">Latest Bidders</h4>
-                    @if($latestBids->count() > 0)
-                    <ul id="latest-bids" class="mt-3 space-y-2 text-gray-700">
-                        @foreach($latestBids as $bid)
-                        @php $isDeletedBidder = $bid->user && $bid->user->status === 'Deleted'; @endphp
-                        <li class="flex justify-between">
-                            <span class="{{ $isDeletedBidder ? 'text-gray-400 italic' : '' }}">{{ $bid->user->name ?? 'Unknown user' }}</span>
-                            <span>{{ $bid->date->diffForHumans()  }} </span>
-                            <span>€ {{ $bid->amount }}</span>
-                        </li>
-                        @endforeach
-                    </ul>
-
-                    <ul id="all-bids" class="hidden mt-3 space-y-2 text-gray-700">
-                        @foreach($allBids as $bid)
-                        @php $isDeletedBidder = $bid->user && $bid->user->status === 'Deleted'; @endphp
-                        <li class="flex justify-between">
-                            <span class="{{ $isDeletedBidder ? 'text-gray-400 italic' : '' }}">{{ $bid->user->name ?? 'Unknown user' }}</span>
-                            <span>{{ $bid->date->diffForHumans()  }} </span>
-                            <span>€ {{ $bid->amount }}</span>
-                        </li>
-                        @endforeach
-                    </ul>
-
-                    @if($allBids->count() > 5)
-                    <button id="toggle-bids"
-                        class="mt-3 w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded">Show All Bids</button>
-                    @endif
-                    @else
-                    <p class="text-gray-400 mt-2">No bids yet.</p>
-                    @endif
                 </div>
 
-                {{-- REPORT BUTTON --}}
+            </div>
+
+            {{-- LATEST BIDDERS --}}
+            <div class="bg-white border border-gray-50 rounded-xl p-4 shadow-sm">
+                <h4 class="font-semibold text-gray-900">Latest Bidders</h4>
+                @if($latestBids->count() > 0)
+                <div class="overflow-x-auto mt-3">
+                    <table class="min-w-full text-gray-700 text-sm">
+                        <tbody id="latest-bids">
+                            @foreach($latestBids as $bid)
+                            @php $isDeletedBidder = $bid->user && $bid->user->status === 'Deleted'; @endphp
+                            <tr>
+                                <td class="py-1 pr-4 {{ $isDeletedBidder ? 'text-gray-400 italic' : '' }}">{{ $bid->user->name ?? 'Unknown user' }}</td>
+                                <td class="py-1 pr-4">{{ $bid->date->diffForHumans() }}</td>
+                                <td class="py-1">€ {{ $bid->amount }}</td>
+                            </tr>
+                            @endforeach
+                        </tbody>
+                        <tbody id="all-bids" class="hidden">
+                            @foreach($allBids as $bid)
+                            @php $isDeletedBidder = $bid->user && $bid->user->status === 'Deleted'; @endphp
+                            <tr>
+                                <td class="py-1 pr-4 {{ $isDeletedBidder ? 'text-gray-400 italic' : '' }}">{{ $bid->user->name ?? 'Unknown user' }}</td>
+                                <td class="py-1 pr-4">{{ $bid->date->diffForHumans() }}</td>
+                                <td class="py-1">€ {{ $bid->amount }}</td>
+                            </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+                
+                @if($allBids->count() > 5)
+                <button id="toggle-bids"
+                    class="mt-3 w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded">Show All Bids</button>
+                @endif
+                @else
+                <p class="text-gray-400 mt-2">No bids yet.</p>
+                @endif
+            </div>
+        
+            {{-- REPORT BUTTON --}}
+
+            <div class="md:sticky md:top-24">
                 @auth
                 @if($auction->user && $auction->user->id !== Auth::id())
                 @php
                 $alreadyReported = \App\Models\Report::where('id_creator', Auth::id())->where('id_auction', $auction->id)->exists();
                 @endphp
 
-                <div class="bg-white border border-gray-100 rounded-xl p-4 text-center">
+                <div class=" p-4 text-center mt-4">
                     @if(!$alreadyReported)
                     <button onclick="openReportModal()" class="text-sm text-rose-600 underline">Report this auction</button>
                     @else
@@ -572,8 +584,8 @@
                 </div>
                 @endif
                 @endauth
-
-        </aside>
+                
+            </div>
 
     </div>
 </div>
@@ -788,6 +800,7 @@
         }
     </script>
 
+
     {{-- Buy Now --}}
     <script>
         function buyNow(auctionId, maxBid) {
@@ -798,6 +811,41 @@
                 form.submit();
             }
         }
+
+        // Toggle advanced bidding (auto-bid) form
+        function toggleAutoBid() {
+            const box = document.getElementById('autoBidBox');
+            const chevron = document.getElementById('autoBidChevron');
+            if (box.classList.contains('hidden')) {
+                box.classList.remove('hidden');
+                chevron.textContent = '▾';
+            } else {
+                box.classList.add('hidden');
+                chevron.textContent = '▸';
+            }
+        }
+    </script>
+
+    <script>
+    function handleAutoBidClick(canBuyNow, isDisabled) {
+
+        // UI-disabled state
+        if (isDisabled) {
+            alert('You cannot enable auto-bid in the current state.');
+            return false;
+        }
+
+        // Credit check
+        if (!canBuyNow) {
+            if (confirm('Insufficient credit. Add credit?')) {
+                window.location.href = "{{ $addCreditUrl }}";
+            }
+            return false;
+        }
+
+        // Final confirmation
+        return confirm('Are you sure you want to enable auto-bid?');
+    }
     </script>
 
 @endsection

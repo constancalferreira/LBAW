@@ -184,6 +184,12 @@ class AdminController extends Controller
             return $this->unauthorizedResponse();
         }
 
+
+        // Delete profile image if not default
+        if ($user->picture && $user->picture !== 'default.jpg') {
+            \Storage::disk('Disk2542')->delete('profile/' . $user->picture);
+        }
+
         $user->status = 'Deleted';
         $user->save();
         $user->delete();
