@@ -1,0 +1,132 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Category;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+
+class CategoryController extends Controller
+{
+    private function isAdmin(): bool
+    {
+        if (!Auth::check()) {
+            return false;
+        }
+
+        $userId = Auth::id();
+        return DB::table('administrator')->where('id', $userId)->exists();
+    }
+
+    private function unauthorizedResponse()
+    {
+        return redirect('/')->with('error', 'You do not have administrative privileges.');
+    }
+
+    /**
+     * Display a listing of the categories.
+     */
+    public function index()
+    {
+        if (!$this->isAdmin()) {
+            return $this->unauthorizedResponse();
+        }
+
+        $categories = Category::orderBy('id', 'asc')->get();
+        return view('pages.admin.categories.index', compact('categories'));
+    }
+
+    /**
+     * Show the form for creating a new category.
+     */
+    public function create()
+    {
+        if (!$this->isAdmin()) {
+            return $this->unauthorizedResponse();
+        }
+
+        return view('pages.admin.categories.create');
+    }
+
+    /**
+     * Store a newly created category in storage.
+     */
+    public function store(Request $request)
+    {
+        if (!$this->isAdmin()) {
+            return $this->unauthorizedResponse();
+        }
+
+        $request->validate([
+            'name' => 'required|string|max:250|unique:category,name',
+            'description' => 'required|string|max:500',
+        ]);
+
+        Category::create([
+            'name' => $request->name,
+            'description' => $request->description,
+            'id_administrator' => Auth::guard('admin')->id(),
+        ]);
+
+        return redirect()->route('admin.categories.index')
+            ->with('success', 'Category created successfully.');
+    }
+
+    /**
+     * Show the form for editing the specified category.
+     */
+    public function edit(Category $category)
+    {
+        if (!$this->isAdmin()) {
+            return $this->unauthorizedResponse();
+        }
+
+        return view('pages.admin.categories.edit', compact('category'));
+    }
+
+    /**
+     * Update the specified category in storage.
+     */
+    public function update(Request $request, Category $category)
+    {
+        if (!$this->isAdmin()) {
+            return $this->unauthorizedResponse();
+        }
+
+        $request->validate([
+            'name' => 'required|string|max:250|unique:category,name,' . $category->id,
+            'description' => 'required|string|max:500',
+        ]);
+
+        $category->update([
+            'name' => $request->name,
+            'description' => $request->description,
+            'id_administrator' => Auth::guard('admin')->id(),
+        ]);
+
+        return redirect()->route('admin.categories.index')
+            ->with('success', 'Category updated successfully.');
+    }
+
+    /**
+     * Remove the specified category from storage.
+     */
+    public function destroy(Category $category)
+    {
+        if (!$this->isAdmin()) {
+            return $this->unauthorizedResponse();
+        }
+
+        // Check if category has auctions
+        if ($category->auctions()->count() > 0) {
+            return redirect()->route('admin.categories.index')
+                ->with('error', 'Cannot delete category with existing auctions.');
+        }
+
+        $category->delete();
+
+        return redirect()->route('admin.categories.index')
+            ->with('success', 'Category deleted successfully.');
+    }
+}

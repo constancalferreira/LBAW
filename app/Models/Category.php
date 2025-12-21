@@ -13,7 +13,7 @@ class Category extends Model
 {
     public $timestamps = false;
     protected $table = 'category';
-    protected $fillable = ["name", "description"];
+    protected $fillable = ["name", "description", "id_administrator"];
 
     /**
      * Get the auction that have this category.

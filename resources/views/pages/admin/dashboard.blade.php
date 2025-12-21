@@ -23,6 +23,10 @@
            class="w-full text-white bg-indigo-600 hover:bg-indigo-700 font-semibold py-3 px-4 rounded text-center transition">
            Manage Users
         </a>
+        <a href="{{ route('admin.categories.index') }}" 
+           class="w-full text-white bg-green-600 hover:bg-green-700 font-semibold py-3 px-4 rounded text-center transition">
+           Manage Categories
+        </a>
         <a href="{{ route('admin.reports.index') }}" 
            class="w-full text-white bg-blue-500 hover:bg-blue-600 font-semibold py-3 px-4 rounded text-center transition">
            See Reports

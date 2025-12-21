@@ -18,6 +18,7 @@ use App\Http\Controllers\Auth\OAuthController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\CategoryController;
 
 use App\Http\Controllers\MailController;
 use Illuminate\Http\Request;
@@ -138,6 +139,13 @@ Route::middleware('auth:admin')->prefix('admin')->group(function () {
     Route::get('reports/{report}', [ReportController::class, 'show'])->name('admin.reports.show');
     Route::patch('reports/{report}/status', [ReportController::class, 'updateStatus'])->name('admin.reports.updateStatus');
     Route::delete('reports/{report}', [ReportController::class, 'destroy'])->name('admin.reports.destroy');
+    
+    Route::get('categories', [CategoryController::class, 'index'])->name('admin.categories.index');
+    Route::get('categories/create', [CategoryController::class, 'create'])->name('admin.categories.create');
+    Route::post('categories', [CategoryController::class, 'store'])->name('admin.categories.store');
+    Route::get('categories/{category}/edit', [CategoryController::class, 'edit'])->name('admin.categories.edit');
+    Route::put('categories/{category}', [CategoryController::class, 'update'])->name('admin.categories.update');
+    Route::delete('categories/{category}', [CategoryController::class, 'destroy'])->name('admin.categories.destroy');
     
     Route::get('{admin}', [AdminController::class, 'show'])->whereNumber('admin')->name('admin.show');
 });
