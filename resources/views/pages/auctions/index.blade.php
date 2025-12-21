@@ -20,6 +20,7 @@ $admin = Auth::guard('admin')->user();
 @endif
 
 <section id="auctions" class="max-w-[1200px] mx-auto px-4 mb-12">
+
     
     {{-- Categories Section --}}
     <div class="mb-10">
@@ -38,7 +39,7 @@ $admin = Auth::guard('admin')->user();
         </div>
     </div>
 
-    {{-- Ending Soon Section --}}
+    {{-- Ending Soon Section --}} 
     <div class="mb-10">
         <div class="flex items-center justify-between mb-4">
             <h2 class="text-2xl font-bold">Ending Soon</h2>

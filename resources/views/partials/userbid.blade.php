@@ -12,13 +12,22 @@
         : null;
     $hasReview = $existingReview !== null;
 
-    $now = now();
+    $now = \Carbon\Carbon::now();
     $end = \Carbon\Carbon::parse($bid->auction->end_date);
-    $timeLeft = $end->isFuture() ? $end->diffForHumans($now, ['parts' => 2, 'short' => true]) : 'Ended';
+    if ($isClosed || !$end->isFuture()) {
+        $timeLeft = 'Finished';
+    } else {
+        $diff = $end->diff($now);
+        $parts = [];
+        if ($diff->d > 0) $parts[] = $diff->d . 'd';
+        if ($diff->h > 0) $parts[] = $diff->h . 'h';
+        if ($diff->i > 0 && count($parts) < 2) $parts[] = $diff->i . 'm';
+        $timeLeft = $parts ? implode(' ', $parts) : 'Less than 1m';
+    }
 
     // Color logic
     if ($isCanceled) {
-        $cardClass = 'border-gray-300 bg-gray-100 text-gray-400';
+        $cardClass = 'border-gray-300 bg-gray-50 text-gray-400';
         $buttonClass = 'bg-gray-200 text-gray-500 hover:bg-gray-300';
         $buttonText = 'Auction Canceled';
     } elseif ($isHighest && $isClosed) {
@@ -40,35 +49,56 @@
     }
 @endphp
 
-<article class="border-2 {{ $cardClass }} rounded-lg shadow p-3 mb-4 flex flex-col gap-2 items-stretch" style="width:12rem;height:12rem;">
+<div class="h-full group">
+<article class="border-2 {{ $cardClass }} rounded-xl shadow-md p-4 flex flex-col gap-3 items-stretch w-full h-full transition-all duration-300 hover:-translate-y-1 relative overflow-hidden">
+    
     <header class="mb-1">
-        <h2 class="text-sm font-bold text-gray-800 truncate">
-            <a href="{{ route('auctions.show', $bid->auction->id) }}" class="hover:underline">
+        <h2 class="text-sm font-bold text-gray-800 line-clamp-2 leading-tight">
+            <a href="{{ route('auctions.show', $bid->auction->id) }}" class="hover:text-primary transition-colors">
                 {{ $bid->auction->title }}
             </a>
         </h2>
     </header>
-    <ul class="text-xs text-gray-700 space-y-1 flex-1 flex flex-col justify-center">
-        <li><span class="font-semibold">Highest Bid:</span> ${{ number_format($highestBid ?? $bid->auction->start_price, 2) }}</li>
-        <li><span class="font-semibold">Your Bid:</span> ${{ number_format($bid->amount, 2) }}</li>
-        <li><span class="font-semibold">Time Left:</span> {{ $timeLeft }}</li>
-    </ul>
     
-    <div class="flex mt-1">
+    <div class="flex-1 flex flex-col justify-center gap-2">
+        <div class="space-y-2">
+            <div class="flex justify-between items-center">
+                <span class="text-xs text-gray-600 font-medium">Highest Bid</span>
+                <span class="text-sm font-bold text-gray-800">${{ number_format($highestBid ?? $bid->auction->start_price, 2) }}</span>
+            </div>
+            <div class="flex justify-between items-center">
+                <span class="text-xs text-gray-600 font-medium">Your Bid</span>
+                <span class="text-sm font-bold {{ $isHighest ? 'text-green-600' : 'text-red-600' }}">
+                    ${{ number_format($bid->amount, 2) }}
+                </span>
+            </div>
+            <div class="flex justify-between items-center pt-1 border-t border-gray-200">
+                <span class="text-xs text-gray-600 font-medium flex items-center gap-1">
+                    Time Left
+                </span>
+                <span class="text-xs font-semibold {{ $isClosed ? 'text-gray-500' : 'text-primary' }}">
+                    {{ $isClosed ? 'Finished' : $timeLeft }}
+                </span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="flex mt-2">
         @if($canReview)
         <button
             onclick="openReviewModal({{ $bid->auction->id }})"
-            class="w-full px-2 py-1 rounded font-semibold shadow text-center text-xs transition bg-indigo-600 text-white hover:bg-indigo-700">
+            class="w-full px-3 py-2 rounded-lg font-bold shadow-md text-center text-xs transition-all transform hover:scale-105 bg-primary text-white hover:bg-primary-dark">
             {{ $buttonText }}
         </button>
         @else
             <a href="{{ route('auctions.show', $bid->auction->id) }}"
-                class="w-full px-2 py-1 rounded font-semibold shadow text-center text-xs transition {{ $buttonClass }}">
+                class="w-full px-3 py-2 rounded-lg font-bold shadow-md text-center text-xs transition-all transform hover:scale-105 {{ $buttonClass }}">
                 {{ $buttonText }}
             </a>
         @endif
     </div>
 </article>
+</div>
 
 {{-- REVIEW MODAL --}}
 <div

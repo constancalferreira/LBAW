@@ -13,7 +13,7 @@ class Category extends Model
 {
     public $timestamps = false;
     protected $table = 'category';
-    protected $fillable = ["name", "description"];
+    protected $fillable = ["name", "description", "id_administrator"];
 
     /**
      * Get the auction that have this category.
@@ -27,14 +27,13 @@ class Category extends Model
     }
 
     /**
-     * Get the admin that created this auction.
+     * Get the admin that created this category.
      *
-     * Defines a one-to-many relationship:
-     * A category can only be created by one admin.
+     * Defines a many-to-one relationship:
+     * A category is created by one administrator.
      */
-
-    public function admin(): BelongsTo
+    public function administrator(): BelongsTo
     {
-        return $this->belongsTo(Admin::class);
+        return $this->belongsTo(Administrator::class, 'id_administrator');
     }
 }

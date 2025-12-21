@@ -193,8 +193,7 @@
                 
                 <div class="flex items-center gap-2">
                     <label class="text-sm text-gray-600">Sort by</label>
-                    <select name="sort" onchange="window.location.href='{{ route('auctions.search') }}?' + new URLSearchParams({...Object.fromEntries(new URLSearchParams(window.location.search)), sort: this.value}).toString()" 
-                            class="px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-primary">
+                    <select name="sort" id="sort-select" class="px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-primary">
                         <option value="ending_soon" {{ request('sort') == 'ending_soon' ? 'selected' : '' }}>Ending soonest</option>
                         <option value="newest" {{ request('sort') == 'newest' ? 'selected' : '' }}>Newly listed</option>
                         <option value="popular" {{ request('sort') == 'popular' ? 'selected' : '' }}>Most bids</option>
@@ -259,6 +258,25 @@ document.addEventListener('DOMContentLoaded', function() {
                 advFilters.classList.remove('hidden');
                 toggleBtn.textContent = 'Hide Advanced Price Filters';
             }
+        });
+    }
+
+    // Sort dropdown - preserve all filter parameters
+    const sortSelect = document.getElementById('sort-select');
+    if (sortSelect) {
+        sortSelect.addEventListener('change', function() {
+            const form = document.getElementById('filter-form');
+            const sortInput = form.querySelector('input[name="sort"]');
+            if (sortInput) {
+                sortInput.value = this.value;
+            } else {
+                const newInput = document.createElement('input');
+                newInput.type = 'hidden';
+                newInput.name = 'sort';
+                newInput.value = this.value;
+                form.appendChild(newInput);
+            }
+            form.submit();
         });
     }
 });
