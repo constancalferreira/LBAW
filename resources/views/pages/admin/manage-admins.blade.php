@@ -3,12 +3,12 @@
 @section('title', 'Manage Admins')
 
 @section('content')
-<div class="container mx-auto px-4 py-8 max-w-[1200px]">
-    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
-        <h1 class="text-2xl sm:text-3xl font-bold text-gray-800">Manage Administrators</h1>
-        <a href="{{ route('admin.create') }}" class="bg-primary hover:bg-primary-dark text-white font-semibold py-2 px-4 rounded transition duration-200 whitespace-nowrap">
+<section class="max-w-[1200px] container mx-auto px-4 py-8">    
+    <div class="flex items-center justify-between mb-6">
+        <h1 class="text-3xl font-bold text-gray-800">Admin Management</h1>
+        <a href="{{ route('admin.create') }}" class="bg-primary hover:bg-primary-dark text-white font-semibold py-2 px-4 rounded transition">
             Create New Admin
-        </a>
+        </a>    
     </div>
 
     @if(session('success'))
@@ -23,63 +23,71 @@
         </div>
     @endif
 
-    <div class="bg-white rounded-lg shadow overflow-x-auto">
-        <table class="min-w-full divide-y divide-gray-200">
-            <thead class="bg-gray-50">
-                <tr>
-                    <th class="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Username</th>
-                    <th class="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden md:table-cell">Name</th>
-                    <th class="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden lg:table-cell">Email</th>
-                    <th class="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
-                    <th class="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden sm:table-cell">Created</th>
-                    <th class="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
-                </tr>
-            </thead>
-            <tbody class="bg-white divide-y divide-gray-200">
-                @forelse($admins as $admin)
-                    <tr class="hover:bg-gray-50">
-                        <td class="px-3 sm:px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ $admin->username }}</td>
-                        <td class="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-900 hidden md:table-cell">{{ $admin->name }}</td>
-                        <td class="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-900 hidden lg:table-cell">{{ $admin->email }}</td>
-                        <td class="px-3 sm:px-6 py-4 whitespace-nowrap">
-                            <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full 
-                                {{ $admin->role === 'SuperAdmin' ? 'bg-purple-100 text-purple-800' : 'bg-blue-100 text-blue-800' }}">
-                                {{ $admin->role }}
-                            </span>
-                        </td>
-                        <td class="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-500 hidden sm:table-cell">
-                            {{ \Carbon\Carbon::parse($admin->creation_date)->format('M d, Y') }}
-                        </td>
-                        <td class="px-3 sm:px-6 py-4 whitespace-nowrap text-sm font-medium">
-                            <a href="{{ route('admin.show', $admin->id) }}" class="text-primary hover:text-primary-dark mr-2 sm:mr-3">
-                                View
-                            </a>
-                            @if($admin->role !== 'SuperAdmin' && $admin->id !== Auth::guard('admin')->id())
-                                <form action="{{ route('admin.delete', $admin->id) }}" method="POST" class="inline" onsubmit="return confirm('Are you sure you want to delete this administrator?');">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="text-red-600 hover:text-red-900">
-                                        Delete
-                                    </button>
-                                </form>
-                            @endif
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="6" class="px-3 sm:px-6 py-4 text-center text-gray-500">
-                            No administrators found.
-                        </td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
+    <form action="{{ route('admin.manage') }}" method="GET" class="mb-6">
+        <div class="flex gap-2 items-center">
+            <input type="text" 
+                   name="query" 
+                   class="grow px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" 
+                   placeholder="Search admins by name, username, or email..." 
+                   value="{{ request('query') ?? '' }}">
+            
+            <button type="submit" class="bg-primary hover:bg-primary-dark text-white font-semibold py-2 px-6 rounded-lg transition">
+                Search
+            </button>
+            
+            @if(request('query'))
+                <a href="{{ route('admin.manage') }}" class="px-4 py-2 text-gray-600 hover:text-gray-800 font-semibold">
+                    Clear
+                </a>
+            @endif
+        </div>
+    </form>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        @forelse($admins as $admin)
+            <article class="bg-white rounded-lg shadow-md p-6 border border-gray-200 hover:shadow-lg transition">
+                <div class="flex justify-between items-start mb-4">
+                    <h3 class="text-xl font-bold text-gray-900">
+                        <a href="{{ route('admin.show', $admin->id) }}" class="hover:text-primary transition">{{ $admin->name }}</a>
+                    </h3>
+                    <a href="{{ route('admin.show', $admin->id) }}" class="text-primary hover:text-primary-dark font-semibold text-sm">View</a>
+                </div>
+
+                <ul class="space-y-2 mb-4">
+                    <li class="text-sm">
+                        <strong class="text-gray-700">Role:</strong> 
+                        <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full {{ $admin->role === 'SuperAdmin' ? 'bg-purple-100 text-purple-800' : 'bg-blue-100 text-blue-800' }}">
+                            {{ $admin->role }}
+                        </span>
+                    </li>
+                    <li class="text-sm"><strong class="text-gray-700">Username:</strong> <span class="text-gray-900">{{ $admin->username }}</span></li>
+                    <li class="text-sm"><strong class="text-gray-700">Email:</strong> <span class="text-gray-900">{{ $admin->email }}</span></li>
+                    <li class="text-sm"><strong class="text-gray-700">Created:</strong> <span class="text-gray-900">{{ \Carbon\Carbon::parse($admin->creation_date)->format('M d, Y') }}</span></li>
+                </ul>
+
+                <div class="flex flex-col gap-2">
+                    @if($admin->role !== 'SuperAdmin' && $admin->id !== Auth::guard('admin')->id())
+                        <form action="{{ route('admin.delete', $admin->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete {{ $admin->name }}?');">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="w-full bg-red-500 hover:bg-red-800 text-white font-semibold py-2 px-4 rounded transition">
+                                Delete Admin
+                            </button>
+                        </form>
+                    @endif
+                </div>
+            </article>
+        @empty
+            <div class="col-span-full bg-yellow-50 border border-yellow-200 text-yellow-800 text-center py-8 px-4 rounded-lg">
+                <p class="text-lg font-semibold">No administrators found in the system.</p>
+            </div>
+        @endforelse
     </div>
 
-    <div class="mt-6">
+    <div class="mt-8">
         <a href="{{ route('admin.dashboard') }}" class="text-primary hover:text-primary-dark">
             ← Back to Dashboard
         </a>
     </div>
-</div>
+</section>
 @endsection

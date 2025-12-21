@@ -200,15 +200,27 @@ class AdminController extends Controller
         return view('pages.admin.dashboard');
     }
 
-    public function manageAdmins()
+    public function manageAdmins(Request $request)
     {
         if (!$this->isSuperAdmin()) {
             abort(404);
         }
 
-        $admins = Administrator::orderBy('id', 'asc')->get();
+        $query = $request->input('query');
+
+        $admins = Administrator::query();
+
+        if ($query) {
+            $admins->where(function ($q) use ($query) {
+                $q->where('name', 'ILIKE', "%{$query}%")
+                    ->orWhere('username', 'ILIKE', "%{$query}%")
+                    ->orWhere('email', 'ILIKE', "%{$query}%");
+            });
+        }
+
+        $admins = $admins->orderBy('id', 'asc')->get();
         
-        return view('pages.admin.manage-admins', compact('admins'));
+        return view('pages.admin.manage-admins', compact('admins', 'query'));
     }
 
     public function createAdmin()
