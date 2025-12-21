@@ -310,7 +310,7 @@ class UserController extends Controller
         $user->credit += $amount;
         $user->save();
 
-        return redirect()->route('users.credit.show', ['user' => $user->id])
+        return redirect()->route('users.show', ['user' => $user->id])
             ->with('success', "Successfully added ". number_format($amount, 2) . "€ to your account!");
 
     }

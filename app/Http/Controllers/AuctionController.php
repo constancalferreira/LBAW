@@ -90,16 +90,23 @@ class AuctionController extends Controller
         * FULL-TEXT SEARCH (GIN)
         * --------------------------------------------------- */
         if ($search) {
-            $tsquery = implode(' & ', array_map(
-                fn($w) => $w . ':*',
-                explode(' ', strtolower($search))
-            ));
+            // separar palavras, ignorar curtas (<3 letras)
+            $words = array_filter(
+                explode(' ', strtolower($search)),
+                fn($w) => strlen($w) >= 3
+            );
 
-            $query
-                ->whereRaw("tsvectors @@ to_tsquery('english', ?)", [$tsquery])
-                ->orderByRaw("ts_rank(tsvectors, to_tsquery('english', ?)) DESC", [$tsquery])
-                ->orderBy('end_date', 'asc');
+            if (!empty($words)) {
+                $tsquery = implode(' & ', array_map(fn($w) => $w . ':*', $words));
+
+                $query
+                    ->whereRaw("tsvectors @@ to_tsquery('english', ?)", [$tsquery])
+                    ->orderByRaw("ts_rank(tsvectors, to_tsquery('english', ?)) DESC", [$tsquery])
+                    ->orderBy('end_date', 'asc');
+            }
         }
+
+
 
         /* ---------------------------------------------------
         * ADVANCED SEARCH (only when filters exist)
