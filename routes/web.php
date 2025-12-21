@@ -18,6 +18,7 @@ use App\Http\Controllers\Auth\OAuthController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\CategoryController;
 
 use App\Http\Controllers\MailController;
 use Illuminate\Http\Request;
@@ -64,7 +65,6 @@ Route::controller(AuctionController::class)->group(function () {
     Route::get('/auctions/{auction}', 'show')->name('auctions.show');
 });
 
-//Post method for bidding
 Route::middleware('auth')->controller(AuctionController::class)->group(function () {
     Route::post('/auctions', 'store')->name('auctions.store');
     Route::pattern('auction', '[0-9]+');
@@ -75,6 +75,7 @@ Route::middleware('auth')->controller(AuctionController::class)->group(function 
     Route::delete('/auctions/{auction}', 'destroy')->name('auctions.destroy');
     Route::post('/auctions/{auction}/follow', 'follow')->name('auctions.follow');
     Route::delete('/auctions/{auction}/unfollow', 'unfollow')->name('auctions.unfollow');
+    Route::post('auctions/{auction}/autobid', 'autoBid')->name('auctions.autoBid');
 });
 
 Route::middleware('auth')->post('/auctions/{auction}/report', [ReportController::class, 'store'])->name('reports.store');
@@ -138,6 +139,20 @@ Route::middleware('auth:admin')->prefix('admin')->group(function () {
     Route::get('reports/{report}', [ReportController::class, 'show'])->name('admin.reports.show');
     Route::patch('reports/{report}/status', [ReportController::class, 'updateStatus'])->name('admin.reports.updateStatus');
     Route::delete('reports/{report}', [ReportController::class, 'destroy'])->name('admin.reports.destroy');
+    
+    Route::get('categories', [CategoryController::class, 'index'])->name('admin.categories.index');
+    Route::get('categories/create', [CategoryController::class, 'create'])->name('admin.categories.create');
+    Route::post('categories', [CategoryController::class, 'store'])->name('admin.categories.store');
+    Route::get('categories/{category}/edit', [CategoryController::class, 'edit'])->name('admin.categories.edit');
+    Route::put('categories/{category}', [CategoryController::class, 'update'])->name('admin.categories.update');
+    Route::delete('categories/{category}', [CategoryController::class, 'destroy'])->name('admin.categories.destroy');
+    
+    Route::get('manage-admins', [AdminController::class, 'manageAdmins'])->name('admin.manage');
+    Route::get('admins/create', [AdminController::class, 'createAdmin'])->name('admin.create');
+    Route::post('admins', [AdminController::class, 'storeAdmin'])->name('admin.store');
+    Route::get('admins/{admin}/edit', [AdminController::class, 'editAdmin'])->name('admin.edit');
+    Route::put('admins/{admin}', [AdminController::class, 'updateAdmin'])->name('admin.update');
+    Route::delete('admins/{admin}', [AdminController::class, 'deleteAdmin'])->name('admin.delete');
     
     Route::get('{admin}', [AdminController::class, 'show'])->whereNumber('admin')->name('admin.show');
 });

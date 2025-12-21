@@ -5,7 +5,7 @@
 @section('content')
 
 <section class="text-center my-8">
-    <h1 class="text-3xl font-bold text-gray-800">Auctions</h1>
+    <h1 class="text-3xl font-bold text-gray-800">Auctions Management</h1>
 </section>
 
 <div class="max-w-6xl mx-auto p-4 space-y-6">

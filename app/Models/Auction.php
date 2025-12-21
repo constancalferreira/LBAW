@@ -132,7 +132,7 @@ class Auction extends Model
 
     public function autoBids(): HasMany
     {
-        return $this->hasMany(AutoBid::class);
+        return $this->hasMany(AutoBid::class, 'id_auction');
     }
 
     /**
@@ -155,7 +155,13 @@ class Auction extends Model
 
     public function lastBid()
     {
-        // Return the highest bid whose bidder hasn't been deleted.
+        // If auction is closed, return the highest bid (even if user is deleted)
+        if ($this->status === 'Closed') {
+            return $this->bids()
+                ->orderByDesc('amount')
+                ->first();
+        }
+        // If auction is open, return the highest bid from a non-deleted user
         return $this->bids()
             ->whereHas('user', function($q) {
                 $q->where('status', '<>', 'Deleted');

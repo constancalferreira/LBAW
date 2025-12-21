@@ -22,6 +22,11 @@ class BidPolicy
         $auction = $bid->auction;
         $amount = $bid->amount;
 
+        //Se o user tem dinheiro suficiente
+        if($bid->amount > $user->credit){
+            return Response::deny('Insufficient Funds');
+        }
+
         // Verifica se o usuário é o dono do leilão
         if ($auction->id_user === $user->id) {
             return Response::deny('As the owner of the auction you cannot bid on it.');

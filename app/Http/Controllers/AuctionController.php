@@ -10,7 +10,8 @@ use App\Models\User;
 use App\Models\Category;
 use App\Models\Image;
 use App\Models\Follow;
-use \App\Models\Review;
+use App\Models\Review;
+use App\Models\AutoBid;
 use App\Http\Controllers\FileController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -90,16 +91,23 @@ class AuctionController extends Controller
         * FULL-TEXT SEARCH (GIN)
         * --------------------------------------------------- */
         if ($search) {
-            $tsquery = implode(' & ', array_map(
-                fn($w) => $w . ':*',
-                explode(' ', strtolower($search))
-            ));
+            // separar palavras, ignorar curtas (<3 letras)
+            $words = array_filter(
+                explode(' ', strtolower($search)),
+                fn($w) => strlen($w) >= 3
+            );
 
-            $query
-                ->whereRaw("tsvectors @@ to_tsquery('english', ?)", [$tsquery])
-                ->orderByRaw("ts_rank(tsvectors, to_tsquery('english', ?)) DESC", [$tsquery])
-                ->orderBy('end_date', 'asc');
+            if (!empty($words)) {
+                $tsquery = implode(' & ', array_map(fn($w) => $w . ':*', $words));
+
+                $query
+                    ->whereRaw("tsvectors @@ to_tsquery('english', ?)", [$tsquery])
+                    ->orderByRaw("ts_rank(tsvectors, to_tsquery('english', ?)) DESC", [$tsquery])
+                    ->orderBy('end_date', 'asc');
+            }
         }
+
+
 
         /* ---------------------------------------------------
         * ADVANCED SEARCH (only when filters exist)
@@ -182,16 +190,21 @@ class AuctionController extends Controller
                 $query->where('status', 'Open')->orderBy('end_date', 'asc');
                 break;
             case 'newest':
-                $query->orderBy('start_date', 'desc');
+                $query->orderByRaw("CASE WHEN status = 'Open' THEN 0 ELSE 1 END")
+                      ->orderBy('start_date', 'desc');
                 break;
             case 'popular':
-                $query->withCount('bids')->orderBy('bids_count', 'desc');
+                $query->withCount('bids')
+                      ->orderByRaw("CASE WHEN status = 'Open' THEN 0 ELSE 1 END")
+                      ->orderBy('bids_count', 'desc');
                 break;
             case 'price_low':
-                $query->orderBy('start_price', 'asc');
+                $query->orderByRaw("CASE WHEN status = 'Open' THEN 0 ELSE 1 END")
+                      ->orderBy('start_price', 'asc');
                 break;
             case 'price_high':
-                $query->orderBy('start_price', 'desc');
+                $query->orderByRaw("CASE WHEN status = 'Open' THEN 0 ELSE 1 END")
+                      ->orderBy('start_price', 'desc');
                 break;
         }
 
@@ -299,7 +312,7 @@ class AuctionController extends Controller
         ]);
 
         // Últimos bids
-        $allBids = collect($auction->bids)->sortByDesc('date');
+        $allBids = collect($auction->bids)->sortByDesc('amount');
         $latestBids = $allBids->take(5);
         $currentBid = $allBids->max('amount') ?? $auction->start_price;
         $maxBid = $auction->max_price;
@@ -527,9 +540,18 @@ class AuctionController extends Controller
 
         Gate::authorize('delete', $auction);
 
+
+        // Delete all images associated with the auction's item
+        if ($auction->item && $auction->item->images) {
+            foreach ($auction->item->images as $img) {
+                if ($img->image_ref && $img->image_ref !== 'default.jpg') {
+                    \Storage::disk('Disk2542')->delete('auction/' . $img->image_ref);
+                }
+            }
+        }
         $auction->delete();
 
-        return redirect()->back()
+        return redirect()->route('users.show', Auth::id())
             ->with('success', 'Auction and all related data deleted successfully.');
     }
 
@@ -575,11 +597,46 @@ class AuctionController extends Controller
         // Fire Pusher event for real-time notifications
         event(new \App\Events\BidPlaced($bid));
 
-        if ($auction->max_price && $bid->amount >= $auction->max_price) {
+        if ($auction->max_price && $bid->amount == $auction->max_price) {
             $auction->status = 'Closed';
         }
         $auction->save();
 
+
+        return redirect()->route('auctions.show', $auction->id);
+    }
+
+    public function autoBid(Request $request, Auction $auction)
+    {
+        $user = auth()->user();
+
+        // Debug: ver o request
+        logger('AutoBid Request', $request->all());
+
+        $validated = $request->validate([
+            'auto_bid_max' => ['required', 'numeric', 'min:0.01'],
+            'auto_bid_step' => ['required', 'numeric', 'min:0.01'],
+        ]);
+
+        logger('Validated AutoBid', $validated);
+
+        // Cria o AutoBid
+        $autoBid = new AutoBid([
+            'max_amount' => $validated['auto_bid_max'],
+            'step'       => $validated['auto_bid_step'],
+            'id_user'    => $user->id,
+            'id_auction' => $auction->id,
+            'date'       => now(),
+        ]);
+
+        $autoBid->setRelation('auction', $auction);
+        Gate::authorize('create', $autoBid);
+        $autoBid->save();
+
+        logger('AutoBid saved', ['id' => $autoBid->id]);
+
+        // Dispara o job para processar o auto-bid
+        \App\Jobs\PlaceAutoBid::dispatch($auction->id);
 
         return redirect()->route('auctions.show', $auction->id);
     }

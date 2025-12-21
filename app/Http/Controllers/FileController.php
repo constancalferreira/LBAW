@@ -11,7 +11,7 @@ use App\Models\User;
 class FileController extends Controller
 {
     static $default = 'default.jpg';
-    static $diskName = 'Tutorial02';
+    static $diskName = 'Disk2542';
 
     static $systemTypes = [
         'profile' => ['png', 'jpg', 'jpeg', 'gif'],
@@ -28,12 +28,17 @@ class FileController extends Controller
         return asset($type . '/' . self::$default);
     }
 
-    private static function getFileName (String $type, int $id) {
+    private static function getFileName (String $type, int $id, $model = 'user') {
 
         $fileName = null;
         switch($type) {
             case 'profile':
-                $fileName = User::find($id)->picture;
+                if ($model === 'admin') {
+                    $admin = \App\Models\Administrator::find($id);
+                    $fileName = $admin ? $admin->picture : null;
+                } else {
+                    $fileName = User::find($id)->picture;
+                }
                 break;
             case 'post':
                 // other models
@@ -45,7 +50,7 @@ class FileController extends Controller
         return $fileName;
     }
 
-    static function get(String $type, int $userId) {
+    static function get(String $type, int $userId, $model = 'user') {
 
         // Validation: upload type
         if (!self::isValidType($type)) {
@@ -53,7 +58,7 @@ class FileController extends Controller
         }
 
         // Validation: file exists
-        $fileName = self::getFileName($type, $userId);
+        $fileName = self::getFileName($type, $userId, $model);
         if ($fileName) {
             return asset($type . '/' . $fileName);
         }
