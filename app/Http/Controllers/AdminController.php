@@ -301,4 +301,71 @@ class AdminController extends Controller
 
         return redirect()->route('admin.manage')->with('success', 'Administrator deleted successfully.');
     }
+
+    public function editAdmin(Administrator $admin)
+    {
+        $currentAdmin = Auth::guard('admin')->user();
+        
+        // Allow editing own profile or if SuperAdmin
+        if ($currentAdmin->id !== $admin->id && !$this->isSuperAdmin()) {
+            abort(403, 'Unauthorized');
+        }
+
+        return view('pages.admin.edit-admin', compact('admin'));
+    }
+
+    public function updateAdmin(Request $request, Administrator $admin)
+    {
+        $currentAdmin = Auth::guard('admin')->user();
+        
+        // Allow editing own profile or if SuperAdmin
+        if ($currentAdmin->id !== $admin->id && !$this->isSuperAdmin()) {
+            abort(403, 'Unauthorized');
+        }
+
+        $rules = [
+            'name' => 'required|string|max:255',
+            'username' => 'required|string|max:255|unique:administrator,username,' . $admin->id,
+            'email' => 'required|email|unique:administrator,email,' . $admin->id,
+            'picture' => 'nullable|mimes:png,jpg,jpeg,gif|max:2048',
+        ];
+
+        // Only validate password if provided
+        if ($request->filled('password')) {
+            $rules['password'] = 'string|min:8|confirmed';
+        }
+
+        // Only SuperAdmin can change roles, and cannot change their own role
+        if ($request->has('role') && $this->isSuperAdmin() && $currentAdmin->id !== $admin->id) {
+            $rules['role'] = 'required|in:Moderator,SuperAdmin';
+        }
+
+        $request->validate($rules);
+
+        $updateData = [
+            'name' => $request->name,
+            'username' => $request->username,
+            'email' => $request->email,
+        ];
+
+        // Handle picture upload
+        if ($request->hasFile('picture') && $request->file('picture')->isValid()) {
+            $fileName = FileController::store($request->file('picture'), 'profile');
+            $updateData['picture'] = $fileName;
+        }
+
+        // Update password if provided
+        if ($request->filled('password')) {
+            $updateData['password'] = Hash::make($request->password);
+        }
+
+        // Update role if allowed
+        if ($request->has('role') && $this->isSuperAdmin() && $currentAdmin->id !== $admin->id) {
+            $updateData['role'] = $request->role;
+        }
+
+        $admin->update($updateData);
+
+        return redirect()->route('admin.show', $admin->id)->with('success', 'Administrator updated successfully.');
+    }
 }

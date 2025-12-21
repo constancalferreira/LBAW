@@ -44,8 +44,13 @@
     <!-- COLUMN 2 -->
     @if(Auth::guard('admin')->check())
     <div class="flex flex-col gap-2 shrink-0 min-w-[180px]">
+        @if(Auth::guard('admin')->user()->id === $admin->id || Auth::guard('admin')->user()->role === 'SuperAdmin')
+        <a href="{{ route('admin.edit', $admin->id) }}" class="bg-primary hover:bg-primary-dark text-white font-semibold py-2 px-4 rounded transition text-center">
+            Edit Profile
+        </a>
+        @endif
         @if(Auth::guard('admin')->user()->role === 'SuperAdmin')
-        <a href="{{ route('admin.manage') }}" class="bg-primary hover:bg-primary-dark text-white font-semibold py-2 px-4 rounded transition text-center">
+        <a href="{{ route('admin.manage') }}" class="bg-gray-200 hover:bg-gray-300 text-primary-darker font-semibold py-2 px-4 rounded transition text-center">
             View All Admins
         </a>
         @endif

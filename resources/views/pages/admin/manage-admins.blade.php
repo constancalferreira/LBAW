@@ -50,7 +50,9 @@
                     <h3 class="text-xl font-bold text-gray-900">
                         <a href="{{ route('admin.show', $admin->id) }}" class="hover:text-primary transition">{{ $admin->name }}</a>
                     </h3>
-                    <a href="{{ route('admin.show', $admin->id) }}" class="text-primary hover:text-primary-dark font-semibold text-sm">View</a>
+                    <div class="flex gap-2">
+                            <a href="{{ route('admin.edit', $admin->id) }}" class="text-primary hover:text-primary-dark font-semibold text-sm">Edit</a>
+                    </div>
                 </div>
 
                 <ul class="space-y-2 mb-4">
