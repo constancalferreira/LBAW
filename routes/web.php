@@ -64,7 +64,6 @@ Route::controller(AuctionController::class)->group(function () {
     Route::get('/auctions/{auction}', 'show')->name('auctions.show');
 });
 
-//Post method for bidding
 Route::middleware('auth')->controller(AuctionController::class)->group(function () {
     Route::post('/auctions', 'store')->name('auctions.store');
     Route::pattern('auction', '[0-9]+');
@@ -75,6 +74,7 @@ Route::middleware('auth')->controller(AuctionController::class)->group(function 
     Route::delete('/auctions/{auction}', 'destroy')->name('auctions.destroy');
     Route::post('/auctions/{auction}/follow', 'follow')->name('auctions.follow');
     Route::delete('/auctions/{auction}/unfollow', 'unfollow')->name('auctions.unfollow');
+    Route::post('auctions/{auction}/autobid', 'autoBid')->name('auctions.autoBid');
 });
 
 Route::middleware('auth')->post('/auctions/{auction}/report', [ReportController::class, 'store'])->name('reports.store');

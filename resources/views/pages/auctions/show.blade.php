@@ -343,35 +343,98 @@
                     </div>
                 </div>
 
-                {{-- BID FORM --}}
+                {{-- BID AND AUTO-BID FORM --}}
                 @php 
                     $userIsWinning = Auth::check() && $auction->lastBid() && $auction->lastBid()->id_user === Auth::id();
                     $currentBid = $auction->lastBid()?->amount ?? $auction->start_price;
                 @endphp
+
+                {{-- NORMAL BID FORM --}}
                 <form action="{{ route('auctions.bid', $auction) }}" method="POST" class="mt-4 space-y-3">
                     @csrf
                     <input type="hidden" name="auction_id" value="{{ $auction->id }}">
-                    <input type="number" name="amount" step="0.01" min="{{$currentBid+0.01}}" placeholder="Your bid..." required class="w-full p-3 border border-gray-200 rounded">
-                    <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded font-semibold disabled:opacity-50"
-                        @if($auction->status !== 'Open' || !$user || ($auction->user && $auction->user->id === $user->id) || $userIsWinning || $auction->start_date>now()) disabled @endif>
+
+                    <input
+                        type="number"
+                        name="amount"
+                        step="0.01"
+                        min="{{ $currentBid + 0.01 }}"
+                        placeholder="Your bid..."
+                        required
+                        class="w-full p-3 border border-gray-200 rounded"
+                        @if($auction->status !== 'Open' || !$user || ($auction->user && $auction->user->id === $user->id) || $userIsWinning || $auction->start_date > now())
+                            disabled
+                        @endif
+                    >
+
+                    <button
+                        type="submit"
+                        class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded font-semibold disabled:opacity-50"
+                        @if($auction->status !== 'Open' || !$user || ($auction->user && $auction->user->id === $user->id) || $userIsWinning || $auction->start_date > now())
+                            disabled
+                        @endif
+                    >
                         Place bid
                     </button>
-
-                    {{-- feedback messages --}}
-                    <div class="text-sm mt-2">
-                        @if($auction->status !== 'Open')
-                        <div class="text-rose-600">This auction is not open.</div>
-                        @elseif($auction->start_date>now())
-                        <div class="text-rose-600">This auction has not started yet.</div>
-                        @elseif(!$user)
-                        <div class="text-rose-600">You must log in to bid.</div>
-                        @elseif($auction->user && $auction->user->id === $user->id)
-                        <div class="text-rose-600">You are the owner; you cannot bid.</div>
-                        @elseif($userIsWinning)
-                        <div class="text-emerald-600">You are winning! No need to bid.</div>
-                        @endif
-                    </div>
                 </form>
+
+                {{-- AUTO-BID FORM --}}
+                <form action="{{ route('auctions.autoBid', $auction) }}" method="POST" class="mt-4 space-y-3">
+                    @csrf
+                    <input type="hidden" name="auction_id" value="{{ $auction->id }}">
+
+                    <input
+                        type="number"
+                        name="auto_bid_max"
+                        step="0.01"
+                        min="{{ $currentBid + 0.01 }}"
+                        placeholder="Maximum auto-bid amount..."
+                        required
+                        class="w-full p-3 border border-gray-200 rounded"
+                        @if($auction->status !== 'Open' || !$user || ($auction->user && $auction->user->id === $user->id) || $userIsWinning || $auction->start_date > now())
+                            disabled
+                        @endif
+                    >
+
+                    <input
+                        type="number"
+                        name="auto_bid_step"
+                        step="0.01"
+                        min="0.01"
+                        placeholder="Increment step..."
+                        required
+                        class="w-full p-3 border border-gray-200 rounded"
+                        @if($auction->status !== 'Open' || !$user || ($auction->user && $auction->user->id === $user->id) || $userIsWinning || $auction->start_date > now())
+                            disabled
+                        @endif
+                    >
+
+                    <button
+                        type="submit"
+                        class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded font-semibold disabled:opacity-50"
+                        @if($auction->status !== 'Open' || !$user || ($auction->user && $auction->user->id === $user->id) || $userIsWinning || $auction->start_date > now())
+                            disabled
+                        @endif
+                    >
+                        Enable Auto-Bid
+                    </button>
+                </form>
+
+                {{-- FEEDBACK MESSAGES --}}
+                <div class="text-sm mt-2">
+                    @if($auction->status !== 'Open')
+                        <div class="text-rose-600">This auction is not open.</div>
+                    @elseif($auction->start_date > now())
+                        <div class="text-rose-600">This auction has not started yet.</div>
+                    @elseif(!$user)
+                        <div class="text-rose-600">You must log in to bid.</div>
+                    @elseif($auction->user && $auction->user->id === $user->id)
+                        <div class="text-rose-600">You are the owner; you cannot bid.</div>
+                    @elseif($userIsWinning)
+                        <div class="text-emerald-600">You are winning! No need to bid.</div>
+                    @endif
+                </div>
+
             </div>
 
             {{-- LATEST BIDDERS --}}

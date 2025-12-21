@@ -13,6 +13,14 @@ class Bid extends Model
     public $timestamps = false;
 
     protected $fillable = ["amount", "date", 'id_user', 'id_auction'];
+
+    protected static function booted()
+    {
+        static::created(function ($bid) {
+            dispatch(new \App\Jobs\PlaceAutoBid($bid->id_auction));
+        });
+    }
+
     /**
      * Get the auction that has this bid.
      *
