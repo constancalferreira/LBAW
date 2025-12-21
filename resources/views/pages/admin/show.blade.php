@@ -17,17 +17,11 @@
         <div class="flex flex-wrap gap-10 items-center">
             
             <div id="admin-image" class="shrink-0 w-full md:w-48 flex justify-start md:block">
-                @if($admin->picture)
-                    <img 
-                        src="{{ asset('storage/' . $admin->picture) }}" 
-                        alt="Profile Picture of {{ $admin->name }}"
-                        class="w-40 h-40 md:w-full md:h-48 object-cover rounded-full md:rounded-lg border-4 shadow-md"
-                    >
-                @else
-                    <div class="w-40 h-40 md:w-full md:h-48 rounded-full md:rounded-lg bg-primary flex items-center justify-center border-4 shadow-md">
-                        <span class="text-5xl md:text-7xl font-bold text-white">{{ strtoupper(substr($admin->name, 0, 1)) }}</span>
-                    </div>
-                @endif
+                <img 
+                    src="{{ $admin->getProfileImage() }}" 
+                    alt="Profile Picture of {{ $admin->name }}"
+                    class="w-40 h-40 md:w-full md:h-48 object-cover rounded-full md:rounded-lg border-4 shadow-md"
+                >
             </div>
 
             <div id="admin-info" class="flex-1">

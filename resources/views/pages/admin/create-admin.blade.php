@@ -149,11 +149,6 @@
   </form>
 </div>
 
-<div class="flex justify-center mt-6">
-  <a href="{{ route('admin.manage') }}" class="text-primary hover:text-primary-dark">
-    ← Back to Manage Administrators
-  </a>
-</div>
 
 <script>
 //preview
