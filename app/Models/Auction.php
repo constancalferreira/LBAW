@@ -132,7 +132,7 @@ class Auction extends Model
 
     public function autoBids(): HasMany
     {
-        return $this->hasMany(AutoBid::class);
+        return $this->hasMany(AutoBid::class, 'id_auction');
     }
 
     /**

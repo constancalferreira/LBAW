@@ -10,7 +10,8 @@ use App\Models\User;
 use App\Models\Category;
 use App\Models\Image;
 use App\Models\Follow;
-use \App\Models\Review;
+use App\Models\Review;
+use App\Models\AutoBid;
 use App\Http\Controllers\FileController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -311,7 +312,7 @@ class AuctionController extends Controller
         ]);
 
         // Últimos bids
-        $allBids = collect($auction->bids)->sortByDesc('date');
+        $allBids = collect($auction->bids)->sortByDesc('amount');
         $latestBids = $allBids->take(5);
         $currentBid = $allBids->max('amount') ?? $auction->start_price;
         $maxBid = $auction->max_price;
@@ -587,11 +588,46 @@ class AuctionController extends Controller
         // Fire Pusher event for real-time notifications
         event(new \App\Events\BidPlaced($bid));
 
-        if ($auction->max_price && $bid->amount >= $auction->max_price) {
+        if ($auction->max_price && $bid->amount == $auction->max_price) {
             $auction->status = 'Closed';
         }
         $auction->save();
 
+
+        return redirect()->route('auctions.show', $auction->id);
+    }
+
+    public function autoBid(Request $request, Auction $auction)
+    {
+        $user = auth()->user();
+
+        // Debug: ver o request
+        logger('AutoBid Request', $request->all());
+
+        $validated = $request->validate([
+            'auto_bid_max' => ['required', 'numeric', 'min:0.01'],
+            'auto_bid_step' => ['required', 'numeric', 'min:0.01'],
+        ]);
+
+        logger('Validated AutoBid', $validated);
+
+        // Cria o AutoBid
+        $autoBid = new AutoBid([
+            'max_amount' => $validated['auto_bid_max'],
+            'step'       => $validated['auto_bid_step'],
+            'id_user'    => $user->id,
+            'id_auction' => $auction->id,
+            'date'       => now(),
+        ]);
+
+        $autoBid->setRelation('auction', $auction);
+        Gate::authorize('create', $autoBid);
+        $autoBid->save();
+
+        logger('AutoBid saved', ['id' => $autoBid->id]);
+
+        // Dispara o job para processar o auto-bid
+        \App\Jobs\PlaceAutoBid::dispatch($auction->id);
 
         return redirect()->route('auctions.show', $auction->id);
     }

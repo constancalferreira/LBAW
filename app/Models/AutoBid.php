@@ -11,7 +11,19 @@ class AutoBid extends Model
 {
     public $timestamps = false;
 
-    protected $fillable = ["max_amount", "step","date"];
+    protected $table = 'auto_bid';  
+
+    protected $fillable = [
+        'max_amount',
+        'step',
+        'id_user',
+        'id_auction',
+        'date',
+    ];
+
+    protected $casts = [
+        'date' => 'datetime',
+    ];
     
     /**
      * Get the auction that has this autoBid.
@@ -34,7 +46,7 @@ class AutoBid extends Model
 
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'id_user');
     }
 
 
