@@ -218,7 +218,7 @@
                         </p>
                         <strong>Rating:</strong>
                         @if($auction->user->rating==0)
-                        Null
+                        No ratings yet
                         @else
                         <span style="color:#ffcc00; font-size:18px;">
                             {{ str_repeat('★', $auction->user->rating) }}
@@ -299,7 +299,7 @@
             {{-- LATEST REVIEWS (accordion) --}}
             <div class="bg-white p-5 rounded-xl shadow-sm">
                 <div class="flex items-center justify-between">
-                    <h3 class="text-lg font-semibold">Reviews</h3>
+                    <h3 class="text-lg font-semibold">Reviews given to this user</h3>
 
                     @if($allReviews->count() > 2)
                     <button id="toggle-reviews" class="text-sm font-medium text-indigo-600 hover:underline"
