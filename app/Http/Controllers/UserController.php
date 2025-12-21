@@ -73,6 +73,7 @@ class UserController extends Controller
                 if ($status === 'Closed') return 2;
                 return 1; // Canceled
             })
+            ->take(4)
             ->values();
 
         $purchases = $user->bids->filter(function ($bid) {
@@ -223,16 +224,66 @@ class UserController extends Controller
         return redirect()->route('users.show', $user->id)->with('status', 'Password updated successfully!');
     }
     
-    public function showBiddingHistory(User $user)
+    public function showBiddingHistory(Request $request, User $user)
     {
-        $bids = $user->bids()
-                    ->with('auction')
-                    ->orderBy('date', 'desc')
-                    ->get();
+        // Adding the same filtering logic as in show() method
+        $bidStatusFilter = $request->get('bid_status', 'all');
+        $auctionStateFilter = $request->get('auction_state', 'all');
+
+        // Get all bids with same filtering logic as show() method
+        $bids = $user->bids
+            ->sortByDesc('date')
+            ->filter(function ($bid) use ($bidStatusFilter, $auctionStateFilter) {
+                $auction = $bid->auction;
+                if (!$auction) return false;
+                
+                $highestBidAmount = $auction->bids->max('amount');
+                $isWinning = $bid->amount == $highestBidAmount;
+                
+                // Exclude if auction is closed and this bid is the highest (i.e., user won)
+                if ($auction->status === 'Closed' && $isWinning) {
+                    return false;
+                }
+                
+                // Applying auction state filter first
+                if ($auctionStateFilter !== 'all') {
+                    $status = strtolower($auction->status);
+                    if ($status !== $auctionStateFilter) {
+                        return false;
+                    }
+                }
+                
+                // Applying bid status filter ONLY for open auctions
+                if ($auction->status === 'Open') {
+                    if ($bidStatusFilter === 'winning' && !$isWinning) {
+                        return false;
+                    }
+                    if ($bidStatusFilter === 'losing' && $isWinning) {
+                        return false;
+                    }
+                } else {
+                    // For closed/canceled auctions, exclude them when filtering by winning/losing
+                    if ($bidStatusFilter !== 'all') {
+                        return false;
+                    }
+                }
+                
+                return true;
+            })
+            ->sortByDesc(function ($bid) {
+                // Priority: Open > Closed > Canceled
+                $status = $bid->auction->status;
+                if ($status === 'Open') return 3;
+                if ($status === 'Closed') return 2;
+                return 1; // Canceled
+            })
+            ->values();
 
         return view('pages.bids.history', [
             'user' => $user,
-            'bids' => $bids
+            'bids' => $bids,
+            'bidStatusFilter' => $bidStatusFilter,
+            'auctionStateFilter' => $auctionStateFilter
         ]);
     }
 
