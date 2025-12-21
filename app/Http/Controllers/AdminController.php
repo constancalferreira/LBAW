@@ -206,9 +206,52 @@ class AdminController extends Controller
             abort(404);
         }
 
-        $admins = Administrator::orderBy('creation_date', 'desc')->get();
+        $admins = Administrator::orderBy('id', 'asc')->get();
         
         return view('pages.admin.manage-admins', compact('admins'));
+    }
+
+    public function createAdmin()
+    {
+        if (!$this->isSuperAdmin()) {
+            abort(404);
+        }
+
+        return view('pages.admin.create-admin');
+    }
+
+    public function storeAdmin(Request $request)
+    {
+        if (!$this->isSuperAdmin()) {
+            abort(404);
+        }
+
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'username' => 'required|string|max:255|unique:administrator,username',
+            'email' => 'required|email|unique:administrator,email',
+            'password' => 'required|string|min:8|confirmed',
+            'picture' => 'nullable|mimes:png,jpg,jpeg,gif|max:2048',
+        ]);
+
+        $fileName = null;
+
+        if ($request->hasFile('picture') && $request->file('picture')->isValid()) {
+            $fileName = FileController::store($request->file('picture'), 'profile');
+        } else {
+            $fileName = FileController::$default;
+        }
+
+        Administrator::create([
+            'name' => $request->name,
+            'username' => $request->username,
+            'email' => $request->email,
+            'password' => Hash::make($request->password),
+            'picture' => $fileName,
+            'role' => 'Moderator',
+        ]);
+
+        return redirect()->route('admin.manage')->with('success', 'Administrator created successfully.');
     }
 
     public function deleteAdmin(Administrator $admin)
