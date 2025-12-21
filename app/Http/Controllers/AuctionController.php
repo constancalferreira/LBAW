@@ -542,7 +542,7 @@ class AuctionController extends Controller
 
         $auction->delete();
 
-        return redirect()->back()
+        return redirect()->route('users.show', Auth::id())
             ->with('success', 'Auction and all related data deleted successfully.');
     }
 
