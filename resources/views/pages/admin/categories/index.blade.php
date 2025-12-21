@@ -28,9 +28,9 @@
         <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
                 <tr>
-                    <th class="px-3 md:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
                     <th class="px-3 md:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
                     <th class="px-3 md:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden md:table-cell">Description</th>
+                    <th class="px-3 md:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden lg:table-cell">Creator</th>
                     <th class="px-3 md:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Auctions</th>
                     <th class="px-3 md:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                 </tr>
@@ -38,9 +38,11 @@
             <tbody class="bg-white divide-y divide-gray-200">
                 @forelse($categories as $category)
                     <tr>
-                        <td class="px-3 md:px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $category->id }}</td>
                         <td class="px-3 md:px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ $category->name }}</td>
                         <td class="px-3 md:px-6 py-4 text-sm text-gray-500 hidden md:table-cell">{{ $category->description ?? 'N/A' }}</td>
+                        <td class="px-3 md:px-6 py-4 whitespace-nowrap text-sm text-gray-500 hidden lg:table-cell">
+                            {{ $category->administrator->username ?? 'N/A' }}
+                        </td>
                         <td class="px-3 md:px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $category->auctions()->count() }}</td>
                         <td class="px-3 md:px-6 py-4 whitespace-nowrap text-sm font-medium">
                             <div class="flex flex-col md:flex-row gap-2">
