@@ -35,7 +35,7 @@
                 </form>
 
                 <!-- View Toggle -->
-                <div class="flex gap-2 border-2 border-gray-300 rounded-lg p-1">
+                <div class="hidden lg:flex gap-2 border-2 border-gray-300 rounded-lg p-1">
                     <a href="{{ route('users.bids', array_merge(['user' => $user], request()->all(), ['view' => 'table'])) }}" 
                        class="px-4 py-2 rounded transition {{ request('view', 'table') === 'table' ? 'bg-primary text-white' : 'bg-white text-gray-600 hover:bg-gray-100' }}">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -64,8 +64,8 @@
                 @endforeach
             </section>
         @else
-            <!-- Table View -->
-            <div class="overflow-x-auto rounded-lg shadow-lg">
+            <!-- Table View - Desktop Only -->
+            <div class="hidden lg:block overflow-x-auto rounded-lg shadow-lg">
                 <table class="min-w-full bg-white">
                 <thead class="bg-primary text-white">
                     <tr>
@@ -149,6 +149,13 @@
                 </tbody>
             </table>
         </div>
+        
+        <!-- Small Screen -->
+        <section class="lg:hidden grid grid-cols-2 md:grid-cols-3 gap-4">
+            @foreach($bids as $bid)
+                @include('partials.userbid', ['bid' => $bid, 'user' => $user])
+            @endforeach
+        </section>
         @endif
     @endif
 </div>
