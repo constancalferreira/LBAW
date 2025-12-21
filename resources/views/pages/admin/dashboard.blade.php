@@ -15,7 +15,7 @@
 <div class="max-w-lg mx-auto p-6 bg-white shadow-md rounded-lg border border-gray-200">
 
     <div class="flex flex-col gap-4">
-        <a href="{{ route('auctions.index') }}" 
+        <a href="{{ route('admin.auctions.index') }}" 
            class="w-full text-white bg-blue-700 hover:bg-blue-800 font-semibold py-3 px-4 rounded text-center transition">
            Manage Auctions
         </a>

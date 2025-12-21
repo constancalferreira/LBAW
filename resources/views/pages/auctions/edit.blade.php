@@ -10,7 +10,7 @@
         @php
             $isAdmin = Auth::guard('admin')->check();
             $formRoute = $isAdmin
-                ? ($auction->exists ? route('admin.auctions.update', $auction->id) : route('admin.auctions.store'))
+                ? route('admin.auctions.update', $auction->id)
                 : ($auction->exists ? route('auctions.update', $auction->id) : route('auctions.store'));
         @endphp
 
@@ -18,6 +18,17 @@
             @csrf
             @if($auction->id)
                 @method('PATCH')
+            @endif
+
+            @if($errors->any())
+                <div class="mb-4 p-4 bg-red-50 border border-red-200 text-red-700 rounded">
+                    <strong>Oops! There were some problems with your input:</strong>
+                    <ul class="mt-2 list-disc list-inside">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
             @endif
 
             {{-- Auction Details --}}
@@ -182,12 +193,10 @@ document.addEventListener('DOMContentLoaded', function() {
     const endInput = document.getElementById('end_date');
     const currentStart = new Date(startInput.value);
     const currentEnd = new Date(endInput.value);
-
     flatpickr("#auction_range", {
         mode: "range",
         enableTime: true,
         dateFormat: "Y-m-d H:i",
-        minDate: "today",
         defaultDate: [currentStart, currentEnd],
         onClose: function(selectedDates) {
             if (selectedDates.length === 2) {

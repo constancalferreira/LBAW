@@ -189,16 +189,21 @@ class AuctionController extends Controller
                 $query->where('status', 'Open')->orderBy('end_date', 'asc');
                 break;
             case 'newest':
-                $query->orderBy('start_date', 'desc');
+                $query->orderByRaw("CASE WHEN status = 'Open' THEN 0 ELSE 1 END")
+                      ->orderBy('start_date', 'desc');
                 break;
             case 'popular':
-                $query->withCount('bids')->orderBy('bids_count', 'desc');
+                $query->withCount('bids')
+                      ->orderByRaw("CASE WHEN status = 'Open' THEN 0 ELSE 1 END")
+                      ->orderBy('bids_count', 'desc');
                 break;
             case 'price_low':
-                $query->orderBy('start_price', 'asc');
+                $query->orderByRaw("CASE WHEN status = 'Open' THEN 0 ELSE 1 END")
+                      ->orderBy('start_price', 'asc');
                 break;
             case 'price_high':
-                $query->orderBy('start_price', 'desc');
+                $query->orderByRaw("CASE WHEN status = 'Open' THEN 0 ELSE 1 END")
+                      ->orderBy('start_price', 'desc');
                 break;
         }
 
@@ -321,7 +326,6 @@ class AuctionController extends Controller
                 ->first();
         }
         $allReviews = Review::where('id_receiver', $auction->user->id)
-            ->where('id_auction', $auction->id)
             ->with('sender')
             ->get();
         $latestReviews = $allReviews->take(2);
@@ -378,7 +382,8 @@ class AuctionController extends Controller
      */
     public function update(Request $request, Auction $auction)
     {
-        Gate::authorize('update', $auction);
+        $user = Auth::guard('admin')->user() ?? Auth::user();
+        Gate::forUser($user)->authorize('update', $auction);
 
         $data = $request->validate([
             // Auction
@@ -386,7 +391,7 @@ class AuctionController extends Controller
             'description' => 'nullable|string',
             'start_price' => 'required|numeric|min:1',
             'max_price' => 'nullable|numeric|min:1',
-            'start_date' => ['required', 'date', 'after_or_equal:now'],
+            'start_date' => ['required', 'date'],
             'end_date' => 'required|date|after:start_date',
             'id_category' => 'required|exists:category,id',
 
@@ -536,7 +541,7 @@ class AuctionController extends Controller
 
         $auction->delete();
 
-        return redirect()->route('users.show', $auction->id_user)
+        return redirect()->back()
             ->with('success', 'Auction and all related data deleted successfully.');
     }
 
@@ -589,5 +594,39 @@ class AuctionController extends Controller
 
 
         return redirect()->route('auctions.show', $auction->id);
+    }
+
+    public function adminIndex(Request $request)
+    {
+        $query = Auction::with([
+            'user',
+            'item.images',
+            'category',
+            'bids'
+        ]);
+
+        // Simple admin search
+        if ($search = trim($request->input('q'))) {
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'ILIKE', "%{$search}%")
+                    ->orWhereHas(
+                        'user',
+                        fn($u) =>
+                        $u->where('username', 'ILIKE', "%{$search}%")
+                            ->orWhere('email', 'ILIKE', "%{$search}%")
+                    );
+            });
+        }
+
+        // Status filter (admin-only power)
+        if ($status = $request->input('status')) {
+            $query->where('status', $status);
+        }
+
+        $auctions = $query
+            ->orderBy('start_date', 'desc')
+            ->paginate(12);
+
+        return view('pages.admin.auctions.index', compact('auctions'));
     }
 }
