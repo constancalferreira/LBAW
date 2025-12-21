@@ -53,7 +53,7 @@ class AuctionController extends Controller
         $search = trim($request->input('search'));
         $advanced = $request->boolean('advanced');
 
-        // Advanced fields
+        // Advanced filters
         $minStart = $request->input('min_start_price');
         $maxStart = $request->input('max_start_price');
         $minMax   = $request->input('min_max_price');
@@ -61,37 +61,18 @@ class AuctionController extends Controller
         $minBid   = $request->input('min_current_bid');
         $maxBid   = $request->input('max_current_bid');
 
-        /* ---------------------------------------------------
-        * DETECTA SE O ADVANCED TEM ALGUM FILTRO
-        * --------------------------------------------------- */
         $advancedHasFilters =
             ($minStart !== null && $minStart !== '') ||
             ($maxStart !== null && $maxStart !== '') ||
-            ($minMax   !== null && $minMax   !== '') ||
-            ($maxMax   !== null && $maxMax   !== '') ||
-            ($minBid   !== null && $minBid   !== '') ||
-            ($maxBid   !== null && $maxBid   !== '');
+            ($minMax !== null && $minMax !== '') ||
+            ($maxMax !== null && $maxMax !== '') ||
+            ($minBid !== null && $minBid !== '') ||
+            ($maxBid !== null && $maxBid !== '');
 
-        /* ---------------------------------------------------
-        * EXACT MATCH SEARCH (quando advanced=true mas vazio)
-        * --------------------------------------------------- */
-        if ($advanced && !$advancedHasFilters) {
-
-            if ($search) {
-                $query
-                    ->where('title', '=', $search)
-                    ->orWhere('description', '=', $search);
-            }
-
-            $query->orderBy('end_date', 'asc');
-            return view('pages.auctions.index', ['auctions' => $query->get()]);
-        }
-
-        /* ---------------------------------------------------
-        * FULL-TEXT SEARCH (GIN)
-        * --------------------------------------------------- */
+        // -------------------------------
+        // Full-text search com pesos
+        // -------------------------------
         if ($search) {
-            // separar palavras, ignorar curtas (<3 letras)
             $words = array_filter(
                 explode(' ', strtolower($search)),
                 fn($w) => strlen($w) >= 3
@@ -100,119 +81,92 @@ class AuctionController extends Controller
             if (!empty($words)) {
                 $tsquery = implode(' & ', array_map(fn($w) => $w . ':*', $words));
 
-                $query
-                    ->whereRaw("tsvectors @@ to_tsquery('english', ?)", [$tsquery])
-                    ->orderByRaw("ts_rank(tsvectors, to_tsquery('english', ?)) DESC", [$tsquery])
-                    ->orderBy('end_date', 'asc');
+                $query->whereRaw(
+                    "(setweight(to_tsvector('english', coalesce(title,'')), 'A') || " .
+                    "setweight(to_tsvector('english', coalesce(description,'')), 'B')) @@ to_tsquery('english', ?)",
+                    [$tsquery]
+                )
+                ->orderByRaw(
+                    "ts_rank(" .
+                    "setweight(to_tsvector('english', coalesce(title,'')), 'A') || " .
+                    "setweight(to_tsvector('english', coalesce(description,'')), 'B'), " .
+                    "to_tsquery('english', ?)) DESC",
+                    [$tsquery]
+                )
+                ->orderBy('end_date', 'asc');
             }
         }
 
-
-
-        /* ---------------------------------------------------
-        * ADVANCED SEARCH (only when filters exist)
-        * --------------------------------------------------- */
+        // -------------------------------
+        // Advanced filters
+        // -------------------------------
         if ($advanced && $advancedHasFilters) {
-
-            if ($minStart !== null && $minStart !== '') {
-                $query->where('start_price', '>=', floatval($minStart));
-            }
-
-            if ($maxStart !== null && $maxStart !== '') {
-                $query->where('start_price', '<=', floatval($maxStart));
-            }
+            if ($minStart !== null && $minStart !== '') $query->where('start_price', '>=', floatval($minStart));
+            if ($maxStart !== null && $maxStart !== '') $query->where('start_price', '<=', floatval($maxStart));
 
             if ($minMax !== null && $minMax !== '') {
                 $query->where(function ($q) use ($minMax) {
-                    $q->where('max_price', '>=', floatval($minMax))
-                        ->orWhereNull('max_price');
+                    $q->where('max_price', '>=', floatval($minMax))->orWhereNull('max_price');
                 });
             }
-
             if ($maxMax !== null && $maxMax !== '') {
                 $query->where(function ($q) use ($maxMax) {
-                    $q->where('max_price', '<=', floatval($maxMax))
-                        ->orWhereNull('max_price');
+                    $q->where('max_price', '<=', floatval($maxMax))->orWhereNull('max_price');
                 });
             }
 
             if ($minBid || $maxBid) {
                 $query->where(function ($q) use ($minBid, $maxBid) {
-
                     if ($minBid !== null && $minBid !== '') {
-                        $q->whereRaw(
-                            "(SELECT MAX(b.amount) FROM bid b WHERE b.id_auction = auction.id) >= ?",
-                            [floatval($minBid)]
-                        );
+                        $q->whereRaw("(SELECT COALESCE(MAX(amount),0) FROM bid WHERE bid.id_auction = auction.id) >= ?", [floatval($minBid)]);
                     }
-
                     if ($maxBid !== null && $maxBid !== '') {
-                        $q->whereRaw(
-                            "(SELECT MAX(b.amount) FROM bid b WHERE b.id_auction = auction.id) <= ?",
-                            [floatval($maxBid)]
-                        );
+                        $q->whereRaw("(SELECT COALESCE(MAX(amount),0) FROM bid WHERE bid.id_auction = auction.id) <= ?", [floatval($maxBid)]);
                     }
                 });
             }
         }
 
-        // Category filter
-        if ($category = $request->input('category')) {
-            $query->where('id_category', $category);
-        }
+        // -------------------------------
+        // Outros filtros
+        // -------------------------------
+        if ($category = $request->input('category')) $query->where('id_category', $category);
+        if ($minPrice = $request->input('min_price')) $query->where('start_price', '>=', floatval($minPrice));
+        if ($maxPrice = $request->input('max_price')) $query->where('start_price', '<=', floatval($maxPrice));
 
-        // Price range (simple)
-        if ($minPrice = $request->input('min_price')) {
-            $query->where('start_price', '>=', floatval($minPrice));
-        }
-        if ($maxPrice = $request->input('max_price')) {
-            $query->where('start_price', '<=', floatval($maxPrice));
-        }
+        if ($statuses = $request->input('status')) $query->whereIn('status', $statuses);
+        else $query->where('status', 'Open');
 
-        // Status filter - default to "Open" if no status is provided
-        if ($statuses = $request->input('status')) {
-            $query->whereIn('status', $statuses);
-        } else {
-            $query->where('status', 'Open');
-        }
-
-        // Condition filter
         if ($conditions = $request->input('condition')) {
-            $query->whereHas('item', function ($q) use ($conditions) {
-                $q->whereIn('condition', $conditions);
-            });
+            $query->whereHas('item', fn($q) => $q->whereIn('condition', $conditions));
         }
 
+        // -------------------------------
         // Sorting
+        // -------------------------------
         $sort = $request->input('sort', 'ending_soon');
         switch ($sort) {
-            case 'ending_soon':
-                $query->where('status', 'Open')->orderBy('end_date', 'asc');
-                break;
-            case 'newest':
-                $query->orderBy('start_date', 'desc');
-                break;
-            case 'popular':
-                $query->withCount('bids')->orderBy('bids_count', 'desc');
-                break;
-            case 'price_low':
-                $query->orderBy('start_price', 'asc');
-                break;
-            case 'price_high':
-                $query->orderBy('start_price', 'desc');
-                break;
+            case 'ending_soon': $query->orderBy('end_date', 'asc'); break;
+            case 'newest': $query->orderBy('start_date', 'desc'); break;
+            case 'popular': $query->withCount('bids')->orderBy('bids_count', 'desc'); break;
+            case 'price_low': $query->orderBy('start_price', 'asc'); break;
+            case 'price_high': $query->orderBy('start_price', 'desc'); break;
         }
 
-        /* ORDER BY DEFAULT */
-        if (!$search && !$sort) {
-            $query->orderBy('end_date', 'asc');
-        }
-
-        $categories = Category::all();
         $auctions = $query->get();
+        $categories = Category::all();
+
+        // -------------------------------
+        // Retorno AJAX ou normal
+        // -------------------------------
+        if ($request->ajax()) {
+            // Retorna apenas o HTML do grid, usando o partial
+            return view('partials.auctions-grid', compact('auctions'))->render();
+        }
 
         return view('pages.auctions.search', compact('auctions', 'categories'));
     }
+
 
 
     /**

@@ -3,10 +3,9 @@
 @section('title', 'Search Auctions | ' . config('app.name'))
 
 @section('content')
-
 <div class="max-w-[1200px] mx-auto px-4 py-8">
     <h1 class="text-3xl font-bold mb-6 mt-2">All Items</h1>
-    
+
     <div class="flex flex-col lg:flex-row gap-6">
         {{-- Left Sidebar - Filters --}}
         <aside class="w-full lg:w-64 shrink-0">
@@ -35,7 +34,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                 </svg>
             </button>
-            
+
             {{-- Active Filters Summary (Mobile) --}}
             @if(count($activeFilters) > 0)
                 <div class="lg:hidden mb-4 flex flex-wrap gap-2">
@@ -44,14 +43,13 @@
                     @endforeach
                 </div>
             @endif
-            
+
             <div id="filter-sidebar" class="hidden lg:block bg-gray-50 rounded-lg p-4 lg:sticky lg:top-4">
                 <form action="{{ route('auctions.search') }}" method="GET" id="filter-form">
-                    {{-- Preserve sort parameter --}}
                     @if(request('sort'))
                         <input type="hidden" name="sort" value="{{ request('sort') }}">
                     @endif
-                    
+
                     {{-- Search Input --}}
                     <div class="mb-6">
                         <input type="text" name="search" placeholder="Search items..." 
@@ -59,20 +57,17 @@
                                class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-primary">
                     </div>
 
-                    <h2 class="font-bold text-lg mb-4">Categories</h2>
-
                     {{-- Categories --}}
+                    <h2 class="font-bold text-lg mb-4">Categories</h2>
                     <div class="mb-6">
                         <label class="flex items-center mb-2 hover:bg-gray-100 p-2 rounded cursor-pointer">
-                            <input type="radio" name="category" value="" {{ !request('category') ? 'checked' : '' }} 
-                                   class="mr-2" onchange="this.form.submit()">
+                            <input type="radio" name="category" value="" {{ !request('category') ? 'checked' : '' }} class="mr-2">
                             <span>Any category</span>
                         </label>
                         @foreach($categories ?? [] as $category)
                             <label class="flex items-center mb-2 hover:bg-gray-100 p-2 rounded cursor-pointer">
                                 <input type="radio" name="category" value="{{ $category->id }}" 
-                                       {{ request('category') == $category->id ? 'checked' : '' }}
-                                       class="mr-2" onchange="this.form.submit()">
+                                       {{ request('category') == $category->id ? 'checked' : '' }} class="mr-2">
                                 <span>{{ $category->name }}</span>
                             </label>
                         @endforeach
@@ -82,48 +77,30 @@
                     <div class="mb-6">
                         <h3 class="font-semibold mb-3">Current Bid Range</h3>
                         <div class="space-y-3">
-                            <div>
-                                <div class="flex items-center gap-2">
-                                    <input type="number" name="min_price" placeholder="Min" 
-                                           value="{{ request('min_price') }}"
-                                           class="w-full px-2 py-1 border rounded text-sm">
-                                    <span class="text-gray-500">-</span>
-                                    <input type="number" name="max_price" placeholder="Max" 
-                                           value="{{ request('max_price') }}"
-                                           class="w-full px-2 py-1 border rounded text-sm">
-                                </div>
+                            <div class="flex items-center gap-2">
+                                <input type="number" name="min_price" placeholder="Min" value="{{ request('min_price') }}" class="w-full px-2 py-1 border rounded text-sm">
+                                <span class="text-gray-500">-</span>
+                                <input type="number" name="max_price" placeholder="Max" value="{{ request('max_price') }}" class="w-full px-2 py-1 border rounded text-sm">
                             </div>
-
-                            <div>
-                                <button type="button" id="toggle-advanced" class="text-primary hover:text-primary-dark text-sm font-semibold">
-                                    Show Advanced Price Filters
-                                </button>
-                            </div>
+                            <button type="button" id="toggle-advanced" class="text-primary hover:text-primary-dark text-sm font-semibold">
+                                Show Advanced Price Filters
+                            </button>
 
                             <div id="advanced-price-filters" class="hidden space-y-3 pt-2 border-t">
                                 <div>
                                     <label class="text-xs text-gray-600 mb-1 block">Start Price</label>
                                     <div class="flex items-center gap-2">
-                                        <input type="number" name="min_start_price" placeholder="Min" 
-                                               value="{{ request('min_start_price') }}"
-                                               class="w-full px-2 py-1 border rounded text-sm">
+                                        <input type="number" name="min_start_price" placeholder="Min" value="{{ request('min_start_price') }}" class="w-full px-2 py-1 border rounded text-sm">
                                         <span class="text-gray-500">-</span>
-                                        <input type="number" name="max_start_price" placeholder="Max" 
-                                               value="{{ request('max_start_price') }}"
-                                               class="w-full px-2 py-1 border rounded text-sm">
+                                        <input type="number" name="max_start_price" placeholder="Max" value="{{ request('max_start_price') }}" class="w-full px-2 py-1 border rounded text-sm">
                                     </div>
                                 </div>
-
                                 <div>
                                     <label class="text-xs text-gray-600 mb-1 block">Max Price</label>
                                     <div class="flex items-center gap-2">
-                                        <input type="number" name="min_max_price" placeholder="Min" 
-                                               value="{{ request('min_max_price') }}"
-                                               class="w-full px-2 py-1 border rounded text-sm">
+                                        <input type="number" name="min_max_price" placeholder="Min" value="{{ request('min_max_price') }}" class="w-full px-2 py-1 border rounded text-sm">
                                         <span class="text-gray-500">-</span>
-                                        <input type="number" name="max_max_price" placeholder="Max" 
-                                               value="{{ request('max_max_price') }}"
-                                               class="w-full px-2 py-1 border rounded text-sm">
+                                        <input type="number" name="max_max_price" placeholder="Max" value="{{ request('max_max_price') }}" class="w-full px-2 py-1 border rounded text-sm">
                                     </div>
                                 </div>
                             </div>
@@ -134,67 +111,48 @@
                     <div class="mb-6">
                         <h3 class="font-semibold mb-3">Status</h3>
                         <label class="flex items-center mb-2">
-                            <input type="checkbox" name="status[]" value="Open" 
-                                   {{ in_array('Open', request('status', ['Open'])) ? 'checked' : '' }}
-                                   class="mr-2">
+                            <input type="checkbox" name="status[]" value="Open" {{ in_array('Open', request('status', ['Open'])) ? 'checked' : '' }} class="mr-2">
                             <span>Active auctions</span>
                         </label>
                         <label class="flex items-center mb-2">
-                            <input type="checkbox" name="status[]" value="Closed" 
-                                   {{ in_array('Closed', request('status', [])) ? 'checked' : '' }}
-                                   class="mr-2">
+                            <input type="checkbox" name="status[]" value="Closed" {{ in_array('Closed', request('status', [])) ? 'checked' : '' }} class="mr-2">
                             <span>Ended auctions</span>
                         </label>
                     </div>
 
-                    {{-- Item Condition --}}
+                    {{-- Condition --}}
                     <div class="mb-6">
                         <h3 class="font-semibold mb-3">Condition</h3>
-                        <label class="flex items-center mb-2">
-                            <input type="checkbox" name="condition[]" value="Excellent" 
-                                   {{ in_array('Excellent', request('condition', [])) ? 'checked' : '' }}
-                                   class="mr-2">
-                            <span>Excellent</span>
-                        </label>
-                        <label class="flex items-center mb-2">
-                            <input type="checkbox" name="condition[]" value="Good" 
-                                   {{ in_array('Good', request('condition', [])) ? 'checked' : '' }}
-                                   class="mr-2">
-                            <span>Good</span>
-                        </label>
-                        <label class="flex items-center mb-2">
-                            <input type="checkbox" name="condition[]" value="Bad" 
-                                   {{ in_array('Bad', request('condition', [])) ? 'checked' : '' }}
-                                   class="mr-2">
-                            <span>Bad</span>
-                        </label>
+                        @foreach(['Excellent', 'Good', 'Bad'] as $cond)
+                            <label class="flex items-center mb-2">
+                                <input type="checkbox" name="condition[]" value="{{ $cond }}" {{ in_array($cond, request('condition', [])) ? 'checked' : '' }} class="mr-2">
+                                <span>{{ $cond }}</span>
+                            </label>
+                        @endforeach
                     </div>
 
                     <button type="submit" class="w-full bg-primary hover:bg-primary-dark text-white py-2 px-4 rounded transition">
                         Apply Filters
                     </button>
-                    
+
                     @if(request()->hasAny(['search', 'category', 'min_price', 'max_price', 'status', 'condition']))
-                        <a href="{{ route('auctions.search') }}" class="block text-center mt-2 text-primary hover:text-primary-dark text-sm">
-                            Clear all filters
-                        </a>
+                        <a href="{{ route('auctions.search') }}" class="block text-center mt-2 text-primary hover:text-primary-dark text-sm">Clear all filters</a>
                     @endif
                 </form>
             </div>
         </aside>
 
-        {{-- Right Content - Results --}}
+        {{-- Right Content --}}
         <main class="flex-1">
             {{-- Sort and Count --}}
             <div class="flex items-center justify-between mb-6">
                 <div class="text-gray-600">
                     <strong>{{ $auctions->count() }}</strong> items
                 </div>
-                
+
                 <div class="flex items-center gap-2">
                     <label class="text-sm text-gray-600">Sort by</label>
-                    <select name="sort" onchange="window.location.href='{{ route('auctions.search') }}?' + new URLSearchParams({...Object.fromEntries(new URLSearchParams(window.location.search)), sort: this.value}).toString()" 
-                            class="px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-primary">
+                    <select name="sort" id="sort-select" class="px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-primary">
                         <option value="ending_soon" {{ request('sort') == 'ending_soon' ? 'selected' : '' }}>Ending soonest</option>
                         <option value="newest" {{ request('sort') == 'newest' ? 'selected' : '' }}>Newly listed</option>
                         <option value="popular" {{ request('sort') == 'popular' ? 'selected' : '' }}>Most bids</option>
@@ -205,17 +163,8 @@
             </div>
 
             {{-- Auction Grid --}}
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                @forelse($auctions as $auction)
-                    @include('partials.auction', ['auction' => $auction])
-                @empty
-                    <div class="col-span-full text-center py-12">
-                        <p class="text-gray-500 text-lg">No auctions found matching your criteria.</p>
-                        <a href="{{ route('auctions.search') }}" class="text-primary hover:text-primary-dark mt-2 inline-block">
-                            Clear filters
-                        </a>
-                    </div>
-                @endforelse
+            <div id="auctions-container">
+                @include('partials.auctions-grid', ['auctions' => $auctions])
             </div>
         </main>
     </div>
@@ -227,41 +176,49 @@ document.addEventListener('DOMContentLoaded', function() {
     const mobileToggle = document.getElementById('mobile-filter-toggle');
     const filterSidebar = document.getElementById('filter-sidebar');
     const filterIcon = document.getElementById('filter-icon');
-
     if (mobileToggle && filterSidebar) {
-        mobileToggle.addEventListener('click', function() {
+        mobileToggle.addEventListener('click', () => {
             filterSidebar.classList.toggle('hidden');
             filterIcon.classList.toggle('rotate-180');
         });
     }
 
-    // Advanced price filters toggle
+    // Advanced price toggle
     const toggleBtn = document.getElementById('toggle-advanced');
     const advFilters = document.getElementById('advanced-price-filters');
-
     if (toggleBtn && advFilters) {
-        // Show advanced filters if they have values
-        const hasAdvancedValues = {{ request()->hasAny(['min_start_price', 'max_start_price', 'min_max_price', 'max_max_price']) ? 'true' : 'false' }};
+        const hasAdvancedValues = {{ request()->hasAny(['min_start_price','max_start_price','min_max_price','max_max_price']) ? 'true' : 'false' }};
         if (hasAdvancedValues) {
             advFilters.classList.remove('hidden');
             toggleBtn.textContent = 'Hide Advanced Price Filters';
         }
-
-        toggleBtn.addEventListener('click', function(e) {
+        toggleBtn.addEventListener('click', e => {
             e.preventDefault();
-            
             const isVisible = !advFilters.classList.contains('hidden');
-            
-            if (isVisible) {
-                advFilters.classList.add('hidden');
-                toggleBtn.textContent = 'Show Advanced Price Filters';
-            } else {
-                advFilters.classList.remove('hidden');
-                toggleBtn.textContent = 'Hide Advanced Price Filters';
-            }
+            advFilters.classList.toggle('hidden');
+            toggleBtn.textContent = isVisible ? 'Show Advanced Price Filters' : 'Hide Advanced Price Filters';
         });
     }
+
+    // AJAX filter update
+    const filterForm = document.getElementById('filter-form');
+    const auctionsContainer = document.getElementById('auctions-container');
+    const sortSelect = document.getElementById('sort-select');
+
+    const updateAuctions = () => {
+        const formData = new FormData(filterForm);
+        const params = new URLSearchParams(formData).toString();
+        fetch(`{{ route('auctions.search') }}?${params}`, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+            .then(res => res.text())
+            .then(html => auctionsContainer.innerHTML = html);
+    };
+
+    filterForm.addEventListener('input', () => {
+        clearTimeout(filterForm.ajaxTimeout);
+        filterForm.ajaxTimeout = setTimeout(updateAuctions, 300);
+    });
+
+    sortSelect.addEventListener('change', updateAuctions);
 });
 </script>
-
 @endsection
