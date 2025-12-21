@@ -1,0 +1,22 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    # Nível máximo de verificação
+    level: max
+
+    # Pastas a serem analisadas
+    paths:
+        - app
+        - routes
+        - config
+
+    # Ignorar diretórios irrelevantes
+    excludePaths:
+        - vendor
+        - storage
+        - bootstrap/cache
+
+    # Tipos de arquivos a analisar (Blade não é analisado)
+    fileExtensions:
+        - php

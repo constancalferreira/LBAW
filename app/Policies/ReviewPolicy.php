@@ -12,7 +12,7 @@ class ReviewPolicy
     /**
      * Criar review
      */
-    public function create(User $user, Auction $auction)
+    public function create(User $user, Auction $auction): Response
     {
         // auction tem de estar fechada
         if ($auction->status !== 'Closed') {
@@ -20,6 +20,7 @@ class ReviewPolicy
         }
 
         // verificar bid vencedora
+        /** @var \App\Models\Bid|null $highestBid */
         $highestBid = $auction->bids()
             ->orderByDesc('amount')
             ->first();
@@ -34,7 +35,7 @@ class ReviewPolicy
     /**
      * Atualizar review
      */
-    public function update(User $user, Review $review)
+    public function update(User $user, Review $review): Response
     {
         return $review->id_sender === $user->id
             ? Response::allow()
@@ -44,7 +45,7 @@ class ReviewPolicy
     /**
      * Apagar review
      */
-    public function delete(User $user, Review $review)
+    public function delete(User $user, Review $review): Response
     {
         return $review->id_sender === $user->id
             ? Response::allow()

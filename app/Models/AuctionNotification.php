@@ -4,11 +4,29 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
+/**
+ * @property int $id_notification
+ * @property int $id_auction
+ * @property int $id_receiver
+ * @property string $type
+ * @property-read \App\Models\Auction $auction
+ * @property-read \App\Models\Notification $notification
+ * @property-read \App\Models\User $receiver
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AuctionNotification newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AuctionNotification newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AuctionNotification query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AuctionNotification whereIdAuction($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AuctionNotification whereIdNotification($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AuctionNotification whereIdReceiver($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AuctionNotification whereType($value)
+ * @mixin \Eloquent
+ */
 class AuctionNotification extends Model
 {
-    use HasFactory;
-
     // Nome da tabela
     protected $table = 'auction_notification';
 
@@ -31,7 +49,7 @@ class AuctionNotification extends Model
     /**
      * Relacionamento com Notification
      */
-    public function notification()
+    public function notification(): BelongsTo
     {
         return $this->belongsTo(Notification::class, 'id_notification', 'id');
     }
@@ -39,7 +57,7 @@ class AuctionNotification extends Model
     /**
      * Relacionamento com Auction
      */
-    public function auction()
+    public function auction(): BelongsTo
     {
         return $this->belongsTo(Auction::class, 'id_auction', 'id');
     }
@@ -47,7 +65,7 @@ class AuctionNotification extends Model
     /**
      * Relacionamento com User (receiver)
      */
-    public function receiver()
+    public function receiver(): BelongsTo
     {
         return $this->belongsTo(User::class, 'id_receiver', 'id');
     }

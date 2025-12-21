@@ -19,6 +19,10 @@ class AutoBidPolicy
     {
         $auction = $autoBid->auction;
 
+        if (!$auction) {
+            return Response::deny('Auction not found.');
+        }
+
         // Valor e usuário do último lance
         $lastBid = $auction->lastBid();
         $lastBidAmount = $lastBid ? $lastBid->amount : $auction->start_price;
@@ -28,7 +32,7 @@ class AutoBidPolicy
             return Response::deny('As the owner of the auction you cannot auto-bid on it.');
         }
 
-        if ($auction->lastBid()->id_user === $user->id) {
+        if ($lastBidUserId === $user->id) {
             return Response::deny('You are already winning this auction.');
         }
 

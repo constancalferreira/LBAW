@@ -14,18 +14,24 @@ class MailModel extends Mailable
 {
     public $mailData;
 
-    public function __construct($mailData) {
+    public function __construct($mailData)
+    {
         $this->mailData = $mailData;
     }
 
-    public function envelope() {
+    public function envelope(): Envelope
+    {
         return new Envelope(
-            from: new Address(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME')),
+            from: new Address(
+                config('mail.from.address'),
+                config('mail.from.name')
+            ),
             subject: 'LBAW Tutorial 01 - Send Email',
         );
     }
-    
-    public function content() {
+
+    public function content()
+    {
         return new Content(
             view: 'pages.recover.sent',
         );
