@@ -64,12 +64,14 @@ class AdminController extends Controller
             });
         }
 
-        $users = $users->orderBy('id', 'asc')->get();
+        $users = $users->orderByRaw("CASE WHEN status = 'Deleted' THEN 1 ELSE 0 END")
+                       ->orderBy('id', 'asc')
+                       ->get();
 
         $userCount = $users->count();
         $adminStatus = 'Yes';
 
-        return view('pages.admin.panel', compact('userCount', 'adminStatus', 'users', 'query'));
+        return view('pages.admin.users.panel', compact('userCount', 'adminStatus', 'users', 'query'));
     }
 
     public function createUserForm()
@@ -78,7 +80,7 @@ class AdminController extends Controller
             return $this->unauthorizedResponse();
         }
 
-        return view('pages.admin.createuser');
+        return view('pages.admin.users.createuser');
     }
 
     public function storeNewUser(Request $request)
@@ -124,7 +126,7 @@ class AdminController extends Controller
             return $this->unauthorizedResponse();
         }
 
-        return view('pages.admin.edituser', compact('user'));
+        return view('pages.admin.users.edituser', compact('user'));
     }
 
     public function update(Request $request, User $user)

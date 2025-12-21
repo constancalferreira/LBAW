@@ -92,6 +92,11 @@ class UserController extends Controller
 
     public function edit(User $user)
     {
+        // Check if accessed from admin panel
+        if (request()->is('admin/*')) {
+            return view('pages.admin.users.edituser', compact('user'));
+        }
+        
         // Show a form to edit the user
         return view('pages.users.edit', compact('user'));
     }
