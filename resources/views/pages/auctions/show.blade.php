@@ -109,72 +109,49 @@
 
             {{-- IMAGE HERO + THUMBNAILS --}}
             <div class="bg-white rounded-xl shadow-lg overflow-hidden">
-                <div class="relative bg-gradient-to-r from-indigo-50 to-white p-6 md:p-8">
-                    @if(optional($auction->item)->images && collect($auction->item->images)->count() > 0)
-                    @php $images = collect($auction->item->images); @endphp
-
-                    <div id="gallery" class="grid grid-cols-1 gap-4">
-                        <div class="relative">
-                            {{-- Main image --}}
-                            <div id="main-image-wrapper" class="rounded-lg overflow-hidden shadow-md">
+                <div class="bg-gradient-to-r from-indigo-50 to-white p-4 md:p-8">
+                    @php $images = collect(optional($auction->item)->images ?? []); @endphp
+                    @if($images->count() > 0)
+                        <div class="flex flex-col gap-4">
+                            <div class="relative flex justify-center items-center">
                                 <img id="main-image" src="{{ $images[0]->url }}" alt="{{ $auction->title }}"
-                                    class="w-full h-[420px] md:h-[520px] object-contain transition-transform duration-300 ease-out cursor-zoom-in">
-                            </div>
-
-                            {{-- arrows --}}
-                            @if($images->count() > 1)
-                            <button id="prevBtn" aria-label="Previous image"
-                                class="absolute left-4 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white p-2 rounded-full shadow">
-                                ‹
-                            </button>
-                            <button id="nextBtn" aria-label="Next image"
-                                class="absolute right-4 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white p-2 rounded-full shadow">
-                                ›
-                            </button>
-                            @endif
-
-                            {{-- LIGHTBOX TRIGGER --}}
-                            <button id="open-lightbox" aria-label="Open image lightbox"
-                                class="absolute right-4 bottom-4 bg-black/60 text-white px-3 py-1.5 rounded-md text-sm hover:bg-black/70">
-                                View
-                            </button>
-                        </div>
-
-                        {{-- thumbnails --}}
-                        <div class="flex items-center gap-3 overflow-auto py-2">
-                            @foreach($images as $index => $img)
-                            <button
-                                class="thumb relative rounded-md overflow-hidden shrink-0 ring-2 ring-transparent hover:ring-indigo-300 transition"
-                                data-index="{{ $index }}">
-                                <img src="{{ $img->url }}" alt="Thumbnail {{ $index + 1 }}"
-                                    class="w-20 h-14 object-contain">
-                                @if($index === 0)
-                                <span
-                                    class="absolute inset-0 ring-2 ring-indigo-500 rounded-md pointer-events-none"></span>
+                                    class="rounded-lg shadow-md w-full max-h-[420px] md:max-h-[520px] object-contain bg-white border border-gray-100" />
+                                @if($images->count() > 1)
+                                    <button id="prevBtn" aria-label="Previous image"
+                                        class="absolute left-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white p-2 rounded-full shadow text-xl">‹</button>
+                                    <button id="nextBtn" aria-label="Next image"
+                                        class="absolute right-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white p-2 rounded-full shadow text-xl">›</button>
                                 @endif
-                            </button>
-                            @endforeach
+                                <button id="open-lightbox" aria-label="Open image lightbox"
+                                    class="absolute right-2 bottom-2 bg-black/70 text-white px-3 py-1.5 rounded-md text-xs hover:bg-black/80">View</button>
+                            </div>
+                            @if($images->count() > 1)
+                                <div class="flex gap-2 justify-center items-center overflow-x-auto py-1">
+                                    @foreach($images as $index => $img)
+                                        <button class="thumb group relative rounded-md overflow-hidden border-2 border-transparent focus:outline-none focus:border-indigo-500 transition" data-index="{{ $index }}">
+                                            <img src="{{ $img->url }}" alt="Thumbnail {{ $index + 1 }}" class="w-16 h-12 object-contain group-hover:opacity-80 transition" />
+                                            @if($index === 0)
+                                                <span class="absolute inset-0 border-2 border-indigo-500 rounded-md pointer-events-none"></span>
+                                            @endif
+                                        </button>
+                                    @endforeach
+                                </div>
+                            @endif
                         </div>
-                    </div>
-
-                    {{-- Lightbox modal --}}
-                    <div id="lightbox" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-6">
-                        <div class="max-w-5xl w-full">
-                            <div class="relative">
-                                <img id="lightbox-img" src="{{ $images[0]->url }}" alt="Lightbox image"
-                                    class="w-full h-[70vh] object-contain rounded-md">
-                                <button id="close-lightbox"
-                                    class="absolute right-3 top-3 bg-white/90 rounded-full p-2 shadow">✕</button>
-                                <button id="lb-prev"
-                                    class="absolute left-3 top-1/2 -translate-y-1/2 bg-white/90 rounded-full p-2 shadow">‹</button>
-                                <button id="lb-next"
-                                    class="absolute right-12 top-1/2 -translate-y-1/2 bg-white/90 rounded-full p-2 shadow">›</button>
+                        {{-- Lightbox modal --}}
+                        <div id="lightbox" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/80 p-4">
+                            <div class="max-w-3xl w-full">
+                                <div class="relative">
+                                    <img id="lightbox-img" src="{{ $images[0]->url }}" alt="Lightbox image"
+                                        class="w-full max-h-[70vh] object-contain rounded-md bg-white" />
+                                    <button id="close-lightbox" class="absolute right-3 top-3 bg-white/90 rounded-full p-2 shadow">✕</button>
+                                    <button id="lb-prev" class="absolute left-3 top-1/2 -translate-y-1/2 bg-white/90 rounded-full p-2 shadow">‹</button>
+                                    <button id="lb-next" class="absolute right-12 top-1/2 -translate-y-1/2 bg-white/90 rounded-full p-2 shadow">›</button>
+                                </div>
                             </div>
                         </div>
-                    </div>
-
                     @else
-                    <div class="p-12 text-center text-gray-400">No images available.</div>
+                        <div class="p-12 text-center text-gray-400">No images available.</div>
                     @endif
                 </div>
             </div>
