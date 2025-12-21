@@ -30,6 +30,16 @@ class AdminController extends Controller
         return DB::table('administrator')->where('id', $userId)->exists();
     }
 
+    private function isSuperAdmin(): bool
+    {
+        if (!Auth::guard('admin')->check()) {
+            return false;
+        }
+
+        $admin = Auth::guard('admin')->user();
+        return $admin->role === 'SuperAdmin';
+    }
+
     private function unauthorizedResponse()
     {
         return redirect('/')->with('error', 'You do not have administrative privileges.');
@@ -186,5 +196,52 @@ class AdminController extends Controller
         }
 
         return view('pages.admin.dashboard');
+    }
+
+    public function manageAdmins()
+    {
+        if (!$this->isSuperAdmin()) {
+            abort(404);
+        }
+
+        $admins = Administrator::orderBy('creation_date', 'desc')->get();
+        
+        return view('pages.admin.manage-admins', compact('admins'));
+    }
+
+    public function deleteAdmin(Administrator $admin)
+    {
+        if (!$this->isSuperAdmin()) {
+            abort(404);
+        }
+
+        // Prevent deleting SuperAdmin accounts
+        if ($admin->role === 'SuperAdmin') {
+            return redirect()->route('admin.manage')->with('error', 'SuperAdmin accounts cannot be deleted.');
+        }
+
+        // Prevent deleting yourself
+        if ($admin->id === Auth::guard('admin')->id()) {
+            return redirect()->route('admin.manage')->with('error', 'You cannot delete your own account.');
+        }
+
+        // Check if admin has created categories
+        $categoriesCount = DB::table('category')->where('id_administrator', $admin->id)->count();
+        if ($categoriesCount > 0) {
+            return redirect()->route('admin.manage')->with('error', "Cannot delete this administrator. They have created {$categoriesCount} categories. Please reassign or delete those categories first.");
+        }
+
+        // Check if admin is managing auctions
+        $auctionsCount = DB::table('manage_auction')->where('id_administrator', $admin->id)->count();
+        if ($auctionsCount > 0) {
+            return redirect()->route('admin.manage')->with('error', "Cannot delete this administrator. They are managing {$auctionsCount} auctions. Please reassign those auctions first.");
+        }
+
+        // Disable the anonymize trigger and delete
+        DB::statement('ALTER TABLE administrator DISABLE TRIGGER anonymize_admin_data');
+        $admin->delete();
+        DB::statement('ALTER TABLE administrator ENABLE TRIGGER anonymize_admin_data');
+
+        return redirect()->route('admin.manage')->with('success', 'Administrator deleted successfully.');
     }
 }

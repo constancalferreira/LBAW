@@ -147,6 +147,9 @@ Route::middleware('auth:admin')->prefix('admin')->group(function () {
     Route::put('categories/{category}', [CategoryController::class, 'update'])->name('admin.categories.update');
     Route::delete('categories/{category}', [CategoryController::class, 'destroy'])->name('admin.categories.destroy');
     
+    Route::get('manage-admins', [AdminController::class, 'manageAdmins'])->name('admin.manage');
+    Route::delete('admins/{admin}', [AdminController::class, 'deleteAdmin'])->name('admin.delete');
+    
     Route::get('{admin}', [AdminController::class, 'show'])->whereNumber('admin')->name('admin.show');
 });
 

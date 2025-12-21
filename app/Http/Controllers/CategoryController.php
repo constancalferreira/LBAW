@@ -19,6 +19,16 @@ class CategoryController extends Controller
         return DB::table('administrator')->where('id', $userId)->exists();
     }
 
+    private function isSuperAdmin(): bool
+    {
+        if (!Auth::guard('admin')->check()) {
+            return false;
+        }
+
+        $admin = Auth::guard('admin')->user();
+        return $admin->role === 'SuperAdmin';
+    }
+
     private function unauthorizedResponse()
     {
         return redirect('/')->with('error', 'You do not have administrative privileges.');
@@ -33,7 +43,7 @@ class CategoryController extends Controller
             return $this->unauthorizedResponse();
         }
 
-        $categories = Category::orderBy('id', 'asc')->get();
+        $categories = Category::with('administrator')->orderBy('id', 'asc')->get();
         return view('pages.admin.categories.index', compact('categories'));
     }
 
@@ -97,13 +107,20 @@ class CategoryController extends Controller
         $request->validate([
             'name' => 'required|string|max:250|unique:category,name,' . $category->id,
             'description' => 'required|string|max:500',
+            'id_administrator' => 'nullable|exists:administrator,id',
         ]);
 
-        $category->update([
+        $updateData = [
             'name' => $request->name,
             'description' => $request->description,
-            'id_administrator' => Auth::guard('admin')->id(),
-        ]);
+        ];
+
+        // Only SuperAdmins can reassign categories
+        if ($request->has('id_administrator') && $this->isSuperAdmin()) {
+            $updateData['id_administrator'] = $request->id_administrator;
+        }
+
+        $category->update($updateData);
 
         return redirect()->route('admin.categories.index')
             ->with('success', 'Category updated successfully.');

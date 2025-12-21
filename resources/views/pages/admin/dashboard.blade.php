@@ -32,8 +32,8 @@
            See Reports
         </a>
         @if($admin->role == 'SuperAdmin')
-        <a href="{{ route('admin.show', ['admin' => Auth::guard('admin')->id()]) }}" 
-           class="w-full text-white bg-gray-900 hover:bg-gray-800 font-semibold py-3 px-4 rounded text-center transition">
+        <a href="{{ route('admin.manage') }}" 
+           class="w-full text-white bg-purple-600 hover:bg-purple-700 font-semibold py-3 px-4 rounded text-center transition">
            Manage Administrators
         </a>
         @endif

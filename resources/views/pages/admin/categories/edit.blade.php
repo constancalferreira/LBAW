@@ -53,6 +53,24 @@
                     <p class="text-gray-500 text-sm mt-1">Maximum 500 characters</p>
                 </div>
 
+                @if(Auth::guard('admin')->check() && Auth::guard('admin')->user()->role === 'SuperAdmin')
+                <div class="mb-6">
+                    <label for="id_administrator" class="block text-gray-700 font-semibold mb-2">
+                        Assigned Administrator
+                    </label>
+                    <select name="id_administrator" 
+                            id="id_administrator"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+                        @foreach(\App\Models\Administrator::orderBy('name')->get() as $admin)
+                            <option value="{{ $admin->id }}" {{ $category->id_administrator == $admin->id ? 'selected' : '' }}>
+                                {{ $admin->name }} ({{ $admin->username }}) - {{ $admin->role }}
+                            </option>
+                        @endforeach
+                    </select>
+                    <p class="text-gray-500 text-sm mt-1">Only SuperAdmins can reassign categories</p>
+                </div>
+                @endif
+
                 <div class="mb-6 p-4 bg-gray-50 rounded">
                     <p class="text-sm text-gray-600">
                         <strong>Auctions in this category:</strong> {{ $category->auctions()->count() }}
