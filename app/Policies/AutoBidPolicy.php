@@ -28,7 +28,8 @@ class AutoBidPolicy
             return Response::deny('As the owner of the auction you cannot auto-bid on it.');
         }
 
-        if ($auction->lastBid()->id_user === $user->id) {
+        $lastBid = $auction->lastBid();
+        if ($lastBid && $lastBid->id_user === $user->id) {
             return Response::deny('You are already winning this auction.');
         }
 

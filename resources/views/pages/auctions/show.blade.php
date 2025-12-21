@@ -459,7 +459,7 @@
                         window.location='{{ $addCreditUrl }}'; 
                         } 
                         }"
-                        class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded font-semibold disabled:opacity-50"
+                        class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded font-semibold disabled:opacity-20"
                         @if($auction->status !== 'Open' || !$user || ($auction->user && $auction->user->id === $user->id) || $userIsWinning || $auction->start_date > now()) disabled @endif>
                         Place bid
                     </button>
@@ -468,7 +468,7 @@
                     @if($maxBid)
                     <button type="button"
                             onclick="if({{ $canBuyNow ? 'true' : 'false' }}){ buyNow({{ $auction->id }}, {{ $maxBid }}) } else { if(confirm('Insufficient credit. Add credit?')) { window.location='{{ $addCreditUrl }}'; } }"
-                            class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded font-semibold"
+                            class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded font-semibold disabled:opacity-20"
                             @if($auction->status !== 'Open' || !$user || ($auction->user && $auction->user->id === $user->id) || $auction->start_date > now()) disabled @endif>
                         Buy Now for € {{ number_format($maxBid,2) }}
                     </button>
@@ -488,7 +488,6 @@
 
                 {{-- AUTO-BID FORM --}}
                 <div class="pt-1">
-
                     <button type="button"
                             onclick="toggleAutoBid()"
                             class="flex items-center justify-between w-full text-sm font-medium text-indigo-600">
@@ -496,52 +495,58 @@
                         <span id="autoBidChevron">▸</span>
                     </button>
 
-                    <form id="autoBidBox"
-                          action="{{ route('auctions.autoBid', $auction) }}"
-                          method="POST"
-                          class="hidden mt-4 space-y-3">
-                        @csrf
+                    @php
+                        $currentAutoBid = null;
+                        if (Auth::check()) {
+                            $currentAutoBid = $auction->autoBids()->where('id_user', Auth::id())->latest('date')->first();
+                        }
+                        $autoBidIsActive = $currentAutoBid && $currentAutoBid->max_amount > $currentBid;
+                    @endphp
 
-                        <p class="text-xs text-gray-500">
-                            We will automatically bid for you up to your maximum and with the interval you define.
-                        </p>
-
-                        @csrf
-                        <input type="hidden" name="auction_id" value="{{ $auction->id }}">
-
-                        <input
-                            type="number"
-                            name="auto_bid_max"
-                            step="0.01"
-                            min="{{ $autoBidMin }}"
-                            placeholder="Maximum auto-bid amount..."
-                            required
-                            class="w-full p-3 border rounded
-                                   {{ $autoBidDisabled ? 'bg-gray-100 cursor-not-allowed' : '' }}"
-                            {{ $autoBidDisabled ? 'readonly' : '' }}
-                        >
-
-                        <input
-                            type="number"
-                            name="auto_bid_step"
-                            step="0.01"
-                            min="{{ $autoBidStep }}"
-                            placeholder="Increment step..."
-                            required
-                            class="w-full p-3 border rounded
-                                   {{ $autoBidDisabled ? 'bg-gray-100 cursor-not-allowed' : '' }}"
-                            {{ $autoBidDisabled ? 'readonly' : '' }}
-                        >
-
-                        <button
-                            onclick="return handleAutoBidClick({{ $canBuyNow ? 'true' : 'false' }}, {{ $autoBidDisabled ? 'true' : 'false' }})"
-                            type="submit"
-                            class="w-full bg-complementary hover:bg-complementary-dark text-white py-2 rounded font-semibold disabled:opacity-50"
-                        >
-                            Enable Auto-Bid
-                        </button>
-                    </form>
-
+                    <div id="autoBidBox" class="hidden mt-4 space-y-3">
+                        @if($autoBidIsActive)
+                            <div class="text-indigo text-sm">
+                                <strong>You are currently auto-bidding</strong><br>
+                                Until: <span class="font-semibold">€ {{ number_format($currentAutoBid->max_amount, 2) }}</span><br>
+                                With a step of: <span class="font-semibold">€ {{ number_format($currentAutoBid->step, 2) }}</span>
+                            </div>
+                        @else
+                        <form action="{{ route('auctions.autoBid', $auction) }}" method="POST" class="space-y-3">
+                            @csrf
+                            <p class="text-xs text-gray-500">
+                                We will automatically bid for you up to your maximum and with the interval you define.
+                            </p>
+                            <input type="hidden" name="auction_id" value="{{ $auction->id }}">
+                            <input
+                                type="number"
+                                name="auto_bid_max"
+                                step="0.01"
+                                min="{{ $autoBidMin }}"
+                                placeholder="Maximum auto-bid amount..."
+                                required
+                                class="w-full p-3 border rounded {{ $autoBidDisabled ? 'bg-gray-100 cursor-not-allowed' : '' }}"
+                                {{ $autoBidDisabled ? 'readonly' : '' }}
+                            >
+                            <input
+                                type="number"
+                                name="auto_bid_step"
+                                step="0.01"
+                                min="{{ $autoBidStep }}"
+                                placeholder="Increment step..."
+                                required
+                                class="w-full p-3 border rounded {{ $autoBidDisabled ? 'bg-gray-100 cursor-not-allowed' : '' }}"
+                                {{ $autoBidDisabled ? 'readonly' : '' }}
+                            >
+                            <button
+                                onclick="return handleAutoBidClick({{ $canBuyNow ? 'true' : 'false' }}, {{ $autoBidDisabled ? 'true' : 'false' }})"
+                                type="submit"
+                                class="w-full bg-complementary hover:bg-complementary-dark text-white py-2 rounded font-semibold disabled:opacity-20"
+                            >
+                                Enable Auto-Bid
+                            </button>
+                        </form>
+                        @endif
+                    </div>
                 </div>
 
             </div>
