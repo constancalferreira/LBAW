@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 
+
 class AuctionController extends Controller
 {
     /**
@@ -511,10 +512,21 @@ class AuctionController extends Controller
         }
         $auction['start_date'] = $startDate;
 
+        // If we're canceling the auction, notify interested parties
         if ($auction->status === 'Open') {
             $auction->status = 'Canceled';
-        } elseif ($auction->status === 'Canceled') {
+            $auction->save();
+
+            return back()->with('success', 'Auction canceled and notifications sent.');
+            }
+        
+
+        // If we're re-opening the auction
+        if ($auction->status === 'Canceled') {
             $auction->status = 'Open';
+            $auction->save();
+
+            return back()->with('success', 'Auction status updated successfully.');
         }
 
         $auction->save();
@@ -526,6 +538,21 @@ class AuctionController extends Controller
     {
 
         Gate::authorize('delete', $auction);
+
+        $notificationId = DB::table('notification')->insertGetId([
+                'date' => now(),
+                'is_read' => false
+            ]);
+
+            DB::table('auction_notification')->insert([
+                'id_notification' => $notificationId,
+                'id_auction' => $auction->id,
+                'id_receiver' => $auction->id_user,
+                'type' => 'AuctionCanceled'
+            ]);
+
+            event(new \App\Events\AuctionCanceled($auction));
+            
 
         $auction->delete();
 
@@ -566,55 +593,69 @@ class AuctionController extends Controller
         Gate::authorize('create', $bid);
 
         $bid->save();
-    $bid->load('auction');
+        $bid->load('auction');
 
-    if ($auction->max_price && $bid->amount >= $auction->max_price) {
-        $auction->status = 'Closed';
-        $auction->save();
+        if ($auction->max_price && $bid->amount >= $auction->max_price) {
+            $auction->status = 'Closed';
+            $auction->save();
 
-        $notificationId = DB::table('notification')->insertGetId([
-            'date' => now(),
-            'is_read' => false
-        ]);
+            $notificationId = DB::table('notification')->insertGetId([
+                'date' => now(),
+                'is_read' => false
+            ]);
+
+            $type = 'AuctionWon';
+            event(new \App\Events\AuctionWinned($bid));
+
+        } else {
+            $type = 'BidSurpassed';
+            event(new \App\Events\BidPlaced($bid));
+        }
 
         DB::table('auction_notification')->insert([
             'id_notification' => $notificationId,
             'id_auction' => $auction->id,
-            'id_receiver' => $auction->id_user, 
-            'type' => 'AuctionWon'
+            'id_receiver' => $auction->id_user,
+            'type' => $type
         ]);
-
-        event(new \App\Events\AuctionWinned($bid));
-
-    } else {
-        event(new \App\Events\BidPlaced($bid));
-    }
 
     return redirect()->route('auctions.show', $auction->id);
 }
 
     public function closeAuction(Auction $auction) {
-    $auction->update(['status' => 'Closed']);
+        $auction->update(['status' => 'Closed']);
 
-    $winningBid = Bid::where('id_auction', $auction->id)
-        ->orderBy('amount', 'desc')
-        ->first();
+        $winningBid = Bid::where('id_auction', $auction->id)
+            ->orderBy('amount', 'desc')
+            ->first();
 
-    if ($winningBid) {
-        $notificationId = DB::table('notification')->insertGetId([
-            'date' => now(),
-            'is_read' => false
-        ]);
+        if ($winningBid) {
+            $notificationId = DB::table('notification')->insertGetId([
+                'date' => now(),
+                'is_read' => false
+            ]);
 
+            $type = 'AuctionWon';
+
+            event(new \App\Events\AuctionWinned($winningBid));
+        } else {
+            $notificationId = DB::table('notification')->insertGetId([
+                'date' => now(),
+                'is_read' => false
+            ]);
+
+            $type = 'AuctionEnded';
+
+            event(new \App\Events\AuctionEnded($auction, null));
+            }
+        
         DB::table('auction_notification')->insert([
             'id_notification' => $notificationId,
             'id_auction' => $auction->id,
-            'id_receiver' => $auction->id_user, 
-            'type' => 'AuctionWon'
+            'id_receiver' => $auction->id_user,
+            'type' => 'AuctionEnded'
         ]);
-
-        event(new AuctionWinned($winningBid));
-    }}
+        }
 
     public function adminIndex(Request $request)
     {

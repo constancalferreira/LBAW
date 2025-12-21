@@ -60,6 +60,36 @@ if (window.userId) {
             }, 1000);
         }
     });
+
+    window.Echo.private(`user.${window.userId}`).listen(".auction.ended", (e) => {
+        console.log("Auction ended notification received:", e);
+        showNotificationPopup(e.message);
+        if (window.location.pathname.includes('/notifications')) {
+            setTimeout(() => {
+                window.location.href = window.location.pathname + '?new=1';
+            }, 1000);
+        }
+    });
+
+    window.Echo.private(`user.${window.userId}`).listen(".auction.endingsoon", (e) => {
+        console.log("Auction ending soon notification received:", e);
+        showNotificationPopup(e.message);
+        if (window.location.pathname.includes('/notifications')) {
+            setTimeout(() => {
+                window.location.href = window.location.pathname + '?new=1';
+            }, 1000);
+        }
+    });
+
+    window.Echo.private(`user.${window.userId}`).listen(".auction.canceled", (e) => {
+        console.log("Auction canceled notification received:", e);
+        showNotificationPopup(e.message);
+        if (window.location.pathname.includes('/notifications')) {
+            setTimeout(() => {
+                window.location.href = window.location.pathname + '?new=1';
+            }, 1000);
+        }
+    });
 }
 
 // Function to show popup notification
