@@ -50,16 +50,27 @@
                     </a>
                 </div>
             </div>
+            
+            <!-- View Mode Explanation -->
+            <div class="mt-4 hidden lg:block">
+                <div class="bg-blue-50 border border-blue-200 text-blue-900 rounded-lg px-4 py-3 text-sm">
+                    <strong>Note:</strong> The <span class="font-semibold">table view</span> displays <u>all</u> your bids, while the <span class="font-semibold">card view</span> only shows your latest bid per auction.
+                </div>
+            </div>
         </div>
     </div>
 
-    @if($bids->isEmpty())
+    @php
+        $isCardView = request('view') === 'cards';
+        $displayBids = $isCardView ? $uniqueBids : $bids;
+    @endphp
+    @if($displayBids->isEmpty())
         <p class="text-gray-600">No bids to show.</p>
     @else
-        @if(request('view') === 'cards')
+        @if($isCardView)
             <!-- Cards View -->
             <section class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
-                @foreach($bids as $bid)
+                @foreach($displayBids as $bid)
                     @include('partials.userbid', ['bid' => $bid, 'user' => $user])
                 @endforeach
             </section>
@@ -79,14 +90,13 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-200">
-                    @foreach($bids as $bid)
+                    @foreach($displayBids as $bid)
                         @php
                             $highestBid = $bid->auction->lastBid()?->amount ?? $bid->auction->start_price;
                             $isHighest = $bid->amount == $highestBid;
                             $status = $bid->auction->status;
                             $isClosed = $status === 'Closed';
                             $isCanceled = $status === 'Canceled';
-
                             // Row color logic matching the cards
                             if ($isCanceled) {
                                 $rowClass = 'bg-gray-50';
@@ -149,10 +159,9 @@
                 </tbody>
             </table>
         </div>
-        
         <!-- Small Screen -->
         <section class="lg:hidden grid grid-cols-2 md:grid-cols-3 gap-4">
-            @foreach($bids as $bid)
+            @foreach($displayBids as $bid)
                 @include('partials.userbid', ['bid' => $bid, 'user' => $user])
             @endforeach
         </section>

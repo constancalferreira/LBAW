@@ -230,21 +230,21 @@ class UserController extends Controller
         $bidStatusFilter = $request->get('bid_status', 'all');
         $auctionStateFilter = $request->get('auction_state', 'all');
 
-        // Get all bids with same filtering logic as show() method
-        $bids = $user->bids
+        // Get all bids with filtering logic
+        $allBids = $user->bids
             ->sortByDesc('date')
             ->filter(function ($bid) use ($bidStatusFilter, $auctionStateFilter) {
                 $auction = $bid->auction;
                 if (!$auction) return false;
-                
+
                 $highestBidAmount = $auction->bids->max('amount');
                 $isWinning = $bid->amount == $highestBidAmount;
-                
+
                 // Exclude if auction is closed and this bid is the highest (i.e., user won)
                 if ($auction->status === 'Closed' && $isWinning) {
                     return false;
                 }
-                
+
                 // Applying auction state filter first
                 if ($auctionStateFilter !== 'all') {
                     $status = strtolower($auction->status);
@@ -252,7 +252,7 @@ class UserController extends Controller
                         return false;
                     }
                 }
-                
+
                 // Applying bid status filter ONLY for open auctions
                 if ($auction->status === 'Open') {
                     if ($bidStatusFilter === 'winning' && !$isWinning) {
@@ -279,9 +279,13 @@ class UserController extends Controller
             })
             ->values();
 
+        // For card view, only show the latest bid per auction
+        $uniqueBids = $allBids->unique('id_auction')->values();
+
         return view('pages.bids.history', [
             'user' => $user,
-            'bids' => $bids,
+            'bids' => $allBids,
+            'uniqueBids' => $uniqueBids,
             'bidStatusFilter' => $bidStatusFilter,
             'auctionStateFilter' => $auctionStateFilter
         ]);
