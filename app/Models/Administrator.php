@@ -7,11 +7,16 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use App\Http\Controllers\FileController;
+
 
 class Administrator extends Authenticatable
 {
     protected $table = 'administrator';
     use HasFactory, Notifiable;
+    
+    public $timestamps = false;
+    
     protected $fillable = [
         'name',
         'email',
@@ -69,4 +74,10 @@ class Administrator extends Authenticatable
             'id_auction'         // FK do auction na tabela pivot
         );
     }
+
+    public function getProfileImage()
+    {
+        return FileController::get('profile', $this->id, 'admin');
+    }
+
 }
