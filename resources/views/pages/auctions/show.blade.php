@@ -378,6 +378,11 @@
                     </button>
                 </form>
 
+                @php
+                    $autoBidStep = max(0.01, $auction->max_price * 0.005);
+                    $autoBidMin = $currentBid + $autoBidStep;
+                @endphp
+
                 {{-- AUTO-BID FORM --}}
                 <form action="{{ route('auctions.autoBid', $auction) }}" method="POST" class="mt-4 space-y-3">
                     @csrf
@@ -387,7 +392,7 @@
                         type="number"
                         name="auto_bid_max"
                         step="0.01"
-                        min="{{ $currentBid + 0.01 }}"
+                        min="{{ $autoBidMin }}"
                         placeholder="Maximum auto-bid amount..."
                         required
                         class="w-full p-3 border border-gray-200 rounded"
@@ -400,7 +405,7 @@
                         type="number"
                         name="auto_bid_step"
                         step="0.01"
-                        min="0.01"
+                        min="{{ $autoBidStep }}"
                         placeholder="Increment step..."
                         required
                         class="w-full p-3 border border-gray-200 rounded"
@@ -446,6 +451,7 @@
                     @php $isDeletedBidder = $bid->user && $bid->user->status === 'Deleted'; @endphp
                     <li class="flex justify-between">
                         <span class="{{ $isDeletedBidder ? 'text-gray-400 italic' : '' }}">{{ $bid->user->name ?? 'Unknown user' }}</span>
+                        <span>{{ $bid->date->diffForHumans()  }} </span>
                         <span>€ {{ $bid->amount }}</span>
                     </li>
                     @endforeach
@@ -456,6 +462,7 @@
                     @php $isDeletedBidder = $bid->user && $bid->user->status === 'Deleted'; @endphp
                     <li class="flex justify-between">
                         <span class="{{ $isDeletedBidder ? 'text-gray-400 italic' : '' }}">{{ $bid->user->name ?? 'Unknown user' }}</span>
+                        <span>{{ $bid->date->diffForHumans()  }} </span>
                         <span>€ {{ $bid->amount }}</span>
                     </li>
                     @endforeach

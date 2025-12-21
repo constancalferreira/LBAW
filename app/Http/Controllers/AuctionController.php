@@ -307,7 +307,7 @@ class AuctionController extends Controller
         ]);
 
         // Últimos bids
-        $allBids = collect($auction->bids)->sortByDesc('date');
+        $allBids = collect($auction->bids)->sortByDesc('amount');
         $latestBids = $allBids->take(5);
         $currentBid = $allBids->max('amount') ?? $auction->start_price;
         $maxBid = $auction->max_price;

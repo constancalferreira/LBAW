@@ -20,6 +20,10 @@ class AutoBid extends Model
         'id_auction',
         'date',
     ];
+
+    protected $casts = [
+        'date' => 'datetime',
+    ];
     
     /**
      * Get the auction that has this autoBid.

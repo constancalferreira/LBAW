@@ -14,6 +14,10 @@ class Bid extends Model
 
     protected $fillable = ["amount", "date", 'id_user', 'id_auction'];
 
+    protected $casts = [
+        'date' => 'datetime',
+    ];
+
     protected static function booted()
     {
         static::created(function ($bid) {
