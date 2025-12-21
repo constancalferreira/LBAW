@@ -3,7 +3,7 @@ $admin = Auth::guard('admin')->user();
 @endphp
 
 <a href="{{ route('auctions.show', $auction->id) }}" class="block group h-full">
-<article class="card auction rounded-lg shadow {{ ($auction->status === 'Closed' || $auction->status === 'Canceled') ? 'opacity-70 bg-gray-50' : 'bg-white' }} flex flex-col transition ring-2 ring-transparent group-hover:ring-gray-300 cursor-pointer w-full h-full">
+<article class="card auction rounded-lg shadow {{ ($auction->status === 'Closed' || $auction->status === 'Canceled') ? 'opacity-70 bg-gray-50' : 'bg-white' }} flex flex-col transition ring-2 ring-transparent group-hover:ring-gray-300 cursor-pointer hover:-translate-y-1 w-full h-full">
 
     @php
         $firstImage = optional(collect(optional($auction->item)->images)->first())->url;
