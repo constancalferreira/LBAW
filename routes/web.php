@@ -25,6 +25,9 @@ use Illuminate\Http\Request;
 
 use App\Models\User;
 
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\Hash;
+
 // Home
 Route::get('/', [AuctionController::class, 'index'])->name('home');
 
@@ -184,6 +187,7 @@ Route::post('/reset-password', function (Request $request) {
         'password' => 'required|min:8|confirmed',
     ]);
 
+    /** @var string $status */
     $status = Password::reset(
         $request->only('email', 'password', 'password_confirmation', 'token'),
         function (User $user, string $password) {

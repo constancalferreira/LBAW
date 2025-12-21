@@ -13,7 +13,7 @@ class AuctionPolicy
     /**
      * Create a new policy instance.
      */
-    public function update(User|Administrator $user, Auction $auction)
+    public function update(User|Administrator $user, Auction $auction): Response
     {
         // for owner and administrators
         if($auction->id_user === $user->id || $user instanceof Administrator){
@@ -25,7 +25,7 @@ class AuctionPolicy
     }
 
     // maybe later we can make some users not able to see certain auctions.
-    public function changeState(User|Administrator $user, Auction $auction)
+    public function changeState(User|Administrator $user, Auction $auction): Response
     {
 
         if($auction->bids()->count() > 0){
@@ -40,7 +40,7 @@ class AuctionPolicy
         return Response::deny('You cannot change the state.');
     }
 
-    public function delete(User|Administrator $user, Auction $auction)
+    public function delete(User|Administrator $user, Auction $auction): Response
     {
         // apenas o dono e se não houver bids
         if ($user instanceof Administrator || ($auction->id_user === $user->id && $auction->bids()->count() == 0)) {
