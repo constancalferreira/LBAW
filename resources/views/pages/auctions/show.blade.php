@@ -381,7 +381,7 @@
         {{-- RIGHT: Sticky sidebar with price + bid --}}
         <aside class="md:sticky md:top-24 space-y-5">
 
-            <div class="bg-gradient-to-br from-white to-indigo-50 border border-gray-200 rounded-xl p-5 shadow-md space-y-5">
+            <div class="bg-gradient-to-br from-white to-indigo-50 border border-gray-50 rounded-xl p-5 shadow-md space-y-5">
 
                 {{-- Countdown / start date --}}
                 @if($auction->start_date > now())
@@ -426,18 +426,30 @@
                 $addCreditUrl = Auth::check() ? route('users.credit.add', Auth::id()) : route('login');
                 @endphp
 
+                {{-- feedback messages --}}
+                <div class="text-sm mt-2 mb-4">
+                    @if($auction->status !== 'Open')
+                    <div class="text-rose-600 text-center">This auction is not open.</div>
+                    @elseif($auction->start_date > now())
+                    <div class="text-rose-600 text-center">This auction has not started yet.</div>
+                    @elseif(!$user)
+                    <div class="text-rose-600 text-center">You must log in to bid.</div>
+                    @elseif($auction->user && $auction->user->id === $user->id)
+                    <div class="text-rose-600 text-center">You are the owner; you cannot bid.</div>
+                    @elseif($userIsWinning)
+                    <div class="text-emerald-600 text-center">You are winning! No need to bid.</div>
+                    @elseif(!$canPlaceBid)
+                    <div class="text-rose-600 text-center">Insufficient credit</div>
+                    @endif
+                </div>
+
                 {{-- NORMAL BID FORM --}}
-                <form action="{{ route('auctions.bid', $auction) }}" method="POST" class="space-y-3">
+                <form id="bid-form-{{ $auction->id }}" action="{{ route('auctions.bid', $auction) }}" method="POST" class="space-y-3">
                     @csrf
                     <input type="hidden" name="auction_id" value="{{ $auction->id }}">
 
-                    <input type="number"
-                           name="amount"
-                           step="0.01"
-                           min="{{ $currentBid + 0.01 }}"
-                           placeholder="Your bid…"
-                           required
-                           class="w-full p-3 border rounded">
+                    <input type="number" name="amount" step="0.01" min="{{ $minBid }}" placeholder="Your bid..." required
+                        class="w-full p-3 border border-gray-200 rounded">
 
                     {{-- Place Bid --}}
                     <button type="submit"
@@ -466,10 +478,16 @@
                 @php
                 $autoBidStep = max(0.01, $auction->max_price * 0.005);
                 $autoBidMin = $currentBid + $autoBidStep;
+                $autoBidDisabled =
+                    $auction->status !== 'Open' ||
+                    !$user ||
+                    ($auction->user && $auction->user->id === $user->id) ||
+                    $userIsWinning ||
+                    $auction->start_date > now();
                 @endphp
 
                 {{-- AUTO-BID FORM --}}
-                <div class="border-t pt-4">
+                <div class="pt-1">
 
                     <button type="button"
                             onclick="toggleAutoBid()"
@@ -488,7 +506,6 @@
                             We will automatically bid for you up to your maximum and with the interval you define.
                         </p>
 
-                        @if(!$canPlaceBid) disabled @endif
                         @csrf
                         <input type="hidden" name="auction_id" value="{{ $auction->id }}">
 
@@ -499,10 +516,9 @@
                             min="{{ $autoBidMin }}"
                             placeholder="Maximum auto-bid amount..."
                             required
-                            class="w-full p-3 border border-gray-200 rounded"
-                            @if($auction->status !== 'Open' || !$user || ($auction->user && $auction->user->id === $user->id) || $userIsWinning || $auction->start_date > now())
-                        disabled
-                        @endif
+                            class="w-full p-3 border rounded
+                                   {{ $autoBidDisabled ? 'bg-gray-100 cursor-not-allowed' : '' }}"
+                            {{ $autoBidDisabled ? 'readonly' : '' }}
                         >
 
                         <input
@@ -512,39 +528,18 @@
                             min="{{ $autoBidStep }}"
                             placeholder="Increment step..."
                             required
-                            class="w-full p-3 border border-gray-200 rounded"
-                            @if($auction->status !== 'Open' || !$user || ($auction->user && $auction->user->id === $user->id) || $userIsWinning || $auction->start_date > now())
-                        disabled
-                        @endif
+                            class="w-full p-3 border rounded
+                                   {{ $autoBidDisabled ? 'bg-gray-100 cursor-not-allowed' : '' }}"
+                            {{ $autoBidDisabled ? 'readonly' : '' }}
                         >
 
                         <button
-                            onclick="if({{ $canBuyNow ? 'true' : 'false' }}){ buyNow({{ $auction->id }}, {{ $maxBid }}) } else { if(confirm('Insufficient credit. Add credit?')) { window.location='{{ $addCreditUrl }}'; } }"
+                            onclick="return handleAutoBidClick({{ $canBuyNow ? 'true' : 'false' }}, {{ $autoBidDisabled ? 'true' : 'false' }})"
                             type="submit"
-                            class="w-full bg-primary hover:bg-primary-dark text-white py-2 rounded font-semibold disabled:opacity-50"
-                            @if($auction->status !== 'Open' || !$user || ($auction->user && $auction->user->id === $user->id) || $userIsWinning || $auction->start_date > now())
-                            disabled
-                            @endif
-                            >
+                            class="w-full bg-complementary hover:bg-complementary-dark text-white py-2 rounded font-semibold disabled:opacity-50"
+                        >
                             Enable Auto-Bid
                         </button>
-
-                        {{-- feedback messages --}}
-                        <div class="text-sm mt-2 mb-4">
-                            @if($auction->status !== 'Open')
-                            <div class="text-rose-600 text-center">This auction is not open.</div>
-                            @elseif($auction->start_date > now())
-                            <div class="text-rose-600 text-center">This auction has not started yet.</div>
-                            @elseif(!$user)
-                            <div class="text-rose-600 text-center">You must log in to bid.</div>
-                            @elseif($auction->user && $auction->user->id === $user->id)
-                            <div class="text-rose-600 text-center">You are the owner; you cannot bid.</div>
-                            @elseif($userIsWinning)
-                            <div class="text-emerald-600 text-center">You are winning! No need to bid.</div>
-                            @elseif(!$canPlaceBid)
-                            <div class="text-rose-600 text-center">Insufficient credit</div>
-                            @endif
-                        </div>
                     </form>
 
                 </div>
@@ -552,31 +547,34 @@
             </div>
 
             {{-- LATEST BIDDERS --}}
-            <div class="bg-white border border-gray-100 rounded-xl p-4 shadow-sm">
+            <div class="bg-white border border-gray-50 rounded-xl p-4 shadow-sm">
                 <h4 class="font-semibold text-gray-900">Latest Bidders</h4>
                 @if($latestBids->count() > 0)
-                <ul id="latest-bids" class="mt-3 space-y-2 text-gray-700">
-                    @foreach($latestBids as $bid)
-                    @php $isDeletedBidder = $bid->user && $bid->user->status === 'Deleted'; @endphp
-                    <li class="flex justify-between">
-                        <span class="{{ $isDeletedBidder ? 'text-gray-400 italic' : '' }}">{{ $bid->user->name ?? 'Unknown user' }}</span>
-                        <span>{{ $bid->date->diffForHumans()  }} </span>
-                        <span>€ {{ $bid->amount }}</span>
-                    </li>
-                    @endforeach
-                </ul>
-
-                <ul id="all-bids" class="hidden mt-3 space-y-2 text-gray-700">
-                    @foreach($allBids as $bid)
-                    @php $isDeletedBidder = $bid->user && $bid->user->status === 'Deleted'; @endphp
-                    <li class="flex justify-between">
-                        <span class="{{ $isDeletedBidder ? 'text-gray-400 italic' : '' }}">{{ $bid->user->name ?? 'Unknown user' }}</span>
-                        <span>{{ $bid->date->diffForHumans()  }} </span>
-                        <span>€ {{ $bid->amount }}</span>
-                    </li>
-                    @endforeach
-                </ul>
-
+                <div class="overflow-x-auto mt-3">
+                    <table class="min-w-full text-gray-700 text-sm">
+                        <tbody id="latest-bids">
+                            @foreach($latestBids as $bid)
+                            @php $isDeletedBidder = $bid->user && $bid->user->status === 'Deleted'; @endphp
+                            <tr>
+                                <td class="py-1 pr-4 {{ $isDeletedBidder ? 'text-gray-400 italic' : '' }}">{{ $bid->user->name ?? 'Unknown user' }}</td>
+                                <td class="py-1 pr-4">{{ $bid->date->diffForHumans() }}</td>
+                                <td class="py-1">€ {{ $bid->amount }}</td>
+                            </tr>
+                            @endforeach
+                        </tbody>
+                        <tbody id="all-bids" class="hidden">
+                            @foreach($allBids as $bid)
+                            @php $isDeletedBidder = $bid->user && $bid->user->status === 'Deleted'; @endphp
+                            <tr>
+                                <td class="py-1 pr-4 {{ $isDeletedBidder ? 'text-gray-400 italic' : '' }}">{{ $bid->user->name ?? 'Unknown user' }}</td>
+                                <td class="py-1 pr-4">{{ $bid->date->diffForHumans() }}</td>
+                                <td class="py-1">€ {{ $bid->amount }}</td>
+                            </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+                
                 @if($allBids->count() > 5)
                 <button id="toggle-bids"
                     class="mt-3 w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded">Show All Bids</button>
@@ -595,7 +593,7 @@
                 $alreadyReported = \App\Models\Report::where('id_creator', Auth::id())->where('id_auction', $auction->id)->exists();
                 @endphp
 
-                <div class="bg-white border border-gray-100 rounded-xl p-4 text-center mt-4">
+                <div class=" p-4 text-center mt-4">
                     @if(!$alreadyReported)
                     <button onclick="openReportModal()" class="text-sm text-rose-600 underline">Report this auction</button>
                     @else
@@ -844,6 +842,28 @@
                 chevron.textContent = '▸';
             }
         }
+    </script>
+
+    <script>
+    function handleAutoBidClick(canBuyNow, isDisabled) {
+
+        // UI-disabled state
+        if (isDisabled) {
+            alert('You cannot enable auto-bid in the current state.');
+            return false;
+        }
+
+        // Credit check
+        if (!canBuyNow) {
+            if (confirm('Insufficient credit. Add credit?')) {
+                window.location.href = "{{ $addCreditUrl }}";
+            }
+            return false;
+        }
+
+        // Final confirmation
+        return confirm('Are you sure you want to enable auto-bid?');
+    }
     </script>
 
 @endsection
