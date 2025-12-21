@@ -540,6 +540,15 @@ class AuctionController extends Controller
 
         Gate::authorize('delete', $auction);
 
+
+        // Delete all images associated with the auction's item
+        if ($auction->item && $auction->item->images) {
+            foreach ($auction->item->images as $img) {
+                if ($img->image_ref && $img->image_ref !== 'default.jpg') {
+                    \Storage::disk('Disk2542')->delete('auction/' . $img->image_ref);
+                }
+            }
+        }
         $auction->delete();
 
         return redirect()->route('users.show', Auth::id())
