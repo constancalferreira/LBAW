@@ -525,13 +525,30 @@ class AuctionController extends Controller
         }
         $auction['start_date'] = $startDate;
 
-        // If we're canceling the auction, notify interested parties
+        // If we're canceling the auction, notify only the owner
         if ($auction->status === 'Open') {
             $auction->status = 'Canceled';
             $auction->save();
 
-            return back()->with('success', 'Auction canceled and notifications sent.');
-            }
+            $ownerId = $auction->id_user;
+
+            $notificationId = DB::table('notification')->insertGetId([
+                'date' => now(),
+                'is_read' => false
+            ]);
+
+            DB::table('auction_notification')->insert([
+                'id_notification' => $notificationId,
+                'id_auction' => $auction->id,
+                'id_receiver' => $ownerId,
+                'type' => 'AuctionCanceled'
+            ]);
+
+            // Broadcast to owner so front-end can react in real-time
+            event(new \App\Events\AuctionCanceled($auction, $ownerId));
+
+            return back()->with('success', 'Auction canceled and owner notified.');
+        }
         
 
         // If we're re-opening the auction
@@ -553,6 +570,23 @@ class AuctionController extends Controller
         Gate::authorize('delete', $auction);
 
 
+        // Notify owner that their auction was deleted (owner-only)
+        $ownerId = $auction->id_user;
+        $notificationId = DB::table('notification')->insertGetId([
+            'date' => now(),
+            'is_read' => false
+        ]);
+
+        DB::table('auction_notification')->insert([
+            'id_notification' => $notificationId,
+            'id_auction' => $auction->id,
+            'id_receiver' => $ownerId,
+            'type' => 'AuctionCanceled'
+        ]);
+
+        // Broadcast to owner so front-end can react immediately
+        event(new \App\Events\AuctionCanceled($auction, $ownerId));
+
         // Delete all images associated with the auction's item
         if ($auction->item && $auction->item->images) {
             foreach ($auction->item->images as $img) {
@@ -561,6 +595,7 @@ class AuctionController extends Controller
                 }
             }
         }
+
         $auction->delete();
 
         return redirect()->route('users.show', Auth::id())
@@ -602,32 +637,28 @@ class AuctionController extends Controller
         $bid->save();
         $bid->load('auction');
 
-        // Fire Pusher event for real-time notifications
-        event(new \App\Events\BidPlaced($bid));
-
-        if ($auction->max_price && $bid->amount == $auction->max_price) {
+        // If this bid reaches the auction's max price, close it and create an AuctionWon notification.
+        if ($auction->max_price && $bid->amount >= $auction->max_price) {
             $auction->status = 'Closed';
             $auction->save();
 
+            // Create notification for AuctionWon (owner)
             $notificationId = DB::table('notification')->insertGetId([
                 'date' => now(),
                 'is_read' => false
             ]);
 
-            $type = 'AuctionWon';
-            event(new \App\Events\AuctionWinned($bid));
+            DB::table('auction_notification')->insert([
+                'id_notification' => $notificationId,
+                'id_auction' => $auction->id,
+                'id_receiver' => $auction->id_user,
+                'type' => 'AuctionWon'
+            ]);
 
+            event(new \App\Events\AuctionWinned($bid));
         } else {
-            $type = 'BidSurpassed';
             event(new \App\Events\BidPlaced($bid));
         }
-
-        DB::table('auction_notification')->insert([
-            'id_notification' => $notificationId,
-            'id_auction' => $auction->id,
-            'id_receiver' => $auction->id_user,
-            'type' => $type
-        ]);
 
     return redirect()->route('auctions.show', $auction->id);
 }
