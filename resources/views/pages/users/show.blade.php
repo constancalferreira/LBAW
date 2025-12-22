@@ -4,13 +4,13 @@
 
 @section('content')
 
-<section class="max-w-[1200px] w-full mx-auto px-4 mt-12 flex items-center gap-5">
-    <h1 class="text-3xl font-bold">{{ $user->name }} <span class="text-gray-500 font-normal">({{ $user->username }})</span></h1>
+<header class="max-w-[1200px] w-full mx-auto px-4 mt-12 flex items-center gap-5" aria-label="User profile header">
     <!-- if i am seeing my profile... -->
+    <h1 class="text-3xl font-bold" id="profile-title">{{ $user->name }} <span class="text-gray-500 font-normal">({{ $user->username }})</span></h1>
     @if(auth()->check() && auth()->id() === $user->id)
-        <a href="{{ route('users.edit', $user->id) }}" class="ml-4 inline-block bg-primary hover:bg-primary-dark text-white font-semibold py-2 px-4 rounded transition">Edit Profile</a>
+        <a href="{{ route('users.edit', $user->id) }}" class="ml-4 inline-block bg-primary hover:bg-primary-dark text-white font-semibold py-2 px-4 rounded transition" aria-label="Edit your profile">Edit Profile</a>
     @endif
-</section>
+</header>
 
 
 <section class="max-w-[1200px] w-full mx-auto px-4 flex flex-wrap gap-12 my-8">
@@ -24,33 +24,34 @@
             <div id="user-image" class="shrink-0 w-full md:w-48 flex justify-start md:block">
                 <img 
                     src="{{ $user->getProfileImage() }}" 
-                    alt="Profile Picture of {{ $user->name }}"
+                    alt="Profile picture of {{ $user->name }}"
                     class="w-40 h-40 md:w-full md:h-48 object-cover rounded-full md:rounded-lg border-4 shadow-md"
+                    aria-labelledby="profile-title"
                 >
             </div>
 
             <div id="user-info" class="flex-1">
                 <ul class="space-y-1">
-                    <li><span class="font-semibold">Email:</span> {{ $user->email }}</li>
-                    <li><span class="font-semibold">Address:</span> {{ $user->address ?? 'N/A' }}</li>
+                    <li><span class="font-semibold" id="email-label">Email:</span> <span aria-labelledby="email-label">{{ $user->email }}</span></li>
                     @if(auth()->check() && auth()->id() === $user->id)
-                        <li><span class="font-semibold">Credit:</span> ${{ number_format($user->credit, 2) }}</li>
+                        <li><span class="font-semibold" id="address-label">Address:</span> <span aria-labelledby="address-label">{{ $user->address ?? 'N/A' }}</span></li>
+                        <li><span class="font-semibold" id="credit-label">Credit:</span> <span aria-labelledby="credit-label">${{ number_format($user->credit, 2) }}</span></li>
                     @endif
-                    <li><span class="font-semibold">Account Created:</span> {{ optional($user->creation_date)->format('d M Y') ?? 'N/A' }}</li>
-                    <li><span class="font-semibold">Status:</span> {{ $user->status ?? 'Active' }}</li>
+                    <li><span class="font-semibold" id="created-label">Account Created:</span> <span aria-labelledby="created-label">{{ optional($user->creation_date)->format('d M Y') ?? 'N/A' }}</span></li>
+                    <li><span class="font-semibold" id="status-label">Status:</span> <span aria-labelledby="status-label">{{ $user->status ?? 'Active' }}</span></li>
                 </ul>
             </div>
         </div>
 
         <!-- ROW 2 -->
         <div id="user-reviews" class="">
-            <h4 class="text-lg font-semibold mb-1">What others think of me...</h4>
-            <div class="mb-0">
+            <h2 class="text-lg font-semibold mb-1" id="user-reviews-title">What others think of me...</h2>
+            <div class="mb-0" aria-labelledby="user-reviews-title">
                 <strong>Rating:</strong>
                 @if($user->rating==0)
-                    No ratings yet
+                    <span>No ratings yet</span>
                 @else
-                <span style="color:#ffcc00; font-size:18px;">
+                <span style="color:#ffcc00; font-size:18px;" aria-label="User rating: {{ $user->rating }} out of 5 stars">
                     {{ str_repeat('★', $user->rating) }}
                 </span>
                 <span style="color:#ccc; font-size:18px;">
@@ -58,7 +59,7 @@
                 </span>
                 @endif
             </div>
-            <a href="#reviews" class="italic text-orange-400 hover:text-orange-500 transition">See {{$user->name}} Reviews</a>
+            <a href="#reviews" class="italic text-orange-400 hover:text-orange-500 transition" aria-label="See all reviews for {{ $user->name }}">See {{$user->name}} Reviews</a>
         </div>
 
     </div>
