@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Hash;
 
 use Illuminate\View\View;
 use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 
 class RegisterController extends Controller
 {
@@ -19,7 +20,7 @@ class RegisterController extends Controller
         return view('auth.register');
     }
 
-    public function register(Request $request)
+    public function register(Request $request): RedirectResponse
     {
         // Validate registration input.
         $request->validate([

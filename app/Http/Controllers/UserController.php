@@ -1,18 +1,21 @@
 <?php
 
 namespace App\Http\Controllers;
-use Illuminate\Support\Facades\Storage;  
 
+use Illuminate\Support\Facades\Storage;
 use App\Models\User;
+use App\Models\Notification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\View\View;
+use Illuminate\Http\RedirectResponse;
 
 use App\Models\AuctionNotification;
 
 
 class UserController extends Controller
 {
-    public function show(Request $request, User $user)
+    public function show(Request $request, User $user): View
     {
         // Load user's auctions and bids
         $user->load([
@@ -30,17 +33,18 @@ class UserController extends Controller
             ->sortByDesc('date')
             ->unique('id_auction')
             ->filter(function ($bid) use ($bidStatusFilter, $auctionStateFilter) {
+                /** @var \App\Models\Auction|null $auction */
                 $auction = $bid->auction;
                 if (!$auction) return false;
-                
+
                 $highestBidAmount = $auction->bids->max('amount');
                 $isWinning = $bid->amount == $highestBidAmount;
-                
+
                 // Exclude if auction is closed and this bid is the highest (i.e., user won)
                 if ($auction->status === 'Closed' && $isWinning) {
                     return false;
                 }
-                
+
                 // Applying auction state filter first
                 if ($auctionStateFilter !== 'all') {
                     $status = strtolower($auction->status);
@@ -48,7 +52,7 @@ class UserController extends Controller
                         return false;
                     }
                 }
-                
+
                 // Applying bid status filter ONLY for open auctions (or all when status is open)
                 if ($auction->status === 'Open') {
                     if ($bidStatusFilter === 'winning' && !$isWinning) {
@@ -63,7 +67,7 @@ class UserController extends Controller
                         return false;
                     }
                 }
-                
+
                 return true;
             })
             ->sortByDesc(function ($bid) {
@@ -78,8 +82,6 @@ class UserController extends Controller
 
         $purchases = $user->bids->filter(function ($bid) {
             $auction = $bid->auction;
-            if (!$auction) return false;
-
             $highestBidAmount = $auction->bids->max('amount');
             return $auction->status === 'Closed' && $bid->amount == $highestBidAmount;
         })->sortByDesc('auction.end_date')->values();
@@ -90,21 +92,21 @@ class UserController extends Controller
     }
 
 
-    public function edit(User $user)
+    public function edit(User $user): View
     {
         // Check if accessed from admin panel
         if (request()->is('admin/*')) {
             return view('pages.admin.users.edituser', compact('user'));
         }
-        
+
         // Show a form to edit the user
         return view('pages.users.edit', compact('user'));
     }
 
-
-    public function update(Request $request, User $user)
+    public function update(Request $request, User $user): RedirectResponse
     {
         // Validate the input
+        /** @var array<string, mixed> $data */
         $data = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email,' . $user->id,
@@ -134,9 +136,9 @@ class UserController extends Controller
         return redirect()->route('users.show', $user)->with('success', 'User updated successfully.');
     }
 
-    public function notifications(User $user)
+    public function notifications(User $user): View
     {
-        $newNotifications = \App\Models\AuctionNotification::with(['notification', 'auction'])
+        $newNotifications = AuctionNotification::with(['notification', 'auction'])
             ->where('id_receiver', $user->id)
             ->whereHas('notification', function ($query) {
                 $query->where('is_read', false);
@@ -145,19 +147,22 @@ class UserController extends Controller
             ->get();
 
         // Get IDs of notifications that haven't been seen yet this session
+        /** @var array<int> $seenNotifications */
         $seenNotifications = session()->get('seen_notifications', []);
         $newNotificationIds = $newNotifications->pluck('id_notification')->diff($seenNotifications)->toArray();
-        
+
         // Mark all current notifications as seen
         session()->put('seen_notifications', $newNotifications->pluck('id_notification')->toArray());
 
         return view('pages.notifications.index', compact('newNotifications', 'newNotificationIds'));
     }
 
-    public function pastNotifications(Request $request)
+    public function pastNotifications(Request $request): View
     {
-        $readNotifications = \App\Models\AuctionNotification::with(['notification', 'auction'])
-            ->where('id_receiver', $request->user()->id)
+        /** @var User $user */
+        $user = $request->user();
+        $readNotifications = AuctionNotification::with(['notification', 'auction'])
+            ->where('id_receiver', $user->id)
             ->whereHas('notification', function ($query) {
                 $query->where('is_read', true);
             })
@@ -167,25 +172,26 @@ class UserController extends Controller
         return view('pages.notifications.past', compact('readNotifications'));
     }
 
-    public function markNotificationRead($notificationId)
+    public function markNotificationRead(int $notificationId): RedirectResponse
     {
-        $notification = \App\Models\Notification::findOrFail($notificationId);
+        /** @var Notification $notification */
+        $notification = Notification::findOrFail($notificationId);
         $notification->is_read = true;
         $notification->save();
 
         return back()->with('success', 'Notification marked as read.');
     }
 
-    public function markNotificationUnread($notificationId)
+    public function markNotificationUnread(int $notificationId): RedirectResponse
     {
-        $notification = \App\Models\Notification::findOrFail($notificationId);
-        $notification->is_read = false;
-        $notification->save();
+        Notification::whereKey($notificationId)->update([
+            'is_read' => false,
+        ]);
 
         return redirect()->route('users.notifications', ['user' => auth()->id()])->with('success', 'Notification marked as unread.');
-    }   
-    
-    public function destroy(Request $request, User $user)
+    }
+
+    public function destroy(Request $request, User $user): RedirectResponse
     {
         // for now, only allow the user themselves to delete their account
         if (!auth()->check() || auth()->id() !== $user->id) {
@@ -208,33 +214,38 @@ class UserController extends Controller
 
         return redirect()->route('home')->with('success', 'Your account was deleted (anonymized).');
     }
-    
-    public function editPassword(User $user) {
+
+    public function editPassword(User $user): View
+    {
         if (auth()->id() !== $user->id) abort(403);
 
         return view('pages.users.change-password', compact('user'));
     }
 
-    public function updatePassword(Request $request, User $user) {
+    public function updatePassword(Request $request, User $user): RedirectResponse
+    {
         if (auth()->id() !== $user->id) abort(403);
-
-        $request->validate([
-            'current_password' => 'required',
-            'password' => 'required|min:8|confirmed',
+        
+        /** @var array{current_password: string, password: string} $data */
+        $data = $request->validate([
+            'current_password' => 'required|string',
+            'password' => 'required|string|min:8|confirmed',
         ]);
 
-        if (!Hash::check($request->current_password, $user->password)) {
-            return back()->withErrors(['current_password' => 'The provided password does not match our records.']);
+        if (!Hash::check($data['current_password'], $user->password)) {
+            return back()->withErrors([
+                'current_password' => 'The provided password does not match our records.',
+            ]);
         }
 
         $user->update([
-            'password' => Hash::make($request->password)
+            'password' => Hash::make($data['password'])
         ]);
 
         return redirect()->route('users.show', $user->id)->with('status', 'Password updated successfully!');
     }
-    
-    public function showBiddingHistory(Request $request, User $user)
+
+    public function showBiddingHistory(Request $request, User $user): View
     {
         // Adding the same filtering logic as in show() method
         $bidStatusFilter = $request->get('bid_status', 'all');
@@ -245,7 +256,6 @@ class UserController extends Controller
             ->sortByDesc('date')
             ->filter(function ($bid) use ($bidStatusFilter, $auctionStateFilter) {
                 $auction = $bid->auction;
-                if (!$auction) return false;
 
                 $highestBidAmount = $auction->bids->max('amount');
                 $isWinning = $bid->amount == $highestBidAmount;
@@ -277,7 +287,7 @@ class UserController extends Controller
                         return false;
                     }
                 }
-                
+
                 return true;
             })
             ->sortByDesc(function ($bid) {
@@ -302,30 +312,29 @@ class UserController extends Controller
     }
 
 
-    public function showCreditPage(User $user)
+    public function showCreditPage(User $user): View
     {
         return view('pages.users.credit', compact('user'));
     }
 
-    public function addCredit(Request $request) 
+    public function addCredit(Request $request): RedirectResponse
     {
-        $request->validate([
+        /** @var array{amount: numeric-string, payment_method: string} $data */
+        $data = $request->validate([
             'amount' => 'required|numeric|min:1|max:1000',
             'payment_method' => 'required|in:credit_card,debit_card,paypal,bank_transfer',
         ]);
 
         $user = auth()->user();
-        $amount = $request->amount;
+        if (!$user instanceof User) {
+            abort(403);
+        }
+        $amount = (float) $data['amount'];
 
-        $user->credit += $amount;
+        $user->credit = (float) $user->credit + $amount;
         $user->save();
 
         return redirect()->route('users.show', ['user' => $user->id])
-            ->with('success', "Successfully added ". number_format($amount, 2) . "€ to your account!");
-
+            ->with('success', "Successfully added " . number_format($amount, 2) . "€ to your account!");
     }
-
-
-
-
 }

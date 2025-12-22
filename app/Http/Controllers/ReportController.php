@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use App\Models\Auction;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class ReportController extends Controller
 {
@@ -23,7 +25,7 @@ class ReportController extends Controller
         return DB::table('administrator')->where('id', $adminId)->exists();
     }
 
-    private function unauthorizedResponse()
+    private function unauthorizedResponse(): RedirectResponse
     {
         return redirect('/')->with('error', 'You do not have administrative privileges.');
     }
@@ -31,13 +33,14 @@ class ReportController extends Controller
     /**
      * Lista / pesquisa reports
      */
-    public function index(Request $request)
+    public function index(Request $request): View|RedirectResponse
     {
         if (!$this->isAdmin()) {
             return $this->unauthorizedResponse();
         }
 
         $query = $request->input('query');
+        $query = is_string($query) ? $query : null;
         $status = $request->input('status');
 
         $reports = Report::with(['creator', 'analyser', 'auction'])
@@ -61,7 +64,7 @@ class ReportController extends Controller
     /**
      * Mostra um report (página de detalhe)
      */
-    public function show(Report $report)
+    public function show(Report $report): View|RedirectResponse
     {
         if (!$this->isAdmin()) {
             return $this->unauthorizedResponse();
@@ -69,13 +72,15 @@ class ReportController extends Controller
 
         $report->load(['creator', 'analyser', 'auction']);
 
-        return view('pages.admin.reports.show', compact('report'));
+        /** @var view-string $viewPath */
+        $viewPath = 'pages.admin.reports.show';
+        return view($viewPath, compact('report'));
     }
 
     /**
      * Actualiza o status (ex: Reviewed, Rejected, Open)
      */
-    public function updateStatus(Request $request, Report $report)
+    public function updateStatus(Request $request, Report $report): RedirectResponse
     {
         if (!$this->isAdmin()) {
             return $this->unauthorizedResponse();
@@ -96,7 +101,7 @@ class ReportController extends Controller
     /**
      * Elimina um report
      */
-    public function destroy(Report $report)
+    public function destroy(Report $report): RedirectResponse
     {
         if (!$this->isAdmin()) {
             return $this->unauthorizedResponse();
@@ -110,12 +115,16 @@ class ReportController extends Controller
     /**
      * Adiciona um report
      */
-    public function store(Request $request, Auction $auction)
+    public function store(Request $request, Auction $auction): RedirectResponse
     {
         $user = Auth::user();
 
+        if (!$user) {
+            abort(403);
+        }
+
         // Dono não pode reportar
-        if ($auction->user_id === $user->id) {
+        if ($auction->id_user === $user->id) {
             return redirect()->back()->with('error', 'You cannot report your own auction.');
         }
 

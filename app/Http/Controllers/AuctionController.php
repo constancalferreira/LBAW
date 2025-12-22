@@ -16,16 +16,17 @@ use App\Http\Controllers\FileController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Carbon\Carbon;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-
+use Illuminate\View\View;
 
 class AuctionController extends Controller
 {
     /**
      * Display a listing of all auctions.
      */
-    public function index(Request $request)
+    public function index(Request $request): View
     {
         $query = Auction::with(['user', 'item.images', 'bids']);
 
@@ -46,7 +47,7 @@ class AuctionController extends Controller
     /**
      * Search page with filters
      */
-    public function search(Request $request)
+    public function search(Request $request): View
     {
         $query = Auction::with(['user', 'item', 'bids']);
 
@@ -172,7 +173,7 @@ class AuctionController extends Controller
     /**
      * Show the form for creating a new resource.
      */
-    public function create()
+    public function create(): View
     {
         $categories = Category::all();
 
@@ -182,7 +183,7 @@ class AuctionController extends Controller
     /**
      *  Guarda auction.
      */
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'title' => 'required|string|max:255',
@@ -248,7 +249,7 @@ class AuctionController extends Controller
     /**
      * Display the specified auction.
      */
-    public function show(Auction $auction)
+    public function show(Auction $auction): View
     {
         // Eager load relações principais
         $auction->load([
@@ -295,7 +296,7 @@ class AuctionController extends Controller
     /**
      * Follow or unfollow an auction.
      */
-    public function follow(Request $request, Auction $auction)
+    public function follow(Request $request, Auction $auction): RedirectResponse
     {
         $user = $request->user();
 
@@ -305,7 +306,7 @@ class AuctionController extends Controller
 
         return back();
     }
-    public function unfollow(Request $request, Auction $auction)
+    public function unfollow(Request $request, Auction $auction): RedirectResponse
     {
         $user = $request->user();
 
@@ -319,7 +320,7 @@ class AuctionController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(Auction $auction)
+    public function edit(Auction $auction): View
     {
         // Only owner and admin
         Gate::authorize('update', $auction);
@@ -330,7 +331,7 @@ class AuctionController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Auction $auction)
+    public function update(Request $request, Auction $auction): RedirectResponse
     {
         $user = Auth::guard('admin')->user() ?? Auth::user();
         Gate::forUser($user)->authorize('update', $auction);
@@ -464,7 +465,7 @@ class AuctionController extends Controller
     /**
      *  Change state
      */
-    public function change(Auction $auction)
+    public function change(Auction $auction): RedirectResponse
     {
         Gate::authorize('changeState', $auction);
         $startDate = \Carbon\Carbon::parse($auction['start_date']);
@@ -484,7 +485,7 @@ class AuctionController extends Controller
         return back()->with('success', 'Auction status updated successfully.');
     }
 
-    public function destroy(Auction $auction)
+    public function destroy(Auction $auction): RedirectResponse
     {
 
         Gate::authorize('delete', $auction);
@@ -504,7 +505,7 @@ class AuctionController extends Controller
             ->with('success', 'Auction and all related data deleted successfully.');
     }
 
-    public function placeBid(Request $request, Auction $auction)
+    public function placeBid(Request $request, Auction $auction): RedirectResponse
     {
         $user = auth()->user();
 
@@ -555,7 +556,7 @@ class AuctionController extends Controller
         return redirect()->route('auctions.show', $auction->id);
     }
 
-    public function autoBid(Request $request, Auction $auction)
+    public function autoBid(Request $request, Auction $auction): RedirectResponse
     {
         $user = auth()->user();
 
@@ -590,7 +591,7 @@ class AuctionController extends Controller
         return redirect()->route('auctions.show', $auction->id);
     }
 
-    public function adminIndex(Request $request)
+    public function adminIndex(Request $request): View
     {
         $query = Auction::with([
             'user',
