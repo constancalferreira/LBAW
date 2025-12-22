@@ -885,20 +885,20 @@ EXECUTE FUNCTION trg_update_user_rating();
 INSERT INTO users (name, password, email, username, picture, creation_date, credit, rating, address, status) VALUES
 ('Alice Silva', '$2y$12$r/zQy0Au8od2jeWBL2mHf.f2YgibGT8ZN.BXrVPe2kGAf592p4omy', 'alice.silva@example.com', 'alice.silva', 'cat.jpg', now(), 1500, 4.5, 'Rua das Flores, 123, Lisboa', 'Active'), --pass1
 ('Bruno Costa', '$2y$12$ZEUILRgbGMXxD9fcBzQwuO/NPgdT4LxQii4uHQXQuI.MEP4PrkmLS', 'bruno.costa@example.com', 'bruno.costa', 'camelo.jpg', now(), 1200, 4.0, 'Av. da Liberdade, 45, Lisboa', 'Active'),
-('Carla Pereira', '$2y$12$2G5C0j34467rlj8U.IRHueEYWaPqeszhNZun1vPkrTg0BtFZ0nxtS', 'carla.pereira@example.com', 'carla.pereira', NULL, now(), 1300, 3.8, 'Rua do Carmo, 89, Porto', 'Active'),
-('Diogo Fernandes', '$2y$12$PJeQScdcs5d0WLAI1yhkLOpu/nvanDVkgSCpRyEMRZU.kMEs8jVRK', 'diogo.fernandes@example.com', 'diogo.fernandes', NULL, now(), 1400, 4.2, 'Rua 5 de Outubro, 200, Faro', 'Active'),
-('Elisa Marques', '$2y$12$y72wdMVolKhUQ07Haehwsud/AW8AOuPlHDR6dKK4XZQ2mAIfbEdhe', 'elisa.marques@example.com', 'elisa.marques', NULL, now(), 1100, 3.9, 'Travessa da Alegria, 17, Coimbra', 'Active'),
-('Felipe Rodrigues', '$2y$12$AgGrTivLWtqNus/.DE/IU.ZQfeBHDSeR7z6FIyW.LGOtu/iM7Cz.6', 'felipe.rodrigues@example.com', 'felipe.rodrigues', NULL, now(), 1250, 4.1, 'Av. Central, 77, Braga', 'Active'),
-('Gabriela Santos', '$2y$12$TipYWRNzIKBfZkAeDSyjYeIq58wZ6S9VOTyYvfGH2c4QjkN/63Ca2', 'gabriela.santos@example.com', 'gabriela.santos', NULL, now(), 1350, 4.4, 'Rua Nova, 33, Lisboa', 'Active'),
-('Henrique Lopes', '$2y$12$vYOppqvV8BhIeKYZGAy9VOEWCGn4MDFDsxM.bJWlwZ3mPzz5oQRzS', 'henrique.lopes@example.com', 'henrique.lopes', NULL, now(), 1450, 4.0, 'Rua do Comércio, 12, Porto', 'Active'),
-('Isabel Almeida', '$2y$12$4pYvTllvoerqon7XS1HSsODlN7SxE4plkcXOp8Y6YA.ry8kY6WACK', 'isabel.almeida@example.com', 'isabel.almeida', NULL, now(), 1300, 3.7, 'Rua dos Andradas, 56, Porto', 'Active'),
-('João Martins', '$2y$12$QdElIWVr44An7az38m2dJuttey8c4d4If3YWLeCmw5RTbHs.aQhIS', 'joao.martins@example.com', 'joao.martins', NULL, now(), 1500, 4.6, 'Av. Infante, 21, Faro', 'Active');
+('Carla Pereira', '$2y$12$2G5C0j34467rlj8U.IRHueEYWaPqeszhNZun1vPkrTg0BtFZ0nxtS', 'carla.pereira@example.com', 'carla.pereira', 'bunny.webp', now(), 1300, 3.8, 'Rua do Carmo, 89, Porto', 'Active'),
+('Diogo Fernandes', '$2y$12$PJeQScdcs5d0WLAI1yhkLOpu/nvanDVkgSCpRyEMRZU.kMEs8jVRK', 'diogo.fernandes@example.com', 'diogo.fernandes', 'dolphin.avif', now(), 1400, 4.2, 'Rua 5 de Outubro, 200, Faro', 'Active'),
+('Elisa Marques', '$2y$12$y72wdMVolKhUQ07Haehwsud/AW8AOuPlHDR6dKK4XZQ2mAIfbEdhe', 'elisa.marques@example.com', 'elisa.marques', 'dog.webp', now(), 1100, 3.9, 'Travessa da Alegria, 17, Coimbra', 'Active'),
+('Felipe Rodrigues', '$2y$12$AgGrTivLWtqNus/.DE/IU.ZQfeBHDSeR7z6FIyW.LGOtu/iM7Cz.6', 'felipe.rodrigues@example.com', 'felipe.rodrigues', 'parrot.webp', now(), 1250, 4.1, 'Av. Central, 77, Braga', 'Active'),
+('Gabriela Santos', '$2y$12$TipYWRNzIKBfZkAeDSyjYeIq58wZ6S9VOTyYvfGH2c4QjkN/63Ca2', 'gabriela.santos@example.com', 'gabriela.santos', 'giraffe.webp', now(), 1350, 4.4, 'Rua Nova, 33, Lisboa', 'Active'),
+('Henrique Lopes', '$2y$12$vYOppqvV8BhIeKYZGAy9VOEWCGn4MDFDsxM.bJWlwZ3mPzz5oQRzS', 'henrique.lopes@example.com', 'henrique.lopes', 'zebra.webp', now(), 1450, 4.0, 'Rua do Comércio, 12, Porto', 'Active'),
+('Isabel Almeida', '$2y$12$4pYvTllvoerqon7XS1HSsODlN7SxE4plkcXOp8Y6YA.ry8kY6WACK', 'isabel.almeida@example.com', 'isabel.almeida', 'fox.jpg', now(), 1300, 3.7, 'Rua dos Andradas, 56, Porto', 'Active'),
+('João Martins', '$2y$12$QdElIWVr44An7az38m2dJuttey8c4d4If3YWLeCmw5RTbHs.aQhIS', 'joao.martins@example.com', 'joao.martins', 'duck.jpg', now(), 1500, 4.6, 'Av. Infante, 21, Faro', 'Active');
 
 
 INSERT INTO administrator (name, password, email, username, picture, creation_date, role) VALUES
-('Ana Carvalho', '$2y$12$1/8YiEfMZTd7fud4FzQFq.thGinjnB6hTZg87zy6pPsdhUiib/lF.', 'ana.carvalho@example.com', 'ana.carvalho', NULL, now(), 'SuperAdmin'), --admin1
-('Bruno Nunes', '$2y$12$TSHeoRTtsYVva2pp1vcwB.BoTPT/AtqZurAqoM3ZPdRCDf5cDaV7.', 'bruno.nunes@example.com', 'bruno.nunes', NULL, now(), 'Moderator'),
-('Carla Ribeiro', '$2y$12$hLtOsk5M4yBoI85TaNHJBO7Srm/VqoMIXpdOLG/PMLTzo/Dvgunui', 'carla.ribeiro@example.com', 'carla.ribeiro', NULL, now(), 'Moderator');
+('Ana Carvalho', '$2y$12$1/8YiEfMZTd7fud4FzQFq.thGinjnB6hTZg87zy6pPsdhUiib/lF.', 'ana.carvalho@example.com', 'ana.carvalho', 'lion.jpg', now(), 'SuperAdmin'), --admin1
+('Bruno Nunes', '$2y$12$TSHeoRTtsYVva2pp1vcwB.BoTPT/AtqZurAqoM3ZPdRCDf5cDaV7.', 'bruno.nunes@example.com', 'bruno.nunes', 'tiger.jpg', now(), 'Moderator'),
+('Carla Ribeiro', '$2y$12$hLtOsk5M4yBoI85TaNHJBO7Srm/VqoMIXpdOLG/PMLTzo/Dvgunui', 'carla.ribeiro@example.com', 'carla.ribeiro', 'panther.jpeg', now(), 'Moderator');
 
 
 
