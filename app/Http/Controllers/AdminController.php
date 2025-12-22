@@ -5,20 +5,21 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\User;
 use App\Models\Administrator;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\View\View;
 
 class AdminController extends Controller
 {
 
-    public function show($admin)
+    public function show($admin): View
     {
         $admin = Administrator::findOrFail($admin);
         return view('pages.admin.show', compact('admin'));
     }
-
 
     private function isAdmin(): bool
     {
@@ -46,7 +47,7 @@ class AdminController extends Controller
     }
 
 
-    public function showPanel(Request $request)
+    public function showPanel(Request $request): RedirectResponse|View
     {
         if (!$this->isAdmin()) {
             return $this->unauthorizedResponse();
@@ -74,7 +75,7 @@ class AdminController extends Controller
         return view('pages.admin.users.panel', compact('userCount', 'adminStatus', 'users', 'query'));
     }
 
-    public function createUserForm()
+    public function createUserForm(): RedirectResponse|View
     {
         if (!$this->isAdmin()) {
             return $this->unauthorizedResponse();
@@ -83,7 +84,7 @@ class AdminController extends Controller
         return view('pages.admin.users.createuser');
     }
 
-    public function storeNewUser(Request $request)
+    public function storeNewUser(Request $request): RedirectResponse
     {
         if (!$this->isAdmin()) {
             return $this->unauthorizedResponse();
@@ -120,7 +121,7 @@ class AdminController extends Controller
             ->with('success', "New user **{$user->name}** has been successfully created (Status: Active).");
     }
 
-    public function edit(User $user)
+    public function edit(User $user): RedirectResponse|View
     {
         if (!$this->isAdmin()) {
             return $this->unauthorizedResponse();
@@ -129,7 +130,7 @@ class AdminController extends Controller
         return view('pages.admin.users.edituser', compact('user'));
     }
 
-    public function update(Request $request, User $user)
+    public function update(Request $request, User $user): RedirectResponse
     {
         if (!$this->isAdmin()) {
             return $this->unauthorizedResponse();
@@ -154,7 +155,7 @@ class AdminController extends Controller
         return redirect()->route('admin.panel')->with('success', "User **{$user->name}** (Status: {$user->status}) updated successfully by Admin.");
     }
 
-    public function block(User $user)
+    public function block(User $user): RedirectResponse
     {
         if (!$this->isAdmin()) {
             return $this->unauthorizedResponse();
@@ -166,7 +167,7 @@ class AdminController extends Controller
         return redirect()->route('admin.panel')->with('success', "User **{$user->name}** has been blocked.");
     }
 
-    public function unblock(User $user)
+    public function unblock(User $user): RedirectResponse
     {
         if (!$this->isAdmin()) {
             return $this->unauthorizedResponse();
@@ -178,7 +179,7 @@ class AdminController extends Controller
         return redirect()->route('admin.panel')->with('success', "User **{$user->name}** has been unblocked.");
     }
 
-    public function delete(User $user)
+    public function delete(User $user): RedirectResponse
     {
         if (!$this->isAdmin()) {
             return $this->unauthorizedResponse();
@@ -197,7 +198,7 @@ class AdminController extends Controller
         return redirect()->route('admin.panel')->with('success', "User **{$user->name}** has been deleted.");
     }
 
-    public function dashboard()
+    public function dashboard(): RedirectResponse|View
     {
         if (!$this->isAdmin()) {
             return $this->unauthorizedResponse();
@@ -206,7 +207,7 @@ class AdminController extends Controller
         return view('pages.admin.dashboard');
     }
 
-    public function manageAdmins(Request $request)
+    public function manageAdmins(Request $request): View
     {
         if (!$this->isSuperAdmin()) {
             abort(404);
@@ -229,7 +230,7 @@ class AdminController extends Controller
         return view('pages.admin.manage-admins', compact('admins', 'query'));
     }
 
-    public function createAdmin()
+    public function createAdmin(): View
     {
         if (!$this->isSuperAdmin()) {
             abort(404);
@@ -238,7 +239,7 @@ class AdminController extends Controller
         return view('pages.admin.create-admin');
     }
 
-    public function storeAdmin(Request $request)
+    public function storeAdmin(Request $request): RedirectResponse
     {
         if (!$this->isSuperAdmin()) {
             abort(404);
@@ -272,7 +273,7 @@ class AdminController extends Controller
         return redirect()->route('admin.manage')->with('success', 'Administrator created successfully.');
     }
 
-    public function deleteAdmin(Administrator $admin)
+    public function deleteAdmin(Administrator $admin): RedirectResponse
     {
         if (!$this->isSuperAdmin()) {
             abort(404);
@@ -308,7 +309,7 @@ class AdminController extends Controller
         return redirect()->route('admin.manage')->with('success', 'Administrator deleted successfully.');
     }
 
-    public function editAdmin(Administrator $admin)
+    public function editAdmin(Administrator $admin): View
     {
         $currentAdmin = Auth::guard('admin')->user();
         
@@ -320,7 +321,7 @@ class AdminController extends Controller
         return view('pages.admin.edit-admin', compact('admin'));
     }
 
-    public function updateAdmin(Request $request, Administrator $admin)
+    public function updateAdmin(Request $request, Administrator $admin): RedirectResponse
     {
         $currentAdmin = Auth::guard('admin')->user();
         

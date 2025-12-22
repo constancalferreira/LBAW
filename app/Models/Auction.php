@@ -4,12 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-
+use App\Models\Administrator;
 // Import Eloquent relationship classes.
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-
+use Illuminate\Database\Eloquent\Relations\Pivot;
 /**
  * @property int $id
  * @property string $title
@@ -153,6 +153,8 @@ class Auction extends Model
      *
      * Defines a many-to-many relationship:
      * an auction can be managed by multiple admins.
+     * 
+     * @return BelongsToMany<Administrator, Auction, Pivot, 'pivot'>
      */
     public function admins(): BelongsToMany
     {
@@ -205,25 +207,29 @@ class Auction extends Model
      * Get the last bid from an auction
      * 
      * An auction can either have or not have a last bid
+     * 
+     * @return \App\Models\Bid|null
      */
-    /**
-    * @return \App\Models\Bid|null
-    */
     public function lastBid(): ?Bid
     {
         // If auction is closed, return the highest bid (even if user is deleted)
         if ($this->getAttribute('status') === 'Closed') {
-            return $this->bids()
+            /** @var \App\Models\Bid|null $bid */
+            $bid = $this->bids()
                 ->orderByDesc('amount')
                 ->first();
+            return $bid;
         }
         // If auction is open, return the highest bid from a non-deleted user
-        return $this->bids()
-            ->whereHas('user', function($q) {
+        /** @var \App\Models\Bid|null $bid */
+        $bid = $this->bids()
+            ->whereHas('user', function ($q) {
                 $q->where('status', '<>', 'Deleted');
             })
             ->orderByDesc('amount')
             ->first();
+
+        return $bid;
     }
 
     /**

@@ -87,7 +87,7 @@ class FileController extends Controller
     }
 
 
-    public static function store($file, $type)
+    public static function store($file, $type): string
     {
         $fileName = $file->hashName();
         $file->storeAs($type, $fileName, self::$diskName);

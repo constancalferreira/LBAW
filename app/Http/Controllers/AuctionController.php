@@ -16,16 +16,17 @@ use App\Http\Controllers\FileController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Carbon\Carbon;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-
+use Illuminate\View\View;
 
 class AuctionController extends Controller
 {
     /**
      * Display a listing of all auctions.
      */
-    public function index(Request $request)
+    public function index(Request $request): View
     {
         $query = Auction::with(['user', 'item.images', 'bids']);
 
@@ -46,14 +47,14 @@ class AuctionController extends Controller
     /**
      * Search page with filters
      */
-    public function search(Request $request)
+    public function search(Request $request): View
     {
         $query = Auction::with(['user', 'item', 'bids']);
 
         $search = trim($request->input('search'));
         $advanced = $request->boolean('advanced');
 
-        // Advanced fields
+        // Advanced filters
         $minStart = $request->input('min_start_price');
         $maxStart = $request->input('max_start_price');
         $minMax   = $request->input('min_max_price');
@@ -61,37 +62,18 @@ class AuctionController extends Controller
         $minBid   = $request->input('min_current_bid');
         $maxBid   = $request->input('max_current_bid');
 
-        /* ---------------------------------------------------
-        * DETECTA SE O ADVANCED TEM ALGUM FILTRO
-        * --------------------------------------------------- */
         $advancedHasFilters =
             ($minStart !== null && $minStart !== '') ||
             ($maxStart !== null && $maxStart !== '') ||
-            ($minMax   !== null && $minMax   !== '') ||
-            ($maxMax   !== null && $maxMax   !== '') ||
-            ($minBid   !== null && $minBid   !== '') ||
-            ($maxBid   !== null && $maxBid   !== '');
+            ($minMax !== null && $minMax !== '') ||
+            ($maxMax !== null && $maxMax !== '') ||
+            ($minBid !== null && $minBid !== '') ||
+            ($maxBid !== null && $maxBid !== '');
 
-        /* ---------------------------------------------------
-        * EXACT MATCH SEARCH (quando advanced=true mas vazio)
-        * --------------------------------------------------- */
-        if ($advanced && !$advancedHasFilters) {
-
-            if ($search) {
-                $query
-                    ->where('title', '=', $search)
-                    ->orWhere('description', '=', $search);
-            }
-
-            $query->orderBy('end_date', 'asc');
-            return view('pages.auctions.index', ['auctions' => $query->get()]);
-        }
-
-        /* ---------------------------------------------------
-        * FULL-TEXT SEARCH (GIN)
-        * --------------------------------------------------- */
+        // -------------------------------
+        // Full-text search com pesos
+        // -------------------------------
         if ($search) {
-            // separar palavras, ignorar curtas (<3 letras)
             $words = array_filter(
                 explode(' ', strtolower($search)),
                 fn($w) => strlen($w) >= 3
@@ -100,130 +82,98 @@ class AuctionController extends Controller
             if (!empty($words)) {
                 $tsquery = implode(' & ', array_map(fn($w) => $w . ':*', $words));
 
-                $query
-                    ->whereRaw("tsvectors @@ to_tsquery('english', ?)", [$tsquery])
-                    ->orderByRaw("ts_rank(tsvectors, to_tsquery('english', ?)) DESC", [$tsquery])
-                    ->orderBy('end_date', 'asc');
+                $query->whereRaw(
+                    "(setweight(to_tsvector('english', coalesce(title,'')), 'A') || " .
+                    "setweight(to_tsvector('english', coalesce(description,'')), 'B')) @@ to_tsquery('english', ?)",
+                    [$tsquery]
+                )
+                ->orderByRaw(
+                    "ts_rank(" .
+                    "setweight(to_tsvector('english', coalesce(title,'')), 'A') || " .
+                    "setweight(to_tsvector('english', coalesce(description,'')), 'B'), " .
+                    "to_tsquery('english', ?)) DESC",
+                    [$tsquery]
+                )
+                ->orderBy('end_date', 'asc');
             }
         }
 
-
-
-        /* ---------------------------------------------------
-        * ADVANCED SEARCH (only when filters exist)
-        * --------------------------------------------------- */
+        // -------------------------------
+        // Advanced filters
+        // -------------------------------
         if ($advanced && $advancedHasFilters) {
-
-            if ($minStart !== null && $minStart !== '') {
-                $query->where('start_price', '>=', floatval($minStart));
-            }
-
-            if ($maxStart !== null && $maxStart !== '') {
-                $query->where('start_price', '<=', floatval($maxStart));
-            }
+            if ($minStart !== null && $minStart !== '') $query->where('start_price', '>=', floatval($minStart));
+            if ($maxStart !== null && $maxStart !== '') $query->where('start_price', '<=', floatval($maxStart));
 
             if ($minMax !== null && $minMax !== '') {
                 $query->where(function ($q) use ($minMax) {
-                    $q->where('max_price', '>=', floatval($minMax))
-                        ->orWhereNull('max_price');
+                    $q->where('max_price', '>=', floatval($minMax))->orWhereNull('max_price');
                 });
             }
-
             if ($maxMax !== null && $maxMax !== '') {
                 $query->where(function ($q) use ($maxMax) {
-                    $q->where('max_price', '<=', floatval($maxMax))
-                        ->orWhereNull('max_price');
+                    $q->where('max_price', '<=', floatval($maxMax))->orWhereNull('max_price');
                 });
             }
 
             if ($minBid || $maxBid) {
                 $query->where(function ($q) use ($minBid, $maxBid) {
-
                     if ($minBid !== null && $minBid !== '') {
-                        $q->whereRaw(
-                            "(SELECT MAX(b.amount) FROM bid b WHERE b.id_auction = auction.id) >= ?",
-                            [floatval($minBid)]
-                        );
+                        $q->whereRaw("(SELECT COALESCE(MAX(amount),0) FROM bid WHERE bid.id_auction = auction.id) >= ?", [floatval($minBid)]);
                     }
-
                     if ($maxBid !== null && $maxBid !== '') {
-                        $q->whereRaw(
-                            "(SELECT MAX(b.amount) FROM bid b WHERE b.id_auction = auction.id) <= ?",
-                            [floatval($maxBid)]
-                        );
+                        $q->whereRaw("(SELECT COALESCE(MAX(amount),0) FROM bid WHERE bid.id_auction = auction.id) <= ?", [floatval($maxBid)]);
                     }
                 });
             }
         }
 
-        // Category filter
-        if ($category = $request->input('category')) {
-            $query->where('id_category', $category);
-        }
+        // -------------------------------
+        // Outros filtros
+        // -------------------------------
+        if ($category = $request->input('category')) $query->where('id_category', $category);
+        if ($minPrice = $request->input('min_price')) $query->where('start_price', '>=', floatval($minPrice));
+        if ($maxPrice = $request->input('max_price')) $query->where('start_price', '<=', floatval($maxPrice));
 
-        // Price range (simple)
-        if ($minPrice = $request->input('min_price')) {
-            $query->where('start_price', '>=', floatval($minPrice));
-        }
-        if ($maxPrice = $request->input('max_price')) {
-            $query->where('start_price', '<=', floatval($maxPrice));
-        }
+        if ($statuses = $request->input('status')) $query->whereIn('status', $statuses);
+        else $query->where('status', 'Open');
 
-        // Status filter - default to "Open" if no status is provided
-        if ($statuses = $request->input('status')) {
-            $query->whereIn('status', $statuses);
-        } else {
-            $query->where('status', 'Open');
-        }
-
-        // Condition filter
         if ($conditions = $request->input('condition')) {
-            $query->whereHas('item', function ($q) use ($conditions) {
-                $q->whereIn('condition', $conditions);
-            });
+            $query->whereHas('item', fn($q) => $q->whereIn('condition', $conditions));
         }
 
+        // -------------------------------
         // Sorting
+        // -------------------------------
         $sort = $request->input('sort', 'ending_soon');
         switch ($sort) {
-            case 'ending_soon':
-                $query->where('status', 'Open')->orderBy('end_date', 'asc');
-                break;
-            case 'newest':
-                $query->orderByRaw("CASE WHEN status = 'Open' THEN 0 ELSE 1 END")
-                      ->orderBy('start_date', 'desc');
-                break;
-            case 'popular':
-                $query->withCount('bids')
-                      ->orderByRaw("CASE WHEN status = 'Open' THEN 0 ELSE 1 END")
-                      ->orderBy('bids_count', 'desc');
-                break;
-            case 'price_low':
-                $query->orderByRaw("CASE WHEN status = 'Open' THEN 0 ELSE 1 END")
-                      ->orderBy('start_price', 'asc');
-                break;
-            case 'price_high':
-                $query->orderByRaw("CASE WHEN status = 'Open' THEN 0 ELSE 1 END")
-                      ->orderBy('start_price', 'desc');
-                break;
+            case 'ending_soon': $query->orderBy('end_date', 'asc'); break;
+            case 'newest': $query->orderBy('start_date', 'desc'); break;
+            case 'popular': $query->withCount('bids')->orderBy('bids_count', 'desc'); break;
+            case 'price_low': $query->orderBy('start_price', 'asc'); break;
+            case 'price_high': $query->orderBy('start_price', 'desc'); break;
         }
 
-        /* ORDER BY DEFAULT */
-        if (!$search && !$sort) {
-            $query->orderBy('end_date', 'asc');
-        }
-
-        $categories = Category::all();
         $auctions = $query->get();
+        $categories = Category::all();
+
+        // -------------------------------
+        // Retorno AJAX ou normal
+        // -------------------------------
+        if ($request->ajax()) {
+            // Retorna apenas o HTML do grid, usando o partial
+            return view('partials.auctions-grid', compact('auctions'))->render();
+        }
 
         return view('pages.auctions.search', compact('auctions', 'categories'));
     }
 
 
+
     /**
      * Show the form for creating a new resource.
      */
-    public function create()
+    public function create(): View
     {
         $categories = Category::all();
 
@@ -233,7 +183,7 @@ class AuctionController extends Controller
     /**
      *  Guarda auction.
      */
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'title' => 'required|string|max:255',
@@ -299,7 +249,7 @@ class AuctionController extends Controller
     /**
      * Display the specified auction.
      */
-    public function show(Auction $auction)
+    public function show(Auction $auction): View
     {
         // Eager load relações principais
         $auction->load([
@@ -346,7 +296,7 @@ class AuctionController extends Controller
     /**
      * Follow or unfollow an auction.
      */
-    public function follow(Request $request, Auction $auction)
+    public function follow(Request $request, Auction $auction): RedirectResponse
     {
         $user = $request->user();
 
@@ -356,7 +306,7 @@ class AuctionController extends Controller
 
         return back();
     }
-    public function unfollow(Request $request, Auction $auction)
+    public function unfollow(Request $request, Auction $auction): RedirectResponse
     {
         $user = $request->user();
 
@@ -370,7 +320,7 @@ class AuctionController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(Auction $auction)
+    public function edit(Auction $auction): View
     {
         // Only owner and admin
         Gate::authorize('update', $auction);
@@ -381,7 +331,7 @@ class AuctionController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Auction $auction)
+    public function update(Request $request, Auction $auction): RedirectResponse
     {
         $user = Auth::guard('admin')->user() ?? Auth::user();
         Gate::forUser($user)->authorize('update', $auction);
@@ -515,7 +465,7 @@ class AuctionController extends Controller
     /**
      *  Change state
      */
-    public function change(Auction $auction)
+    public function change(Auction $auction): RedirectResponse
     {
         Gate::authorize('changeState', $auction);
         $startDate = \Carbon\Carbon::parse($auction['start_date']);
@@ -535,7 +485,7 @@ class AuctionController extends Controller
         return back()->with('success', 'Auction status updated successfully.');
     }
 
-    public function destroy(Auction $auction)
+    public function destroy(Auction $auction): RedirectResponse
     {
 
         Gate::authorize('delete', $auction);
@@ -555,7 +505,7 @@ class AuctionController extends Controller
             ->with('success', 'Auction and all related data deleted successfully.');
     }
 
-    public function placeBid(Request $request, Auction $auction)
+    public function placeBid(Request $request, Auction $auction): RedirectResponse
     {
         $user = auth()->user();
 
@@ -606,7 +556,7 @@ class AuctionController extends Controller
         return redirect()->route('auctions.show', $auction->id);
     }
 
-    public function autoBid(Request $request, Auction $auction)
+    public function autoBid(Request $request, Auction $auction): RedirectResponse
     {
         $user = auth()->user();
 
@@ -641,7 +591,7 @@ class AuctionController extends Controller
         return redirect()->route('auctions.show', $auction->id);
     }
 
-    public function adminIndex(Request $request)
+    public function adminIndex(Request $request): View
     {
         $query = Auction::with([
             'user',
