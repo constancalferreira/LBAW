@@ -9,3 +9,4 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('auctions:close')->everyMinute();
+Schedule::command('auctions:notify-ending-soon')->everyMinute();

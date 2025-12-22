@@ -30,8 +30,9 @@ class AuctionController extends Controller
     {
         $query = Auction::with(['user', 'item.images', 'bids']);
 
-        // Exclude closed and canceled auctions from homepage
-        $query->where('status', 'Open');
+        // Exclude closed and canceled auctions from homepage and auctions that have already ended
+        $query->where('status', 'Open')
+              ->where('end_date', '>', now());
 
         // Exclude current user's auctions
         if ($user = auth()->user()) {
@@ -188,7 +189,9 @@ class AuctionController extends Controller
         $sort = $request->input('sort', 'ending_soon');
         switch ($sort) {
             case 'ending_soon':
-                $query->where('status', 'Open')->orderBy('end_date', 'asc');
+                $query->where('status', 'Open')
+                      ->where('end_date', '>', now())
+                      ->orderBy('end_date', 'asc');
                 break;
             case 'newest':
                 $query->orderByRaw("CASE WHEN status = 'Open' THEN 0 ELSE 1 END")
