@@ -177,6 +177,8 @@ class AdminController extends Controller
         $user->status = 'Active';
         $user->save();
 
+        event(new \App\Events\UserUnblocked($user));
+
         return redirect()->route('admin.panel')->with('success', "User **{$user->name}** has been unblocked.");
     }
 

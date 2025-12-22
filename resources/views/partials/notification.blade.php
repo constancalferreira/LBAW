@@ -12,6 +12,7 @@
         'ReviewAuction' => ['label' => 'New Review', 'bg' => 'bg-purple-50', 'border' => 'border-purple-400'],
         'AuctionFollow' => ['label' => 'New Follower', 'bg' => 'bg-indigo-50', 'border' => 'border-indigo-400'],
         'UserBlocked' => ['label' => 'Account Status', 'bg' => 'bg-red-50', 'border' => 'border-red-400'],
+        'UserUnblocked' => ['label' => 'Account Status', 'bg' => 'bg-indigo-50', 'border' => 'border-indigo-400'],
     ];
 
     $style = $notificationStyles[$notification->type] ?? ['label' => $notification->type, 'bg' => 'bg-gray-100', 'border' => 'border-gray-400'];
@@ -37,7 +38,7 @@
                 @endif
             </div>
 
-            @if($auction || in_array($notification->type, ['UserBlocked']))
+            @if($auction || in_array($notification->type, ['UserBlocked', 'UserUnblocked']))
                 <div class="mb-1.5">
                     @if($notification->type === 'BidPlaced')
                         @if($isOwner)
@@ -150,6 +151,10 @@
                     @elseif($notification->type === 'UserBlocked')
                         <p class="text-gray-700 text-sm">
                             Your account has been blocked by an administrator.
+                        </p>
+                    @elseif($notification->type === 'UserUnblocked')
+                        <p class="text-gray-700 text-sm">
+                            Your account has been unblocked by an administrator.
                         </p>
                     @elseif(in_array($notification->type, ['ReviewAuction', 'ReviewUser']))
                         <p class="text-gray-700 text-sm">

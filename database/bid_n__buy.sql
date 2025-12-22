@@ -102,7 +102,7 @@ CREATE TYPE auction_notification_types AS ENUM ('BidSurpassed', 'AuctionEndingSo
 
 CREATE TYPE review_notification_types AS ENUM ('ReviewUser', 'ReviewAuction');
 
-CREATE TYPE user_notification_types AS ENUM ('UserBlocked');
+CREATE TYPE user_notification_types AS ENUM ('UserBlocked', 'UserUnblocked');
 
 CREATE TYPE user_status AS ENUM ('Active', 'Blocked', 'Deleted');
 
@@ -922,6 +922,26 @@ BEGIN
     RETURN NULL;
 END;
 $$ LANGUAGE plpgsql;
+
+CREATE OR REPLACE FUNCTION trg_notify_user_unblock_on_status_update()
+RETURNS TRIGGER LANGUAGE plpgsql AS $$
+DECLARE
+    notif_id BIGINT;
+BEGIN
+    IF NEW.status = 'Active' AND OLD.status = 'Blocked' THEN
+        INSERT INTO notification (date, is_read) VALUES (now(), false) RETURNING id INTO notif_id;
+
+        INSERT INTO user_notification (id_notification, id_user, id_actor, type, meta)
+        VALUES (notif_id, NEW.id, NULL, 'UserUnblocked', to_jsonb(json_build_object('previous_status', OLD.status)));
+    END IF;
+
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER notify_user_unblock_on_update
+AFTER UPDATE ON users
+FOR EACH ROW EXECUTE FUNCTION trg_notify_user_unblock_on_status_update();
 
 CREATE TRIGGER review_after_insert
 AFTER INSERT ON review
