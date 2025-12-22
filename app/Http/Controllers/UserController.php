@@ -94,6 +94,9 @@ class UserController extends Controller
 
     public function edit(User $user): View
     {
+        // Use UserPolicy for authorization
+        \Gate::authorize('update', $user);
+
         // Check if accessed from admin panel
         if (request()->is('admin/*')) {
             return view('pages.admin.users.edituser', compact('user'));
@@ -105,6 +108,9 @@ class UserController extends Controller
 
     public function update(Request $request, User $user): RedirectResponse
     {
+        // Use UserPolicy for authorization
+        \Gate::authorize('update', $user);
+
         // Validate the input
         /** @var array<string, mixed> $data */
         $data = $request->validate([
@@ -129,9 +135,6 @@ class UserController extends Controller
         // Update the user
         $user->fill($data);
         $user->save();
-
-
-        //WHAT ABOUT THE DB???
 
         return redirect()->route('users.show', $user)->with('success', 'User updated successfully.');
     }
