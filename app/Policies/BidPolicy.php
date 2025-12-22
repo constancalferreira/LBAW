@@ -46,8 +46,9 @@ class BidPolicy
             return Response::allow();
         }
 
-        if ($amount <= $currentBid) {
-            return Response::deny('Bid too low. Minimum allowed: ' . ($currentBid + 1));
+        // Allow bid equal to start price if no previous bids
+        if ($amount < $currentBid || ($auction->lastBid() && $amount <= $currentBid)) {
+            return Response::deny('Bid too low. Minimum allowed: ' . ($currentBid + 0.01));
         }
 
         if ($amount > $maxBid) {
