@@ -3,7 +3,7 @@
 @section('title', $auction->title . ' | ' . config('app.name'))
 
 @section('content')
-<div class="p-4 md:p-8 max-w-[1200px] mx-auto overflow-x-hidden">
+<div class="max-w-[1200px] w-full mx-auto px-4 mt-10 gap-5 overflow-x-hidden">
     <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
 
         {{-- LEFT: Main content (imagens + descrição) --}}
@@ -207,7 +207,7 @@
                 <div class="flex items-start gap-4">
                     @if($auction->user)
                     <img src="{{ $auction->user->getProfileImage() }}" alt="Seller"
-                        class="w-16 h-16 rounded-full object-contain shadow-sm">
+                        class="w-16 h-16 rounded-full object-cover shadow-sm">
                     <div class="flex-1">
                         <a href="{{ route('users.show', $auction->user->id) }}"
                             class="text-lg font-semibold hover:underline text-gray-900">
@@ -395,7 +395,7 @@
                 {{-- BID AND AUTO-BID FORM --}}
                 @php
                 $userCredit = Auth::check() ? Auth::user()->credit : 0;
-                $minBid = $currentBid + 0.01;
+                $minBid = $currentBid;
                 $canPlaceBid = $userCredit >= $minBid;
                 $canBuyNow = $userCredit >= $maxBid;
                 $userIsWinning = Auth::check() && $auction->lastBid() && $auction->lastBid()->id_user === Auth::id();
@@ -426,7 +426,7 @@
                     <input type="hidden" name="auction_id" value="{{ $auction->id }}">
 
                     <input type="number" name="amount" step="0.01" min="{{ $minBid }}" placeholder="Your bid..." required
-                        class="w-full p-3 border border-gray-200 rounded">
+                        class="w-full p-3 border border-gray-200 rounded" id="bid-amount-input-{{ $auction->id }}">
 
                     {{-- Place Bid --}}
                     <button type="submit"
@@ -539,7 +539,7 @@
                             @php $isDeletedBidder = $bid->user && $bid->user->status === 'Deleted'; @endphp
                             <tr>
                                 <td class="py-1 pr-4 {{ $isDeletedBidder ? 'text-gray-400 italic' : '' }}">{{ $bid->user->name ?? 'Unknown user' }}</td>
-                                <td class="py-1 pr-4">{{ $bid->date->diffForHumans() }}</td>
+                                <td class="py-1 pr-4 block md:hidden lg:block">{{ $bid->date->diffForHumans() }}</td>
                                 <td class="py-1">€ {{ $bid->amount }}</td>
                             </tr>
                             @endforeach
@@ -549,7 +549,7 @@
                             @php $isDeletedBidder = $bid->user && $bid->user->status === 'Deleted'; @endphp
                             <tr>
                                 <td class="py-1 pr-4 {{ $isDeletedBidder ? 'text-gray-400 italic' : '' }}">{{ $bid->user->name ?? 'Unknown user' }}</td>
-                                <td class="py-1 pr-4">{{ $bid->date->diffForHumans() }}</td>
+                                <td class="py-1 pr-4 block md:hidden lg:block>{{ $bid->date->diffForHumans() }}</td>
                                 <td class="py-1">€ {{ $bid->amount }}</td>
                             </tr>
                             @endforeach
@@ -846,6 +846,35 @@
         // Final confirmation
         return confirm('Are you sure you want to enable auto-bid?');
     }
+    </script>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const input = document.getElementById('bid-amount-input-{{ $auction->id }}');
+        if (!input) return;
+        const currentBid = {{ $auction->lastBid()?->amount ?? 'null' }};
+                    const maxBid = {{ $maxBid ?? 'null' }};
+        input.addEventListener('input', function() {
+            let value = parseFloat(input.value);
+                        if (currentBid !== null && value <= currentBid) {
+                            input.setCustomValidity('Please enter a value greater than ' + currentBid);
+                        } else if (maxBid !== null && value > maxBid) {
+                            input.setCustomValidity('No need for a bid higher than €' + maxBid + ". Use Buy Now button instead.");
+                        } else {
+                            input.setCustomValidity('');
+                        }
+        });
+        input.addEventListener('invalid', function() {
+                        let value = parseFloat(input.value);
+                        if (currentBid !== null && value <= currentBid) {
+                            input.setCustomValidity('Please enter a value greater than ' + currentBid);
+                        } else if (maxBid !== null && value > maxBid) {
+                            input.setCustomValidity('No need for a bid higher than €' + maxBid + ". Use Buy Now button instead.");
+                        } else {
+                            input.setCustomValidity('');
+                        }
+        });
+    });
     </script>
 
 @endsection

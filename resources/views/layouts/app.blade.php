@@ -53,7 +53,10 @@
                             <a href="{{ route('register') }}" class="text-sm text-white bg-primary hover:bg-primary-dark px-3 py-1 rounded">Register</a>
                         @else
                             @if(Auth::guard('admin')->check())
-                                <a href="{{ route('admin.show', ['admin' => $user->id]) }}" title="Admin profile" class="text-sm text-primary-darker hover:text-primary">{{ $user->username ?? $user->name }}</a>
+                                <a href="{{ route('admin.show', ['admin' => $user->id]) }}" title="Admin profile" class="flex items-center gap-2">
+                                    <img src="{{ $admin->getProfileImage() }}" alt="" class="w-8 h-8 rounded-full object-cover">
+                                    <span class="text-sm text-primary-darker hover:text-primary">{{ $admin->username ?? $admin->name }}</span>
+                                </a>
                                 <a href="{{ route('logout') }}" class="text-sm text-primary-darker hover:text-primary">Logout</a>
                             @else
                                 @php

@@ -7,8 +7,23 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-
-
+/**
+ * @property int $id
+ * @property string $name
+ * @property string $description
+ * @property int $id_administrator
+ * @property-read \App\Models\Administrator|null $admin
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Auction> $auctions
+ * @property-read int|null $auctions_count
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Category newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Category newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Category query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Category whereDescription($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Category whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Category whereIdAdministrator($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Category whereName($value)
+ * @mixin \Eloquent
+ */
 class Category extends Model
 {
     public $timestamps = false;

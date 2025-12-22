@@ -1,10 +1,10 @@
 <?php
 
 namespace App\Http\Controllers\Auth;
-
 use App\Http\Controllers\Controller;
 use Laravel\Socialite\Facades\Socialite;
 use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 
@@ -15,26 +15,27 @@ class OAuthController extends Controller
         return Socialite::driver('google')->redirect();
     }
 
-
-    public function handleGoogleCallback()
+    private function generateUsername($name)
     {
-        function generateUsername($name)
-        {
-            $base = Str::slug($name, '');
-            $username = $base;
-            $i = 1;
+        $base = Str::slug($name, '');
+        $username = $base;
+        $i = 1;
 
-            while (User::where('username', $username)->exists()) {
-                $username = $base . $i;
-                $i++;
-            }
-
-            return $username;
+        while (User::where('username', $username)->exists()) {
+            $username = $base . $i;
+            $i++;
         }
+
+        return $username;
+    }
+
+
+    public function handleGoogleCallback(): RedirectResponse
+    {
         $googleUser = Socialite::driver('google')->stateless()->user();
 
         // Buscar ou criar usuário
-        $username = generateUsername($googleUser->getName());
+        $username = $this->generateUsername($googleUser->getName());
 
         $user = User::firstOrCreate(
             ['email' => $googleUser->getEmail()],

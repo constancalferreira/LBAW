@@ -4,10 +4,64 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-
+use App\Models\Administrator;
 // Import Eloquent relationship classes.
 use Illuminate\Database\Eloquent\Relations\HasMany;
-
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\Pivot;
+/**
+ * @property int $id
+ * @property string $title
+ * @property string $description
+ * @property \Illuminate\Support\Carbon $start_date
+ * @property \Illuminate\Support\Carbon $end_date
+ * @property numeric $start_price
+ * @property numeric|null $max_price
+ * @property string $status
+ * @property int $id_user
+ * @property int $id_item
+ * @property int $id_category
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property string|null $tsvectors
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Administrator> $admins
+ * @property-read int|null $admins_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\AutoBid> $autoBids
+ * @property-read int|null $auto_bids_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Bid> $bids
+ * @property-read int|null $bids_count
+ * @property-read \App\Models\Category $category
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\User> $followers
+ * @property-read int|null $followers_count
+ * @property-read \App\Models\Item $item
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\AuctionNotification> $notifications
+ * @property-read int|null $notifications_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Report> $reports
+ * @property-read int|null $reports_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Review> $reviews
+ * @property-read int|null $reviews_count
+ * @property-read \App\Models\User $user
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Auction newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Auction newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Auction onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Auction query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Auction whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Auction whereDescription($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Auction whereEndDate($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Auction whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Auction whereIdCategory($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Auction whereIdItem($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Auction whereIdUser($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Auction whereMaxPrice($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Auction whereStartDate($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Auction whereStartPrice($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Auction whereStatus($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Auction whereTitle($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Auction whereTsvectors($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Auction withTrashed(bool $withTrashed = true)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Auction withoutTrashed()
+ * @mixin \Eloquent
+ */
 class Auction extends Model
 {
     use SoftDeletes;
@@ -48,7 +102,7 @@ class Auction extends Model
      * Defines a one-to-many relationship:
      * an auction only belongs to one user.
      */
-    public function user()
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'id_user');
     }
@@ -60,7 +114,7 @@ class Auction extends Model
      * An auction can be followed by multiple users.
      */
 
-    public function followers()
+    public function followers(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'follows', 'id_auction', 'id_user');
     }
@@ -77,7 +131,7 @@ class Auction extends Model
      * an auction only belongs to one user.
      */
 
-    public function category()
+    public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class, 'id_category');
     }
@@ -89,7 +143,7 @@ class Auction extends Model
      * An auction can only have one item.
      */
 
-    public function item()
+    public function item(): BelongsTo
     {
         return $this->belongsTo(Item::class, 'id_item');
     }
@@ -99,8 +153,10 @@ class Auction extends Model
      *
      * Defines a many-to-many relationship:
      * an auction can be managed by multiple admins.
+     * 
+     * @return BelongsToMany<Administrator, Auction, Pivot, 'pivot'>
      */
-    public function admins()
+    public function admins(): BelongsToMany
     {
         return $this->belongsToMany(
             Administrator::class,
@@ -142,7 +198,7 @@ class Auction extends Model
      * An auction can have multiple bids.
      */
 
-    public function bids()
+    public function bids(): HasMany
     {
         return $this->hasMany(Bid::class, 'id_auction');
     }
@@ -151,23 +207,29 @@ class Auction extends Model
      * Get the last bid from an auction
      * 
      * An auction can either have or not have a last bid
+     * 
+     * @return \App\Models\Bid|null
      */
-
-    public function lastBid()
+    public function lastBid(): ?Bid
     {
         // If auction is closed, return the highest bid (even if user is deleted)
-        if ($this->status === 'Closed') {
-            return $this->bids()
+        if ($this->getAttribute('status') === 'Closed') {
+            /** @var \App\Models\Bid|null $bid */
+            $bid = $this->bids()
                 ->orderByDesc('amount')
                 ->first();
+            return $bid;
         }
         // If auction is open, return the highest bid from a non-deleted user
-        return $this->bids()
-            ->whereHas('user', function($q) {
+        /** @var \App\Models\Bid|null $bid */
+        $bid = $this->bids()
+            ->whereHas('user', function ($q) {
                 $q->where('status', '<>', 'Deleted');
             })
             ->orderByDesc('amount')
             ->first();
+
+        return $bid;
     }
 
     /**
@@ -182,7 +244,7 @@ class Auction extends Model
         return $this->hasMany(AuctionNotification::class, 'id_auction');
     }
 
-    public function reports()
+    public function reports(): HasMany
     {
         return $this->hasMany(Report::class, 'id_auction');
     }

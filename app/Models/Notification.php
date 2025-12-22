@@ -2,13 +2,27 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
+/**
+ * @property int $id
+ * @property \Illuminate\Support\Carbon $date
+ * @property bool $is_read
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\AuctionNotification> $auctionNotifications
+ * @property-read int|null $auction_notifications_count
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Notification newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Notification newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Notification query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Notification whereDate($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Notification whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Notification whereIsRead($value)
+ * @mixin \Eloquent
+ */
 class Notification extends Model
 {
-    use HasFactory;
-
     // Nome da tabela (opcional se seguir a convenção Laravel)
     protected $table = 'notification';
 
@@ -33,7 +47,7 @@ class Notification extends Model
     /**
      * Relacionamento com AuctionNotification (se quiser usar depois)
      */
-    public function auctionNotifications()
+    public function auctionNotifications(): HasMany
     {
         return $this->hasMany(AuctionNotification::class, 'id_notification', 'id');
     }
