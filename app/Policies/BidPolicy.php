@@ -24,6 +24,11 @@ class BidPolicy
         /** @var float $amount */
         $amount = (float) $bid->amount;
 
+        // Prevent blocked users from bidding
+        if ($user->status === 'Blocked') {
+            return Response::deny('Your account is blocked.');
+        }
+
         //Se o user tem dinheiro suficiente
         if($bid->amount > $user->credit){
             return Response::deny('Insufficient Funds');

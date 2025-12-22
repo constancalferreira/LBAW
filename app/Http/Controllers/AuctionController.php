@@ -20,6 +20,9 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use Illuminate\Support\Facades\Schema;
+
+
 
 class AuctionController extends Controller
 {
@@ -30,8 +33,9 @@ class AuctionController extends Controller
     {
         $query = Auction::with(['user', 'item.images', 'bids']);
 
-        // Exclude closed and canceled auctions from homepage
-        $query->where('status', 'Open');
+        // Exclude closed and canceled auctions from homepage and auctions that have already ended
+        $query->where('status', 'Open')
+              ->where('end_date', '>', now());
 
         // Exclude current user's auctions
         if ($user = auth()->user()) {
@@ -172,19 +176,26 @@ class AuctionController extends Controller
         $sort = $request->input('sort', 'ending_soon');
         switch ($sort) {
             case 'ending_soon':
-                $query->orderBy('end_date', 'asc');
+                $query->where('status', 'Open')
+                      ->where('end_date', '>', now())
+                      ->orderBy('end_date', 'asc');
                 break;
             case 'newest':
-                $query->orderBy('start_date', 'desc');
+                $query->orderByRaw("CASE WHEN status = 'Open' THEN 0 ELSE 1 END")
+                      ->orderBy('start_date', 'desc');
                 break;
             case 'popular':
-                $query->withCount('bids')->orderBy('bids_count', 'desc');
+                $query->withCount('bids')
+                      ->orderByRaw("CASE WHEN status = 'Open' THEN 0 ELSE 1 END")
+                      ->orderBy('bids_count', 'desc');
                 break;
             case 'price_low':
-                $query->orderBy('start_price', 'asc');
+                $query->orderByRaw("CASE WHEN status = 'Open' THEN 0 ELSE 1 END")
+                      ->orderBy('start_price', 'asc');
                 break;
             case 'price_high':
-                $query->orderBy('start_price', 'desc');
+                $query->orderByRaw("CASE WHEN status = 'Open' THEN 0 ELSE 1 END")
+                      ->orderBy('start_price', 'desc');
                 break;
         }
 
@@ -316,15 +327,56 @@ class AuctionController extends Controller
         return view('pages.auctions.show', ['auction' => $auction, 'latestBids' => $latestBids, 'allBids' => $allBids, 'currentBid' => $currentBid, 'maxBid' => $maxBid, 'existingReview' => $existingReview, 'allReviews' => $allReviews, 'latestReviews' => $latestReviews]);
     }
 
-    /**
-     * Follow or unfollow an auction.
-     */
-    public function follow(Request $request, Auction $auction): RedirectResponse
+    public function follow(Request $request, Auction $auction)
     {
         $user = $request->user();
 
         if (!$auction->isFollowedBy($user)) {
             $auction->followers()->attach($user->id);
+            $ownerId = $auction->id_user;
+
+            if ($ownerId && $ownerId != $user->id) {
+                try {
+                    $notificationId = DB::table('notification')->insertGetId([
+                        'date' => now(),
+                        'is_read' => false
+                    ]);
+                } catch (\Exception $e) {
+                    \Log::error('Failed to create base notification', ['error' => $e->getMessage()]);
+                    $notificationId = null;
+                }
+
+                $hasEnumValue = function (string $enumName, string $value) {
+                    try {
+                        $res = DB::select("SELECT 1 FROM pg_enum WHERE enumlabel = ? AND enumtypid = (SELECT oid FROM pg_type WHERE typname = ?)", [$value, $enumName]);
+                        return !empty($res);
+                    } catch (\Exception $ex) {
+                        return false;
+                    }
+                };
+
+                if ($notificationId && Schema::hasTable('auction_notification') && $hasEnumValue('auction_notification_types', 'AuctionFollow')) {
+                    try {
+                        DB::table('auction_notification')->insert([
+                            'id_notification' => $notificationId,
+                            'id_auction'      => $auction->id,
+                            'id_receiver'     => $ownerId,
+                            'type'            => 'AuctionFollow'
+                        ]);
+                    } catch (\Exception $e) {
+                        \Log::warning('Could not insert auction_notification', ['error' => $e->getMessage()]);
+                    }
+                } else {
+                    \Log::info('Skipping auction_notification insert: table or enum missing');
+                }
+
+                try {
+                    $followerName = $user->name ?? 'Someone';
+                    event(new \App\Events\AuctionFollowed($auction, $user->id, $followerName, $ownerId));
+                } catch (\Exception $e) {
+                    \Log::error('Broadcasting failed: ' . $e->getMessage());
+                }
+            }
         }
 
         return back();
@@ -507,8 +559,36 @@ class AuctionController extends Controller
 
         if ($auction->status === 'Open') {
             $auction->status = 'Canceled';
-        } elseif ($auction->status === 'Canceled') {
+            $auction->save();
+
+            $followerIds = $auction->followers()->pluck('id')->toArray();
+
+            foreach ($followerIds as $recipientId) {
+                $notificationId = DB::table('notification')->insertGetId([
+                    'date' => now(),
+                    'is_read' => false
+                ]);
+
+                DB::table('auction_notification')->insert([
+                    'id_notification' => $notificationId,
+                    'id_auction' => $auction->id,
+                    'id_receiver' => $recipientId,
+                    'type' => 'AuctionCanceled'
+                ]);
+
+                event(new \App\Events\AuctionCanceled($auction, $recipientId));
+            }
+
+            return back()->with('success', 'Auction canceled and followers notified.');
+        }
+        
+
+        // If we're re-opening the auction
+        if ($auction->status === 'Canceled') {
             $auction->status = 'Open';
+            $auction->save();
+
+            return back()->with('success', 'Auction status updated successfully.');
         }
 
         $auction->save();
@@ -522,7 +602,31 @@ class AuctionController extends Controller
         Gate::authorize('delete', $auction);
 
 
-        // Delete all images associated with the auction's item
+        $ownerId = $auction->id_user;
+        $followerIds = $auction->followers()->pluck('id')->toArray();
+
+        \Log::info('Deleting auction - notifying owner and followers', ['auction' => $auction->id, 'owner' => $ownerId, 'followers' => $followerIds]);
+
+        $recipients = collect(array_merge([$ownerId], $followerIds))->unique()->values();
+
+        foreach ($recipients as $recipientId) {
+            \Log::info('Sending AuctionCanceled (delete) to recipient', ['auction' => $auction->id, 'recipient' => $recipientId]);
+
+            $notificationId = DB::table('notification')->insertGetId([
+                'date' => now(),
+                'is_read' => false
+            ]);
+
+            DB::table('auction_notification')->insert([
+                'id_notification' => $notificationId,
+                'id_auction' => $auction->id,
+                'id_receiver' => $recipientId,
+                'type' => 'AuctionCanceled'
+            ]);
+
+            event(new \App\Events\AuctionCanceled($auction, $recipientId));
+        }
+
         if ($auction->item && $auction->item->images) {
             foreach ($auction->item->images as $img) {
                 if ($img->image_ref && $img->image_ref !== 'default.jpg') {
@@ -530,6 +634,7 @@ class AuctionController extends Controller
                 }
             }
         }
+
         $auction->delete();
 
         return redirect()->route('users.show', Auth::id())
@@ -564,28 +669,100 @@ class AuctionController extends Controller
             'date' => now(),
         ]);
 
-        // Make sure auction is loaded in the bid so the policy can access it
         $bid->setRelation('auction', $auction);
 
-        // Gate check
-        Gate::authorize('create', $bid);
+        // Use Gate::inspect to capture the denial message and show it inline
+        $authResponse = Gate::inspect('create', $bid);
+        if (! $authResponse->allowed()) {
+            return redirect()->route('auctions.show', $auction->id)
+                ->with('bid_error', $authResponse->message());
+        }
 
         $bid->save();
-
-        // Load auction relation for event
         $bid->load('auction');
 
-        // Fire Pusher event for real-time notifications
-        event(new \App\Events\BidPlaced($bid));
+        $ownerId = $auction->id_user;
 
-        if ($auction->max_price && $bid->amount == $auction->max_price) {
-            $auction->status = 'Closed';
+        $followerIds = $auction->followers()->pluck('id')->toArray();
+
+        $previousBidderIds = \App\Models\Bid::where('id_auction', $auction->id)
+            ->where('id', '<>', $bid->id)
+            ->where('id_user', '<>', $user->id)
+            ->where('amount', '<', $bid->amount)
+            ->pluck('id_user')
+            ->unique()
+            ->toArray();
+
+        $recipients = collect(array_merge([$ownerId], $followerIds, $previousBidderIds))
+            ->unique()
+            ->filter(fn($id) => $id !== null && $id != $user->id)
+            ->values();
+
+        foreach ($recipients as $recipientId) {
+            if ($recipientId == $ownerId) {
+                event(new \App\Events\BidPlaced($bid, $ownerId));
+                continue;
+            }
+
+            $notificationId = DB::table('notification')->insertGetId([
+                'date' => now(),
+                'is_read' => false
+            ]);
+
+            DB::table('auction_notification')->insert([
+                'id_notification' => $notificationId,
+                'id_auction' => $auction->id,
+                'id_receiver' => $recipientId,
+                'type' => 'BidSurpassed'
+            ]);
+
+            event(new \App\Events\BidPlaced($bid, $recipientId));
         }
-        $auction->save();
 
+        if ($auction->max_price && $bid->amount >= $auction->max_price) {
+            $auction->status = 'Closed';
+            $auction->save();
+
+            $auction->finalize();
+        }
 
         return redirect()->route('auctions.show', $auction->id);
-    }
+}
+
+    public function closeAuction(Auction $auction) {
+        $auction->update(['status' => 'Closed']);
+
+        $winningBid = Bid::where('id_auction', $auction->id)
+            ->orderBy('amount', 'desc')
+            ->first();
+
+        if ($winningBid) {
+            $notificationId = DB::table('notification')->insertGetId([
+                'date' => now(),
+                'is_read' => false
+            ]);
+
+            $type = 'AuctionWon';
+
+            event(new \App\Events\AuctionWinned($winningBid));
+        } else {
+            $notificationId = DB::table('notification')->insertGetId([
+                'date' => now(),
+                'is_read' => false
+            ]);
+
+            $type = 'AuctionEnded';
+
+            event(new \App\Events\AuctionEnded($auction, null));
+            }
+        
+        DB::table('auction_notification')->insert([
+            'id_notification' => $notificationId,
+            'id_auction' => $auction->id,
+            'id_receiver' => $auction->id_user,
+            'type' => 'AuctionEnded'
+        ]);
+        }
 
     public function autoBid(Request $request, Auction $auction): RedirectResponse
     {

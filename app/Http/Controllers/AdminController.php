@@ -164,6 +164,8 @@ class AdminController extends Controller
         $user->status = 'Blocked';
         $user->save();
 
+        event(new \App\Events\UserBlocked($user));
+
         return redirect()->route('admin.panel')->with('success', "User **{$user->name}** has been blocked.");
     }
 
@@ -175,6 +177,8 @@ class AdminController extends Controller
 
         $user->status = 'Active';
         $user->save();
+
+        event(new \App\Events\UserUnblocked($user));
 
         return redirect()->route('admin.panel')->with('success', "User **{$user->name}** has been unblocked.");
     }

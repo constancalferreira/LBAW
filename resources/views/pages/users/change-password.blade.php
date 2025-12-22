@@ -1,34 +1,89 @@
 @extends('layouts.app')
 
-@section('title', 'Change Password' | ' . $user->username)
+@section('title', 'Change Password | ' . $user->username)
 
 @section('content')
-<div class="container" style="max-width: 500px; margin: 4em auto;">
-    <h2>Change Password</h2>
-
-    <form method="POST" action="{{ route('users.password.update', $user->id) }}">
-        @csrf
-        @method('PUT')
-
-        <div style="margin-bottom: 1em;">
-            <label>Current Password</label>
-            <input type="password" name="current_password" class="form-control" required>
-            @error('current_password') <span class="text-red-500">{{ $message }}</span> @enderror
+<div class="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-md mx-auto">
+        <div class="text-center mb-8">
+            <h2 class="text-3xl font-bold text-gray-900">Change Password</h2>
+            <p class="mt-2 text-sm text-gray-600">Update your password to keep your account secure</p>
         </div>
 
-        <div style="margin-bottom: 1em;">
-            <label>New Password</label>
-            <input type="password" name="password" class="form-control" required>
+        
+        <div class="bg-white rounded-lg shadow-md p-8">
+            <form method="POST" action="{{ route('users.password.update', $user->id) }}" class="space-y-6">
+                @csrf
+                @method('PUT')
+
+                <div>
+                    <label for="current_password" class="block text-sm font-medium text-gray-700 mb-2">
+                        Current Password
+                    </label>
+                    <input 
+                        type="password" 
+                        name="current_password" 
+                        id="current_password"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                        required
+                    >
+                    @error('current_password') 
+                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label for="password" class="block text-sm font-medium text-gray-700 mb-2">
+                        New Password
+                    </label>
+                    <input 
+                        type="password" 
+                        name="password" 
+                        id="password"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                        required
+                    >
+                </div>
+
+                <div>
+                    <label for="password_confirmation" class="block text-sm font-medium text-gray-700 mb-2">
+                        Confirm New Password
+                    </label>
+                    <input 
+                        type="password" 
+                        name="password_confirmation" 
+                        id="password_confirmation"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                        required
+                    >
+                    @error('password') 
+                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="flex items-center justify-between pt-4">
+                    <a 
+                        href="{{ route('users.show', $user->id) }}" 
+                        class="text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors"
+                    >
+                        Cancel
+                    </a>
+                    <button 
+                        type="submit" 
+                        class="px-6 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
+                    >
+                        Update Password
+                    </button>
+                </div>
+            </form>
         </div>
 
-        <div style="margin-bottom: 1em;">
-            <label>Confirm New Password</label>
-            <input type="password" name="password_confirmation" class="form-control" required>
-            @error('password') <span class="text-red-500">{{ $message }}</span> @enderror
+        <div class="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-4">
+            <h3 class="text-sm font-medium text-blue-900 mb-2">Password Tips</h3>
+            <ul class="text-xs text-blue-800 space-y-1">
+                <li>Use at least 8 characters</li>
+            </ul>
         </div>
-
-        <button type="submit" class="button">Update Password</button>
-        <a href="{{ route('users.show', $user->id) }}">Cancel</a>
-    </form>
+    </div>
 </div>
 @endsection

@@ -46,11 +46,91 @@ if (window.userId) {
                 firstNotif.classList.remove('bg-white');
                 firstNotif.classList.add('bg-blue-50', 'border-l-4', 'border-blue-500');
                 
-                // Remove query param from URL
                 window.history.replaceState({}, '', window.location.pathname);
             }
         }
     });
+
+    window.Echo.private(`user.${window.userId}`).listen(".auction.winned", (e) => {
+        console.log("Auction win notification received:", e);
+        showNotificationPopup(e.message);
+        if (window.location.pathname.includes('/notifications')) {
+            setTimeout(() => {
+                window.location.href = window.location.pathname + '?new=1';
+            }, 1000);
+        }
+    });
+
+    window.Echo.private(`user.${window.userId}`).listen(".review.created", (e) => {
+        console.log("Review notification received:", e);
+        showNotificationPopup(e.message);
+        if (window.location.pathname.includes('/notifications')) {
+            setTimeout(() => {
+                window.location.href = window.location.pathname + '?new=1';
+            }, 1000);
+        }
+    });
+
+    window.Echo.private(`user.${window.userId}`).listen(".auction.ended", (e) => {
+        console.log("Auction ended notification received:", e);
+        showNotificationPopup(e.message);
+        if (window.location.pathname.includes('/notifications')) {
+            setTimeout(() => {
+                window.location.href = window.location.pathname + '?new=1';
+            }, 1000);
+        }
+    });
+
+    window.Echo.private(`user.${window.userId}`).listen(".auction.endingsoon", (e) => {
+        console.log("Auction ending soon notification received:", e);
+        showNotificationPopup(e.message);
+        if (window.location.pathname.includes('/notifications')) {
+            setTimeout(() => {
+                window.location.href = window.location.pathname + '?new=1';
+            }, 1000);
+        }
+    });
+
+    window.Echo.private(`user.${window.userId}`).listen(".auction.canceled", (e) => {
+        console.log("Auction canceled notification received:", e);
+        showNotificationPopup(e.message);
+        if (window.location.pathname.includes('/notifications')) {
+            setTimeout(() => {
+                window.location.href = window.location.pathname + '?new=1';
+            }, 1000);
+        }
+    });
+
+    window.Echo.private(`user.${window.userId}`).listen(".auction.followed", (e) => {
+        console.log("Auction followed notification received:", e);
+        showNotificationPopup(e.message);
+        if (window.location.pathname.includes('/notifications')) {
+            setTimeout(() => {
+                window.location.href = window.location.pathname + '?new=1';
+            }, 1000);
+        }
+    });
+
+    window.Echo.private(`user.${window.userId}`).listen(".user.blocked", (e) => {
+        console.log("Account Status notification received:", e);
+        showNotificationPopup(e.message);
+        if (window.location.pathname.includes('/notifications')) {
+            setTimeout(() => {
+                window.location.href = window.location.pathname + '?new=1';
+            }, 1000);
+        }
+    });
+
+    window.Echo.private(`user.${window.userId}`).listen(".user.unblocked", (e) => {
+        console.log("Account Status notification received:", e);
+        showNotificationPopup(e.message);
+        if (window.location.pathname.includes('/notifications')) {
+            setTimeout(() => {
+                window.location.href = window.location.pathname + '?new=1';
+            }, 1000);
+        }
+    });
+
 }
 
 // Function to show popup notification
