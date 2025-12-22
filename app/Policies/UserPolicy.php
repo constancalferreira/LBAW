@@ -25,6 +25,15 @@ class UserPolicy {
     {
         // Only the user themselves or an admin can delete
         return $authUser->id === $user->id || ($authUser->is_admin ?? false);
-    }    
+    }
+
+    /**
+     * Determine if the given user can add credit to the profile.
+     */
+    public function addCredit(User $authUser, User $user)
+    {
+        // Only the user themselves or an admin can add credit
+        return $authUser->id === $user->id || ($authUser->is_admin ?? false);
+    }
     
 }

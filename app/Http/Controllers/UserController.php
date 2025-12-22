@@ -13,7 +13,7 @@ use App\Models\AuctionNotification;
 class UserController extends Controller
 {
     public function show(Request $request, User $user)
-    {
+    { 
         // Load user's auctions and bids
         $user->load([
             'auctions',
@@ -310,7 +310,7 @@ class UserController extends Controller
         return view('pages.users.credit', compact('user'));
     }
 
-    public function addCredit(Request $request) 
+    public function addCredit(Request $request)
     {
         $request->validate([
             'amount' => 'required|numeric|min:1|max:1000',

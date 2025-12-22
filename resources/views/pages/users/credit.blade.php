@@ -4,6 +4,13 @@
 
 @section('content')
 
+@php
+    $authUser = auth()->user();
+    if (!$authUser || ($authUser->id !== $user->id && !($authUser->is_admin ?? false))) {
+        abort(403, 'Unauthorized action.');
+    }
+@endphp
+
 <div class="max-w-2xl mx-auto px-4 py-8">
     <div class="mb-6">
         <a href="{{ route('users.show', auth()->id()) }}" class="text-primary hover:text-primary-dark" aria-label="Back to your profile">
