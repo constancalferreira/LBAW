@@ -266,4 +266,9 @@ class Auction extends Model
 
         event(new \App\Events\AuctionEnded($this, $winningBid, $recipientId));
     }
+
+    public function currentBid()
+    {
+        return $this->bids()->max('amount');
+    }
 }
