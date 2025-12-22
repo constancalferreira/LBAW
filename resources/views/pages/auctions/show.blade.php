@@ -3,7 +3,7 @@
 @section('title', $auction->title . ' | ' . config('app.name'))
 
 @section('content')
-<div class="p-4 md:p-8 max-w-[1200px] mx-auto overflow-x-hidden">
+<div class="max-w-[1200px] w-full mx-auto px-4 mt-10 gap-5 overflow-x-hidden">
     <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
 
         {{-- LEFT: Main content (imagens + descrição) --}}
