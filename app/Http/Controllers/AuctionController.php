@@ -585,7 +585,7 @@ class AuctionController extends Controller
         ]);
 
         // Broadcast to owner so front-end can react immediately
-        event(new \App\Events\AuctionCanceled($auction, $ownerId));
+        event(new \App\Events\AuctionCanceled($auction));
 
         // Delete all images associated with the auction's item
         if ($auction->item && $auction->item->images) {
@@ -637,12 +637,50 @@ class AuctionController extends Controller
         $bid->save();
         $bid->load('auction');
 
-        // If this bid reaches the auction's max price, close it and create an AuctionWon notification.
+        $ownerId = $auction->id_user;
+
+        // gather followers and previous bidders (exclude the bidder who just placed the bid)
+        $followerIds = $auction->followers()->pluck('id')->toArray();
+
+        $previousBidderIds = \App\Models\Bid::where('id_auction', $auction->id)
+            ->where('id', '<>', $bid->id)
+            ->where('id_user', '<>', $user->id)
+            ->where('amount', '<', $bid->amount)
+            ->pluck('id_user')
+            ->unique()
+            ->toArray();
+
+        $recipients = collect(array_merge([$ownerId], $followerIds, $previousBidderIds))
+            ->unique()
+            ->filter(fn($id) => $id !== null && $id != $user->id)
+            ->values();
+
+        foreach ($recipients as $recipientId) {
+            if ($recipientId == $ownerId) {
+                event(new \App\Events\BidPlaced($bid, $ownerId));
+                continue;
+            }
+
+            $notificationId = DB::table('notification')->insertGetId([
+                'date' => now(),
+                'is_read' => false
+            ]);
+
+            DB::table('auction_notification')->insert([
+                'id_notification' => $notificationId,
+                'id_auction' => $auction->id,
+                'id_receiver' => $recipientId,
+                'type' => 'BidSurpassed'
+            ]);
+
+            // broadcast
+            event(new \App\Events\BidPlaced($bid, $recipientId));
+        }
+
         if ($auction->max_price && $bid->amount >= $auction->max_price) {
             $auction->status = 'Closed';
             $auction->save();
 
-            // Create notification for AuctionWon (owner)
             $notificationId = DB::table('notification')->insertGetId([
                 'date' => now(),
                 'is_read' => false
@@ -655,12 +693,10 @@ class AuctionController extends Controller
                 'type' => 'AuctionWon'
             ]);
 
-            event(new \App\Events\AuctionWinned($bid));
-        } else {
-            event(new \App\Events\BidPlaced($bid));
+            event(new \App\Events\AuctionWinned($bid, $auction->id_user));
         }
 
-    return redirect()->route('auctions.show', $auction->id);
+        return redirect()->route('auctions.show', $auction->id);
 }
 
     public function closeAuction(Auction $auction) {
