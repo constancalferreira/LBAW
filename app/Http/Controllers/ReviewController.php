@@ -66,7 +66,9 @@ class ReviewController extends Controller
 
     public function destroy(Review $review): RedirectResponse
     {
-        if ($review->id_sender !== Auth::id()) abort(403);
+        if ($review->id_sender !== Auth::id()) {
+            abort(403);
+        }
 
         $review->delete();
         return redirect()->back()->with('success', 'Review deleted!');

@@ -10,6 +10,7 @@ parameters:
         - app
         - routes
         - config
+        - database/factories
 
     # Ignorar diretórios irrelevantes
     excludePaths:
@@ -20,3 +21,6 @@ parameters:
     # Tipos de arquivos a analisar (Blade não é analisado)
     fileExtensions:
         - php
+
+    inferPrivatePropertyTypeFromConstructor: true
+    treatPhpDocTypesAsCertain: false

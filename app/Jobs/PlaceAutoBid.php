@@ -17,7 +17,7 @@ class PlaceAutoBid implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     /** @var int auction id */
-    protected $auctionId;
+    protected int $auctionId;
 
     public function __construct(int $auctionId)
     {
@@ -28,7 +28,9 @@ class PlaceAutoBid implements ShouldQueue
     {
         /** @var Auction|null $auction */
         $auction = Auction::find($this->auctionId);
-        if (!$auction || $auction->status !== 'Open') return;
+        if (!$auction || $auction->status !== 'Open') {
+            return;
+        }
 
         $anyBidPlaced = true;
 
@@ -49,7 +51,9 @@ class PlaceAutoBid implements ShouldQueue
             /** @var AutoBid $autoBid */
             foreach ($autoBids as $autoBid) {
                 $user = $autoBid->user;
-                if (!$user) continue;
+                if (!$user) {
+                    continue;
+                }
                 $nextAmount = $currentAmount + $autoBid->step;
 
                 if ($nextAmount > $autoBid->max_amount ||

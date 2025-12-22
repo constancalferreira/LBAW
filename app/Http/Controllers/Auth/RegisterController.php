@@ -23,7 +23,8 @@ class RegisterController extends Controller
     public function register(Request $request): RedirectResponse
     {
         // Validate registration input.
-        $request->validate([
+        /** @var array{name: string, username: string, email: string, address: string, picture: ?\Illuminate\Http\UploadedFile, password: string, password_confirmation: string} $data */
+        $data = $request->validate([
             'name'      => 'required|string|max:250',
             'username'  => 'required|string|max:250|unique:users',
             'email'     => 'required|email|max:250|unique:users',
@@ -45,7 +46,7 @@ class RegisterController extends Controller
             'email'    => $request->email,
             'address'  => $request->address,
             'picture'  => $fileName,
-            'password' => Hash::make($request->password),
+            'password' => Hash::make($data['password']),
         ]);
 
         // Attempt login:

@@ -32,10 +32,12 @@ class UserController extends Controller
         $latestBids = $user->bids
             ->sortByDesc('date')
             ->unique('id_auction')
-            ->filter(function ($bid) use ($bidStatusFilter, $auctionStateFilter) {
+            ->filter(function ($bid) use ($bidStatusFilter, $auctionStateFilter): bool {
                 /** @var \App\Models\Auction|null $auction */
                 $auction = $bid->auction;
-                if (!$auction) return false;
+                if (!$auction) {
+                    return false;
+                }
 
                 $highestBidAmount = $auction->bids->max('amount');
                 $isWinning = $bid->amount == $highestBidAmount;
@@ -61,26 +63,28 @@ class UserController extends Controller
                     if ($bidStatusFilter === 'losing' && $isWinning) {
                         return false;
                     }
-                } else {
+                } elseif ($bidStatusFilter !== 'all') {
                     // For closed/canceled auctions, exclude them when filtering by winning/losing
-                    if ($bidStatusFilter !== 'all') {
-                        return false;
-                    }
+                    return false;
                 }
 
                 return true;
             })
-            ->sortByDesc(function ($bid) {
+            ->sortByDesc(function ($bid): int {
                 // Priority: Open > Closed > Canceled
                 $status = $bid->auction->status;
-                if ($status === 'Open') return 3;
-                if ($status === 'Closed') return 2;
+                if ($status === 'Open') {
+                    return 3;
+                }
+                if ($status === 'Closed') {
+                    return 2;
+                }
                 return 1; // Canceled
             })
             ->take(4)
             ->values();
 
-        $purchases = $user->bids->filter(function ($bid) {
+        $purchases = $user->bids->filter(function ($bid): bool {
             $auction = $bid->auction;
             $highestBidAmount = $auction->bids->max('amount');
             return $auction->status === 'Closed' && $bid->amount == $highestBidAmount;
@@ -88,7 +92,7 @@ class UserController extends Controller
 
         $followedAuctions = $user->follows()->with('item', 'category')->get();
 
-        return view('pages.users.show', compact('user', 'latestBids', 'purchases', 'followedAuctions', 'bidStatusFilter', 'auctionStateFilter'));
+        return view('pages.users.show', ['user' => $user, 'latestBids' => $latestBids, 'purchases' => $purchases, 'followedAuctions' => $followedAuctions, 'bidStatusFilter' => $bidStatusFilter, 'auctionStateFilter' => $auctionStateFilter]);
     }
 
 
@@ -96,11 +100,11 @@ class UserController extends Controller
     {
         // Check if accessed from admin panel
         if (request()->is('admin/*')) {
-            return view('pages.admin.users.edituser', compact('user'));
+            return view('pages.admin.users.edituser', ['user' => $user]);
         }
 
         // Show a form to edit the user
-        return view('pages.users.edit', compact('user'));
+        return view('pages.users.edit', ['user' => $user]);
     }
 
     public function update(Request $request, User $user): RedirectResponse
@@ -140,7 +144,7 @@ class UserController extends Controller
     {
         $newNotifications = AuctionNotification::with(['notification', 'auction'])
             ->where('id_receiver', $user->id)
-            ->whereHas('notification', function ($query) {
+            ->whereHas('notification', function ($query): void {
                 $query->where('is_read', false);
             })
             ->orderByDesc('id_notification')
@@ -154,7 +158,7 @@ class UserController extends Controller
         // Mark all current notifications as seen
         session()->put('seen_notifications', $newNotifications->pluck('id_notification')->toArray());
 
-        return view('pages.notifications.index', compact('newNotifications', 'newNotificationIds'));
+        return view('pages.notifications.index', ['newNotifications' => $newNotifications, 'newNotificationIds' => $newNotificationIds]);
     }
 
     public function pastNotifications(Request $request): View
@@ -163,13 +167,13 @@ class UserController extends Controller
         $user = $request->user();
         $readNotifications = AuctionNotification::with(['notification', 'auction'])
             ->where('id_receiver', $user->id)
-            ->whereHas('notification', function ($query) {
+            ->whereHas('notification', function ($query): void {
                 $query->where('is_read', true);
             })
             ->orderByDesc('id_notification')
             ->get();
 
-        return view('pages.notifications.past', compact('readNotifications'));
+        return view('pages.notifications.past', ['readNotifications' => $readNotifications]);
     }
 
     public function markNotificationRead(int $notificationId): RedirectResponse
@@ -217,14 +221,18 @@ class UserController extends Controller
 
     public function editPassword(User $user): View
     {
-        if (auth()->id() !== $user->id) abort(403);
+        if (auth()->id() !== $user->id) {
+            abort(403);
+        }
 
-        return view('pages.users.change-password', compact('user'));
+        return view('pages.users.change-password', ['user' => $user]);
     }
 
     public function updatePassword(Request $request, User $user): RedirectResponse
     {
-        if (auth()->id() !== $user->id) abort(403);
+        if (auth()->id() !== $user->id) {
+            abort(403);
+        }
         
         /** @var array{current_password: string, password: string} $data */
         $data = $request->validate([
@@ -254,7 +262,7 @@ class UserController extends Controller
         // Get all bids with filtering logic
         $allBids = $user->bids
             ->sortByDesc('date')
-            ->filter(function ($bid) use ($bidStatusFilter, $auctionStateFilter) {
+            ->filter(function ($bid) use ($bidStatusFilter, $auctionStateFilter): bool {
                 $auction = $bid->auction;
 
                 $highestBidAmount = $auction->bids->max('amount');
@@ -281,20 +289,22 @@ class UserController extends Controller
                     if ($bidStatusFilter === 'losing' && $isWinning) {
                         return false;
                     }
-                } else {
+                } elseif ($bidStatusFilter !== 'all') {
                     // For closed/canceled auctions, exclude them when filtering by winning/losing
-                    if ($bidStatusFilter !== 'all') {
-                        return false;
-                    }
+                    return false;
                 }
 
                 return true;
             })
-            ->sortByDesc(function ($bid) {
+            ->sortByDesc(function ($bid): int {
                 // Priority: Open > Closed > Canceled
                 $status = $bid->auction->status;
-                if ($status === 'Open') return 3;
-                if ($status === 'Closed') return 2;
+                if ($status === 'Open') {
+                    return 3;
+                }
+                if ($status === 'Closed') {
+                    return 2;
+                }
                 return 1; // Canceled
             })
             ->values();
@@ -314,7 +324,7 @@ class UserController extends Controller
 
     public function showCreditPage(User $user): View
     {
-        return view('pages.users.credit', compact('user'));
+        return view('pages.users.credit', ['user' => $user]);
     }
 
     public function addCredit(Request $request): RedirectResponse

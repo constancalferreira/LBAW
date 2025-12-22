@@ -93,10 +93,10 @@ class Report extends Model
             return $query;
         }
 
-        return $query->where(function (Builder $q) use ($term) {
+        return $query->where(function (Builder $q) use ($term): void {
             $q->where('reason', 'ILIKE', "%{$term}%");
 
-            $q->orWhereHas('creator', function (Builder $q2) use ($term) {
+            $q->orWhereHas('creator', function (Builder $q2) use ($term): void {
                 $q2->where('name', 'ILIKE', "%{$term}%")
                     ->orWhere('username', 'ILIKE', "%{$term}%");
             });

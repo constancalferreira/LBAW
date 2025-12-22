@@ -12,15 +12,20 @@ class BidPlaced implements ShouldBroadcast
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
+    /**
+     * @var string
+     */
     public $message;
+    /**
+     * @var \App\Models\Bid
+     */
     public $bid;
-    public $type;
+    public $type = 'BidSurpassed';
 
     public function __construct(Bid $bid)
     {
         $this->bid = $bid;
         $this->message = "New bid of {$bid->amount}€ on your auction: {$bid->auction->title}";
-        $this->type = 'BidSurpassed';
     }
 
     public function broadcastOn()
@@ -29,7 +34,7 @@ class BidPlaced implements ShouldBroadcast
         return new PrivateChannel('user.' . $this->bid->auction->id_user);
     }
 
-    public function broadcastAs()
+    public function broadcastAs(): string
     {
         return 'bid.placed';
     }

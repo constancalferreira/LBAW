@@ -18,7 +18,7 @@ class AdminController extends Controller
     public function show($admin): View
     {
         $admin = Administrator::findOrFail($admin);
-        return view('pages.admin.show', compact('admin'));
+        return view('pages.admin.show', ['admin' => $admin]);
     }
 
     private function isAdmin(): bool
@@ -58,7 +58,7 @@ class AdminController extends Controller
         $users = User::query();
 
         if ($query) {
-            $users->where(function ($q) use ($query) {
+            $users->where(function ($q) use ($query): void {
                 $q->where('name', 'ILIKE', "%{$query}%")
                     ->orWhere('username', 'ILIKE', "%{$query}%")
                     ->orWhere('email', 'ILIKE', "%{$query}%");
@@ -72,7 +72,7 @@ class AdminController extends Controller
         $userCount = $users->count();
         $adminStatus = 'Yes';
 
-        return view('pages.admin.users.panel', compact('userCount', 'adminStatus', 'users', 'query'));
+        return view('pages.admin.users.panel', ['userCount' => $userCount, 'adminStatus' => $adminStatus, 'users' => $users, 'query' => $query]);
     }
 
     public function createUserForm(): RedirectResponse|View
@@ -127,7 +127,7 @@ class AdminController extends Controller
             return $this->unauthorizedResponse();
         }
 
-        return view('pages.admin.users.edituser', compact('user'));
+        return view('pages.admin.users.edituser', ['user' => $user]);
     }
 
     public function update(Request $request, User $user): RedirectResponse
@@ -218,7 +218,7 @@ class AdminController extends Controller
         $admins = Administrator::query();
 
         if ($query) {
-            $admins->where(function ($q) use ($query) {
+            $admins->where(function ($q) use ($query): void {
                 $q->where('name', 'ILIKE', "%{$query}%")
                     ->orWhere('username', 'ILIKE', "%{$query}%")
                     ->orWhere('email', 'ILIKE', "%{$query}%");
@@ -227,7 +227,7 @@ class AdminController extends Controller
 
         $admins = $admins->orderBy('id', 'asc')->get();
         
-        return view('pages.admin.manage-admins', compact('admins', 'query'));
+        return view('pages.admin.manage-admins', ['admins' => $admins, 'query' => $query]);
     }
 
     public function createAdmin(): View
@@ -318,7 +318,7 @@ class AdminController extends Controller
             abort(403, 'Unauthorized');
         }
 
-        return view('pages.admin.edit-admin', compact('admin'));
+        return view('pages.admin.edit-admin', ['admin' => $admin]);
     }
 
     public function updateAdmin(Request $request, Administrator $admin): RedirectResponse

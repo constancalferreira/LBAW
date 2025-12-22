@@ -31,27 +31,27 @@ use Illuminate\Support\Facades\Hash;
 // Home
 Route::get('/', [AuctionController::class, 'index'])->name('home');
 
-Route::get('/pages/about', function () {
+Route::get('/pages/about', function (): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View {
     return view('/pages/about');
 })->name('about');
 
 
-Route::middleware('auth')->controller(AuctionController::class)->group(function () {
+Route::middleware('auth')->controller(AuctionController::class)->group(function (): void {
     Route::get('/auction', 'index')->name('auction.index');
 });
 
 
 // Authentication
-Route::controller(LoginController::class)->group(function () {
+Route::controller(LoginController::class)->group(function (): void {
     Route::get('/login', 'showLoginForm')->name('login');
     Route::post('/login', 'authenticate');
 });
 
-Route::controller(LogoutController::class)->group(function () {
+Route::controller(LogoutController::class)->group(function (): void {
     Route::get('/logout', 'logout')->name('logout');
 });
 
-Route::controller(RegisterController::class)->group(function () {
+Route::controller(RegisterController::class)->group(function (): void {
     Route::get('/register', 'showRegistrationForm')->name('register');
     Route::post('/register', 'register');
 });
@@ -61,14 +61,14 @@ Route::get('/users/{user}', [App\Http\Controllers\UserController::class, 'show']
 
 
 // Auctions (public view + authenticated actions)
-Route::controller(AuctionController::class)->group(function () {
+Route::controller(AuctionController::class)->group(function (): void {
     Route::get('/auctions/create', 'create')->name('auctions.create')->middleware('auth'); 
     Route::get('/auctions/search', 'search')->name('auctions.search');
     Route::get('/auctions', 'index')->name('auctions.index');
     Route::get('/auctions/{auction}', 'show')->name('auctions.show');
 });
 
-Route::middleware('auth')->controller(AuctionController::class)->group(function () {
+Route::middleware('auth')->controller(AuctionController::class)->group(function (): void {
     Route::post('/auctions', 'store')->name('auctions.store');
     Route::pattern('auction', '[0-9]+');
     Route::get('/auctions/{auction}/edit', 'edit')->name('auctions.edit');
@@ -88,13 +88,13 @@ Route::get('/auctions/{auction}', [AuctionController::class, 'show'])
     ->name('auctions.show');
     
 
-Route::middleware('auth')->group(function () {
+Route::middleware('auth')->group(function (): void {
     Route::post('/reviews/{auction}/create', [ReviewController::class, 'store'])->name('reviews.store');
     Route::patch('/reviews/{review}/edit', [ReviewController::class, 'update'])->name('reviews.update');
     Route::delete('/reviews/{review}/delete', [ReviewController::class, 'destroy'])->name('reviews.destroy');
 });
 
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth'])->group(function (): void {
     Route::get('/users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
     Route::get('/users/{user}/bids', [UserController::class, 'showBiddingHistory'])->name('users.bids');
     Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
@@ -120,7 +120,7 @@ Route::post('/notifications/{notification}/mark-unread', [UserController::class,
 
 
 // Admin routes
-Route::middleware('auth:admin')->prefix('admin')->group(function () {
+Route::middleware('auth:admin')->prefix('admin')->group(function (): void {
     Route::get('panel', [AdminController::class, 'showPanel'])->name('admin.panel');
     Route::get('users/create', [AdminController::class, 'createUserForm'])->name('admin.users.create');
     Route::post('users', [AdminController::class, 'storeNewUser'])->name('admin.users.store');
@@ -161,7 +161,7 @@ Route::middleware('auth:admin')->prefix('admin')->group(function () {
 });
 
 
-Route::get('/forgot-password', function () {
+Route::get('/forgot-password', function (): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View {
     return view('pages.recover.recover'); 
 })->middleware('guest')->name('password.request');
 
@@ -176,7 +176,7 @@ Route::post('/forgot-password', function (Request $request) {
         : back()->withErrors(['email' => __($status)]);
 })->middleware('guest')->name('password.email');
 
-Route::get('/reset-password/{token}', function (string $token) {
+Route::get('/reset-password/{token}', function (string $token): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View {
     return view('pages.recover.reset', ['token' => $token]);
 })->middleware('guest')->name('password.reset');
 
@@ -190,7 +190,7 @@ Route::post('/reset-password', function (Request $request) {
     /** @var string $status */
     $status = Password::reset(
         $request->only('email', 'password', 'password_confirmation', 'token'),
-        function (User $user, string $password) {
+        function (User $user, string $password): void {
             $user->forceFill([
                 'password' => Hash::make($password)
             ]);

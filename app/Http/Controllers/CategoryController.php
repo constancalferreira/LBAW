@@ -41,7 +41,7 @@ class CategoryController extends Controller
         }
 
         $categories = Category::with('administrator')->orderBy('id', 'asc')->get();
-        return view('pages.admin.categories.index', compact('categories'));
+        return view('pages.admin.categories.index', ['categories' => $categories]);
     }
 
     /**
@@ -89,7 +89,7 @@ class CategoryController extends Controller
             return $this->unauthorizedResponse();
         }
 
-        return view('pages.admin.categories.edit', compact('category'));
+        return view('pages.admin.categories.edit', ['category' => $category]);
     }
 
     /**

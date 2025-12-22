@@ -2,42 +2,49 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Administrator;
 use Illuminate\Http\Request;
 
 use Illuminate\Support\Facades\Storage;
 use App\Models\User;
-
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\UploadedFile;
 
 class FileController extends Controller
 {
-    static $default = 'default.jpg';
-    static $diskName = 'Disk2542';
+    /** @var string */
+    public static string $default = 'default.jpg';
 
-    static $systemTypes = [
+    /** @var string */
+    public static string $diskName = 'Disk2542';
+
+    /** @var array<string, array<string>> */
+    public static array $systemTypes = [
         'profile' => ['png', 'jpg', 'jpeg', 'gif'],
         'post' => ['mp3', 'mp4', 'gif', 'png', 'jpg', 'jpeg'],
         'auction' => ['png', 'jpg', 'jpeg', 'gif'],
     ];
 
 
-    private static function isValidType(String $type) {
+    private static function isValidType(String $type): bool {
         return array_key_exists($type, self::$systemTypes);
     }
 
-    private static function defaultAsset(String $type) {
+    private static function defaultAsset(String $type): string {
         return asset($type . '/' . self::$default);
     }
 
-    private static function getFileName (String $type, int $id, $model = 'user') {
+    private static function getFileName (String $type, int $id, string $model = 'user'): ?string {
 
         $fileName = null;
         switch($type) {
             case 'profile':
                 if ($model === 'admin') {
-                    $admin = \App\Models\Administrator::find($id);
+                    $admin = Administrator::find($id);
                     $fileName = $admin ? $admin->picture : null;
                 } else {
-                    $fileName = User::find($id)->picture;
+                    $user = User::find($id);
+                    $fileName = $user?->picture;
                 }
                 break;
             case 'post':
@@ -50,7 +57,7 @@ class FileController extends Controller
         return $fileName;
     }
 
-    static function get(String $type, int $userId, $model = 'user') {
+    static function get(String $type, int $userId, string $model = 'user'): string {
 
         // Validation: upload type
         if (!self::isValidType($type)) {
@@ -67,13 +74,22 @@ class FileController extends Controller
         return self::defaultAsset($type);
     }
 
-
-
-    function upload(Request $request) {
+    function upload(Request $request): RedirectResponse {
 
         // Parameters
+        /** @var UploadedFile|null $file */
         $file = $request->file('file');
+
+        if (!$file) {
+            return redirect()->back()->withErrors(['file' => 'No file uploaded.']);
+        }
+
         $type = $request->type;
+
+        if (!is_string($type) || !array_key_exists($type, self::$systemTypes)) {
+            return redirect()->back()->withErrors(['type' => 'Invalid file type.']);
+        }
+
         $id = $request->id;
         $extension = $file->getClientOriginalExtension();
 
@@ -81,13 +97,13 @@ class FileController extends Controller
         $fileName = $file->hashName(); // generate a random unique id
 
         // Save in correct folder and disk
-        $request->file->storeAs($type, $fileName, self::$diskName);
+        $file->storeAs($type, $fileName, self::$diskName);
 
         return redirect()->back();
     }
 
 
-    public static function store($file, $type): string
+    public static function store(UploadedFile $file, string $type): string
     {
         $fileName = $file->hashName();
         $file->storeAs($type, $fileName, self::$diskName);

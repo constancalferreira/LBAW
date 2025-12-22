@@ -223,7 +223,7 @@ class Auction extends Model
         // If auction is open, return the highest bid from a non-deleted user
         /** @var \App\Models\Bid|null $bid */
         $bid = $this->bids()
-            ->whereHas('user', function ($q) {
+            ->whereHas('user', function ($q): void {
                 $q->where('status', '<>', 'Deleted');
             })
             ->orderByDesc('amount')

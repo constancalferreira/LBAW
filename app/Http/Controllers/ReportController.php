@@ -45,7 +45,7 @@ class ReportController extends Controller
 
         $reports = Report::with(['creator', 'analyser', 'auction'])
             ->search($query)
-            ->when($status && $status !== 'all', function ($q) use ($status) {
+            ->when($status && $status !== 'all', function ($q) use ($status): void {
                 $q->where('status', $status);
             })
             ->orderByRaw("
@@ -58,7 +58,7 @@ class ReportController extends Controller
             ->paginate(15)
             ->appends($request->only(['query', 'status']));
 
-        return view('pages.admin.reports.index', compact('reports', 'query', 'status'));
+        return view('pages.admin.reports.index', ['reports' => $reports, 'query' => $query, 'status' => $status]);
     }
 
     /**
@@ -74,7 +74,7 @@ class ReportController extends Controller
 
         /** @var view-string $viewPath */
         $viewPath = 'pages.admin.reports.show';
-        return view($viewPath, compact('report'));
+        return view($viewPath, ['report' => $report]);
     }
 
     /**

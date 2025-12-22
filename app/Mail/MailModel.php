@@ -20,7 +20,7 @@ class MailModel extends Mailable
     /**
      * @param array<string, mixed> $mailData
      */
-    public function __construct($mailData)
+    public function __construct(array $mailData)
     {
         $this->mailData = $mailData;
     }
