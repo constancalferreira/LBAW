@@ -147,6 +147,10 @@
                         <p class="text-gray-700 text-sm">
                             Someone started following your auction
                         </p>
+                    @elseif($notification->type === 'UserBlocked')
+                        <p class="text-gray-700 text-sm">
+                            Your account has been blocked by an administrator.
+                        </p>
                     @elseif(in_array($notification->type, ['ReviewAuction', 'ReviewUser']))
                         <p class="text-gray-700 text-sm">
                             You received a new review
@@ -156,24 +160,6 @@
                         </p>
                     @endif
                 </div>
-
-                @if($auction)
-                    <a href="{{ route('auctions.show', $auction->id) }}" class="text-[#4d75ca] hover:text-[#3a5ba0] font-medium text-sm hover:underline">
-                        {{ $auction->title }}
-                    </a>
-                @else
-                    @if(isset($notification->review) && $notification->review && isset($notification->review->sender))
-                        <a href="{{ route('users.show', $notification->review->sender->id) }}" class="text-[#4d75ca] hover:text-[#3a5ba0] font-medium text-sm hover:underline">
-                            {{ $notification->review->sender->name }}
-                        </a>
-                    @elseif(isset($notification->actor) && $notification->actor)
-                        <a href="{{ route('users.show', $notification->actor->id) }}" class="text-[#4d75ca] hover:text-[#3a5ba0] font-medium text-sm hover:underline">
-                            {{ $notification->actor->name }}
-                        </a>
-                    @else
-                        <p class="text-gray-500 text-sm italic">Related item deleted</p>
-                    @endif
-                @endif
 
                 <p class="text-xs text-gray-500 mt-1">{{ $notification->notification->date->diffForHumans() }}</p>
             @else
