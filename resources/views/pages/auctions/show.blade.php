@@ -31,7 +31,7 @@
                                        text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-full
                                        hover:bg-indigo-100 hover:border-indigo-300 transition">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path>
                             </svg>
                             Follow
                         </button>
@@ -44,7 +44,7 @@
                                        text-rose-700 bg-rose-50 border border-rose-200 rounded-full
                                        hover:bg-rose-100 hover:border-rose-300 transition">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M18 12H6" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M18 12H6"></path>
                             </svg>
                             Unfollow
                         </button>
@@ -115,7 +115,7 @@
                         <div class="flex flex-col gap-4">
                             <div class="relative flex justify-center items-center">
                                 <img id="main-image" src="{{ $images[0]->url }}" alt="{{ $auction->title }}"
-                                    class="rounded-lg shadow-md w-full max-h-[420px] md:max-h-[520px] object-contain bg-white border border-gray-100" />
+                                    class="rounded-lg shadow-md w-full max-h-[420px] md:max-h-[520px] object-contain bg-white border border-gray-100" >
                                 @if($images->count() > 1)
                                     <button id="prevBtn" aria-label="Previous image"
                                         class="absolute left-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white p-2 rounded-full shadow text-xl">‹</button>
@@ -129,7 +129,7 @@
                                 <div class="flex gap-2 justify-center items-center overflow-x-auto py-1">
                                     @foreach($images as $index => $img)
                                         <button class="thumb group relative rounded-md overflow-hidden border-2 border-transparent focus:outline-none focus:border-indigo-500 transition" data-index="{{ $index }}">
-                                            <img src="{{ $img->url }}" alt="Thumbnail {{ $index + 1 }}" class="w-16 h-12 object-contain group-hover:opacity-80 transition" />
+                                            <img src="{{ $img->url }}" alt="Thumbnail {{ $index + 1 }}" class="w-16 h-12 object-contain group-hover:opacity-80 transition" >
                                             @if($index === 0)
                                                 <span class="absolute inset-0 border-2 border-indigo-500 rounded-md pointer-events-none"></span>
                                             @endif
@@ -143,7 +143,7 @@
                             <div class="max-w-3xl w-full">
                                 <div class="relative">
                                     <img id="lightbox-img" src="{{ $images[0]->url }}" alt="Lightbox image"
-                                        class="w-full max-h-[70vh] object-contain rounded-md bg-white" />
+                                        class="w-full max-h-[70vh] object-contain rounded-md bg-white" >
                                     <button id="close-lightbox" class="absolute right-3 top-3 bg-white/90 rounded-full p-2 shadow">✕</button>
                                     <button id="lb-prev" class="absolute left-3 top-1/2 -translate-y-1/2 bg-white/90 rounded-full p-2 shadow">‹</button>
                                     <button id="lb-next" class="absolute right-12 top-1/2 -translate-y-1/2 bg-white/90 rounded-full p-2 shadow">›</button>
@@ -265,7 +265,7 @@
                                         stroke="{{ $hasReview && $i <= $existingReview->rating ? '#f6c14b' : '#cbd5e1' }}"
                                         stroke-width="1.5">
                                         <path
-                                            d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+                                            d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"></path>
                                     </svg>
                                     </button>
                                     @endfor
@@ -551,7 +551,7 @@
                             @php $isDeletedBidder = $bid->user && $bid->user->status === 'Deleted'; @endphp
                             <tr>
                                 <td class="py-1 pr-4 {{ $isDeletedBidder ? 'text-gray-400 italic' : '' }}">{{ $bid->user->name ?? 'Unknown user' }}</td>
-                                <td class="py-1 pr-4 block md:hidden lg:block>{{ $bid->date->diffForHumans() }}</td>
+                                <td class="py-1 pr-4 block md:hidden lg:block">{{ $bid->date->diffForHumans() }}</td>
                                 <td class="py-1">€ {{ $bid->amount }}</td>
                             </tr>
                             @endforeach
@@ -588,7 +588,7 @@
                 @endauth
                 
             </div>
-
+        </aside>
     </div>
 </div>
 
