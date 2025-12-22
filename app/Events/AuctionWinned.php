@@ -18,7 +18,7 @@ class AuctionWinned implements ShouldBroadcastNow
     public $type;
     public $recipientId;
 
-    public function __construct(Bid $bid, int $recipientId = null)
+    public function __construct(Bid $bid, ?int $recipientId = null)
     {   
         $this->bid = $bid;
         $this->recipientId = $recipientId ?? $bid->id_user; 

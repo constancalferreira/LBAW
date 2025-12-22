@@ -691,50 +691,7 @@ class AuctionController extends Controller
             $auction->status = 'Closed';
             $auction->save();
 
-            $winnerId = $bid->id_user;
-
-            $winnerNotifId = DB::table('notification')->insertGetId([
-                'date' => now(),
-                'is_read' => false
-            ]);
-
-            DB::table('auction_notification')->insert([
-                'id_notification' => $winnerNotifId,
-                'id_auction' => $auction->id,
-                'id_receiver' => $winnerId,
-                'type' => 'AuctionWon'
-            ]);
-
-            event(new \App\Events\AuctionWinned($bid, $winnerId));
-
-            $ownerId = $auction->id_user;
-            $followerIds = $auction->followers()->pluck('id')->toArray();
-            $previousBidderIds = \App\Models\Bid::where('id_auction', $auction->id)
-                ->where('id_user', '<>', $winnerId)
-                ->pluck('id_user')
-                ->unique()
-                ->toArray();
-
-            $endRecipients = collect(array_merge([$ownerId], $followerIds, $previousBidderIds))
-                ->unique()
-                ->filter(fn($id) => $id !== null && $id != $winnerId)
-                ->values();
-
-            foreach ($endRecipients as $recipientId) {
-                $notificationId = DB::table('notification')->insertGetId([
-                    'date' => now(),
-                    'is_read' => false
-                ]);
-
-                DB::table('auction_notification')->insert([
-                    'id_notification' => $notificationId,
-                    'id_auction' => $auction->id,
-                    'id_receiver' => $recipientId,
-                    'type' => 'AuctionEnded'
-                ]);
-
-                event(new \App\Events\AuctionEnded($auction, $bid, $recipientId));
-            }
+            $auction->finalize();
         }
 
         return redirect()->route('auctions.show', $auction->id);
