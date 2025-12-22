@@ -62,7 +62,7 @@
         </div>
 
         <button type="submit" class="w-full bg-primary hover:bg-primary-dark text-white font-semibold py-2 rounded transition focus-visible:ring-4">Login</button>
-        <a href="{{ route('register') }}" class="w-full text-center border border-primary text-primary hover:bg-primary-light font-semibold py-2 rounded transition focus-visible:ring-4">Register</a>
+        <a href="{{ route('register') }}" class="w-full text-center border border-primary text-primary hover:bg-primary-lighter font-semibold py-2 rounded transition focus-visible:ring-4">Register</a>
         <a href="{{ route('login.google') }}" class="w-full text-center border bg-complementary border-complementary-dark hover:bg-complementary-dark text-white font-semibold py-2 rounded transition flex items-center justify-center gap-2 focus-visible:ring-4" aria-label="Login with Google">
             Login with Google
         </a>

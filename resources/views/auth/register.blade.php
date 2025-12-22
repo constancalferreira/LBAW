@@ -175,7 +175,7 @@
     </button>
 
     <a href="{{ route('login') }}"
-       class="w-full text-center border border-primary text-primary hover:bg-primary-light
+       class="w-full text-center border border-primary text-primary hover:bg-primary-lighter
               font-semibold py-2 rounded transition focus-visible:ring-4">
       Login
     </a>
