@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Gate;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 
 
@@ -347,19 +348,61 @@ class AuctionController extends Controller
         ));
     }
 
-    /**
-     * Follow or unfollow an auction.
-     */
     public function follow(Request $request, Auction $auction)
     {
         $user = $request->user();
 
         if (!$auction->isFollowedBy($user)) {
             $auction->followers()->attach($user->id);
+            $ownerId = $auction->id_user;
+
+            if ($ownerId && $ownerId != $user->id) {
+                try {
+                    $notificationId = DB::table('notification')->insertGetId([
+                        'date' => now(),
+                        'is_read' => false
+                    ]);
+                } catch (\Exception $e) {
+                    \Log::error('Failed to create base notification', ['error' => $e->getMessage()]);
+                    $notificationId = null;
+                }
+
+                $hasEnumValue = function (string $enumName, string $value) {
+                    try {
+                        $res = DB::select("SELECT 1 FROM pg_enum WHERE enumlabel = ? AND enumtypid = (SELECT oid FROM pg_type WHERE typname = ?)", [$value, $enumName]);
+                        return !empty($res);
+                    } catch (\Exception $ex) {
+                        return false;
+                    }
+                };
+
+                if ($notificationId && Schema::hasTable('auction_notification') && $hasEnumValue('auction_notification_types', 'AuctionFollow')) {
+                    try {
+                        DB::table('auction_notification')->insert([
+                            'id_notification' => $notificationId,
+                            'id_auction'      => $auction->id,
+                            'id_receiver'     => $ownerId,
+                            'type'            => 'AuctionFollow'
+                        ]);
+                    } catch (\Exception $e) {
+                        \Log::warning('Could not insert auction_notification', ['error' => $e->getMessage()]);
+                    }
+                } else {
+                    \Log::info('Skipping auction_notification insert: table or enum missing');
+                }
+
+                try {
+                    $followerName = $user->name ?? 'Someone';
+                    event(new \App\Events\AuctionFollowed($auction, $user->id, $followerName, $ownerId));
+                } catch (\Exception $e) {
+                    \Log::error('Broadcasting failed: ' . $e->getMessage());
+                }
+            }
         }
 
         return back();
     }
+
     public function unfollow(Request $request, Auction $auction)
     {
         $user = $request->user();

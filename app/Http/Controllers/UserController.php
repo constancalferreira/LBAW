@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 use Illuminate\Support\Facades\Storage;  
+use Illuminate\Support\Facades\Schema;
 
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -135,53 +136,79 @@ class UserController extends Controller
     }
 
     public function notifications(User $user)
-    {
-        $auctionNotifs = \App\Models\AuctionNotification::with(['notification', 'auction'])
-            ->where('id_receiver', $user->id)
+{
+    $auctionNotifs = \App\Models\AuctionNotification::with(['notification', 'auction'])
+        ->where('id_receiver', $user->id)
+        ->whereHas('notification', function ($query) {
+            $query->where('is_read', false);
+        })
+        ->get();
+
+    $reviewNotifs = \App\Models\ReviewNotification::with(['notification', 'review', 'review.auction'])
+        ->where('id_receiver', $user->id)
+        ->whereHas('notification', function ($query) {
+            $query->where('is_read', false);
+        })
+        ->get();
+
+    $userNotifs = collect();
+    if (Schema::hasTable('user_notification')) {
+        $userNotifs = \App\Models\UserNotification::with(['notification', 'actor'])
+            ->where('id_user', $user->id)
             ->whereHas('notification', function ($query) {
                 $query->where('is_read', false);
             })
-            ->get();
-
-        $reviewNotifs = \App\Models\ReviewNotification::with(['notification', 'review', 'review.auction'])
-            ->where('id_receiver', $user->id)
-            ->whereHas('notification', function ($query) {
-                $query->where('is_read', false);
-            })
-            ->get();
-
-        $newNotifications = $auctionNotifs->concat($reviewNotifs)->sortByDesc('id_notification')->values();
-
-        // Get IDs of notifications that haven't been seen yet this session
-        $seenNotifications = session()->get('seen_notifications', []);
-        $newNotificationIds = $newNotifications->pluck('id_notification')->diff($seenNotifications)->toArray();
-        
-        // Mark all current notifications as seen
-        session()->put('seen_notifications', $newNotifications->pluck('id_notification')->toArray());
-
-        return view('pages.notifications.index', compact('newNotifications', 'newNotificationIds'));
+            ->get()
+            ->map(function ($notif) {
+                $notif->auction = $notif->auction();
+                return $notif;
+            });
     }
+
+    $newNotifications = $auctionNotifs->concat($reviewNotifs)->concat($userNotifs)->sortByDesc('id_notification')->values();
+
+    $seenNotifications = session()->get('seen_notifications', []);
+    $newNotificationIds = $newNotifications->pluck('id_notification')->diff($seenNotifications)->toArray();
+    
+    session()->put('seen_notifications', $newNotifications->pluck('id_notification')->toArray());
+
+    return view('pages.notifications.index', compact('newNotifications', 'newNotificationIds'));
+}
 
     public function pastNotifications(Request $request)
-    {
-        $auctionRead = \App\Models\AuctionNotification::with(['notification', 'auction'])
-            ->where('id_receiver', $request->user()->id)
+{
+    $auctionRead = \App\Models\AuctionNotification::with(['notification', 'auction'])
+        ->where('id_receiver', $request->user()->id)
+        ->whereHas('notification', function ($query) {
+            $query->where('is_read', true);
+        })
+        ->get();
+
+    $reviewRead = \App\Models\ReviewNotification::with(['notification', 'review', 'review.auction'])
+        ->where('id_receiver', $request->user()->id)
+        ->whereHas('notification', function ($query) {
+            $query->where('is_read', true);
+        })
+        ->get();
+
+    $userRead = collect();
+    if (Schema::hasTable('user_notification')) {
+        $userRead = \App\Models\UserNotification::with(['notification', 'actor'])
+            ->where('id_user', $request->user()->id)
             ->whereHas('notification', function ($query) {
                 $query->where('is_read', true);
             })
-            ->get();
-
-        $reviewRead = \App\Models\ReviewNotification::with(['notification', 'review', 'review.auction'])
-            ->where('id_receiver', $request->user()->id)
-            ->whereHas('notification', function ($query) {
-                $query->where('is_read', true);
-            })
-            ->get();
-
-        $readNotifications = $auctionRead->concat($reviewRead)->sortByDesc('id_notification')->values();
-
-        return view('pages.notifications.past', compact('readNotifications'));
+            ->get()
+            ->map(function ($notif) {
+                $notif->auction = $notif->auction();
+                return $notif;
+            });
     }
+
+    $readNotifications = $auctionRead->concat($reviewRead)->concat($userRead)->sortByDesc('id_notification')->values();
+
+    return view('pages.notifications.past', compact('readNotifications'));
+}
 
     public function markNotificationRead($notificationId)
     {

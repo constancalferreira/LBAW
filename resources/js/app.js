@@ -100,6 +100,16 @@ if (window.userId) {
             }, 1000);
         }
     });
+
+    window.Echo.private(`user.${window.userId}`).listen(".auction.followed", (e) => {
+        console.log("Auction followed notification received:", e);
+        showNotificationPopup(e.message);
+        if (window.location.pathname.includes('/notifications')) {
+            setTimeout(() => {
+                window.location.href = window.location.pathname + '?new=1';
+            }, 1000);
+        }
+    });
 }
 
 // Function to show popup notification

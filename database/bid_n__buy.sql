@@ -63,6 +63,7 @@ DROP TABLE IF EXISTS acquire_report_notification CASCADE;
 DROP TABLE IF EXISTS report_notification CASCADE;
 DROP TABLE IF EXISTS review_notification CASCADE;
 DROP TABLE IF EXISTS auction_notification CASCADE;
+DROP TABLE IF EXISTS user_notification CASCADE;
 DROP TABLE IF EXISTS control_user CASCADE;
 DROP TABLE IF EXISTS report CASCADE;
 DROP TABLE IF EXISTS notification CASCADE;
@@ -84,6 +85,7 @@ DROP DOMAIN IF EXISTS today_ts CASCADE;
 -- Drop types
 DROP TYPE IF EXISTS auction_notification_types CASCADE;
 DROP TYPE IF EXISTS review_notification_types CASCADE;
+DROP TYPE IF EXISTS user_notification_types CASCADE;
 DROP TYPE IF EXISTS user_status CASCADE;
 DROP TYPE IF EXISTS role_type CASCADE;
 DROP TYPE IF EXISTS auction_status CASCADE;
@@ -96,9 +98,11 @@ DROP TYPE IF EXISTS state_type CASCADE;
 
 CREATE DOMAIN today_ts AS TIMESTAMP WITH TIME ZONE DEFAULT now();
 
-CREATE TYPE auction_notification_types AS ENUM ('BidSurpassed', 'AuctionEndingSoon', 'AuctionEnded', 'AuctionCanceled', 'AuctionPaused', 'AuctionWon');
+CREATE TYPE auction_notification_types AS ENUM ('BidSurpassed', 'AuctionEndingSoon', 'AuctionEnded', 'AuctionCanceled', 'AuctionPaused', 'AuctionWon', 'AuctionFollowed');
 
 CREATE TYPE review_notification_types AS ENUM ('ReviewUser', 'ReviewAuction');
+
+CREATE TYPE user_notification_types AS ENUM ('UserBlocked');
 
 CREATE TYPE user_status AS ENUM ('Active', 'Blocked', 'Deleted');
 
@@ -258,6 +262,14 @@ CREATE TABLE review_notification (
   id_review        BIGINT NOT NULL REFERENCES review(id) ON DELETE CASCADE,
   id_receiver      BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   type             review_notification_types NOT NULL
+);
+
+CREATE TABLE user_notification (
+  id_notification  BIGINT PRIMARY KEY REFERENCES notification(id) ON DELETE CASCADE,
+  id_user          BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  id_actor         BIGINT REFERENCES users(id) ON DELETE SET NULL,
+  type             user_notification_types NOT NULL,
+  meta             JSONB
 );
 
 CREATE TABLE report_notification (
@@ -841,6 +853,55 @@ $$;
 CREATE TRIGGER notify_auction_owner_on_bid
 AFTER INSERT ON bid
 FOR EACH ROW EXECUTE FUNCTION trg_notify_auction_owner_on_bid();
+
+
+CREATE OR REPLACE FUNCTION trg_notify_owner_on_follow()
+RETURNS TRIGGER LANGUAGE plpgsql AS $$
+DECLARE
+    owner_id BIGINT;
+    notif_id BIGINT;
+    follower_id BIGINT;
+BEGIN
+    SELECT id_user INTO owner_id FROM auction WHERE id = NEW.id_auction;
+    follower_id := NEW.id_user;
+
+    IF owner_id IS NOT NULL AND follower_id IS DISTINCT FROM owner_id THEN
+        INSERT INTO notification (date, is_read) VALUES (now(), false) RETURNING id INTO notif_id;
+
+        -- Only create auction_notification, not user_notification
+        INSERT INTO auction_notification (id_notification, id_auction, id_receiver, type)
+        VALUES (notif_id, NEW.id_auction, owner_id, 'AuctionFollowed');
+    END IF;
+
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER notify_owner_on_follow
+AFTER INSERT ON follows
+FOR EACH ROW EXECUTE FUNCTION trg_notify_owner_on_follow();
+
+
+-- Notify user when their status is changed to Blocked
+CREATE OR REPLACE FUNCTION trg_notify_user_block_on_status_update()
+RETURNS TRIGGER LANGUAGE plpgsql AS $$
+DECLARE
+    notif_id BIGINT;
+BEGIN
+    IF NEW.status = 'Blocked' AND (OLD.status IS DISTINCT FROM NEW.status) THEN
+        INSERT INTO notification (date, is_read) VALUES (now(), false) RETURNING id INTO notif_id;
+
+        INSERT INTO user_notification (id_notification, id_user, id_actor, type, meta)
+        VALUES (notif_id, NEW.id, NULL, 'UserBlocked', to_jsonb(json_build_object('previous_status', OLD.status)));
+    END IF;
+
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER notify_user_block_on_update
+AFTER UPDATE ON users
+FOR EACH ROW EXECUTE FUNCTION trg_notify_user_block_on_status_update();
 -- 16) Update user rating by review edit
 CREATE OR REPLACE FUNCTION trg_update_user_rating()
 RETURNS TRIGGER AS $$

@@ -10,6 +10,8 @@
         'AuctionEndingSoon' => ['label' => 'Ending Soon', 'bg' => 'bg-yellow-50', 'border' => 'border-yellow-400'],
         'ReviewUser' => ['label' => 'New Review', 'bg' => 'bg-purple-50', 'border' => 'border-purple-400'],
         'ReviewAuction' => ['label' => 'New Review', 'bg' => 'bg-purple-50', 'border' => 'border-purple-400'],
+        'AuctionFollow' => ['label' => 'New Follower', 'bg' => 'bg-indigo-50', 'border' => 'border-indigo-400'],
+        'UserBlocked' => ['label' => 'Account Status', 'bg' => 'bg-red-50', 'border' => 'border-red-400'],
     ];
 
     $style = $notificationStyles[$notification->type] ?? ['label' => $notification->type, 'bg' => 'bg-gray-100', 'border' => 'border-gray-400'];
@@ -35,7 +37,7 @@
                 @endif
             </div>
 
-            @if($auction)
+            @if($auction || in_array($notification->type, ['UserBlocked']))
                 <div class="mb-1.5">
                     @if($notification->type === 'BidPlaced')
                         @if($isOwner)
@@ -141,6 +143,10 @@
                                 @endif
                             </p>
                         @endif
+                    @elseif($notification->type === 'AuctionFollow')
+                        <p class="text-gray-700 text-sm">
+                            Someone started following your auction
+                        </p>
                     @elseif(in_array($notification->type, ['ReviewAuction', 'ReviewUser']))
                         <p class="text-gray-700 text-sm">
                             You received a new review
@@ -159,6 +165,10 @@
                     @if(isset($notification->review) && $notification->review && isset($notification->review->sender))
                         <a href="{{ route('users.show', $notification->review->sender->id) }}" class="text-[#4d75ca] hover:text-[#3a5ba0] font-medium text-sm hover:underline">
                             {{ $notification->review->sender->name }}
+                        </a>
+                    @elseif(isset($notification->actor) && $notification->actor)
+                        <a href="{{ route('users.show', $notification->actor->id) }}" class="text-[#4d75ca] hover:text-[#3a5ba0] font-medium text-sm hover:underline">
+                            {{ $notification->actor->name }}
                         </a>
                     @else
                         <p class="text-gray-500 text-sm italic">Related item deleted</p>
