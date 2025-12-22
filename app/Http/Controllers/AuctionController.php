@@ -639,7 +639,12 @@ class AuctionController extends Controller
 
         $bid->setRelation('auction', $auction);
 
-        Gate::authorize('create', $bid);
+        // Use Gate::inspect to capture the denial message and show it inline
+        $authResponse = Gate::inspect('create', $bid);
+        if (! $authResponse->allowed()) {
+            return redirect()->route('auctions.show', $auction->id)
+                ->with('bid_error', $authResponse->message());
+        }
 
         $bid->save();
         $bid->load('auction');

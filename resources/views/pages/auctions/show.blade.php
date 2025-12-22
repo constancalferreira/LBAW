@@ -415,6 +415,8 @@
                     <div class="text-rose-600 text-center">You are the owner; you cannot bid.</div>
                     @elseif($userIsWinning)
                     <div class="text-emerald-600 text-center">You are winning! No need to bid.</div>
+                    @elseif(session('bid_error'))
+                    <div class="text-rose-600 text-center">{{ session('bid_error') }}</div>
                     @elseif(!$canPlaceBid)
                     <div class="text-rose-600 text-center">Insufficient credit</div>
                     @endif
