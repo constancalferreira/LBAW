@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Mail;
 
 use Illuminate\Bus\Queueable;
@@ -14,35 +13,44 @@ class MailModel extends Mailable
 {
     use Queueable, SerializesModels;
 
-    /** @var array<string, mixed> Dados para popular o email */
-    public array $mailData;
+    public $mailData;
+    private $customSubject;
+    private $customView;
+    private $customReplyTo;
+    private $customFrom;
 
-    /**
-     * @param array<string, mixed> $mailData
-     */
-    public function __construct($mailData)
-    {
+    public function __construct($mailData, $subject = null, $view = null, $replyTo = null, $from = null) {
         $this->mailData = $mailData;
+        $this->customSubject = $subject ?? 'Recover Password';
+        $this->customView = $view ?? 'pages.recover.sent';
+        $this->customReplyTo = $replyTo;
+        $this->customFrom = $from;
     }
 
     public function envelope(): Envelope
     {
-        $fromAddress = config('mail.from.address');
-        $fromName = config('mail.from.name');
+        $fromAddress = $this->customFrom 
+            ? new Address($this->customFrom['email'], $this->customFrom['name'])
+            : new Address(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
 
-        $fromAddress = is_string($fromAddress) ? $fromAddress : '';
-        $fromName = is_string($fromName) ? $fromName : '';
+        if ($this->customReplyTo) {
+            return new Envelope(
+                from: $fromAddress,
+                replyTo: [new Address($this->customReplyTo)],
+                subject: $this->customSubject,
+            );
+        }
 
         return new Envelope(
-            from: new Address($fromAddress, $fromName),
-            subject: 'LBAW Tutorial 01 - Send Email',
+            from: $fromAddress,
+            subject: $this->customSubject,
         );
     }
 
     public function content(): Content
     {
         return new Content(
-            view: 'pages.recover.sent',
+            view: $this->customView,
         );
     }
 }

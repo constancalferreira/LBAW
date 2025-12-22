@@ -100,8 +100,8 @@
                 <div class="flex-1 flex flex-col items-end mt-5">
                     <div class="grid grid-cols-2 gap-3 w-full max-w-xs mb-7">
                         <a href="{{ route('about') }}" class="bg-white/20 hover:bg-white/30 text-white text-center py-2 rounded transition block font-semibold h-10 text-xs">About Us</a>
-                        <a href="#" class="bg-white/20 hover:bg-white/30 text-white text-center py-2 rounded transition block font-semibold h-10 text-xs">Contacts</a>
-                        <a href="#" class="bg-white/20 hover:bg-white/30 text-white text-center py-2 rounded transition block font-semibold h-10 text-xs">Main Features</a>
+                        <a href="{{ route('contacts') }}" class="bg-white/20 hover:bg-white/30 text-white text-center py-2 rounded transition block font-semibold h-10 text-xs">Contacts</a>
+                        <a href="{{ route('features') }}" class="bg-white/20 hover:bg-white/30 text-white text-center py-2 rounded transition block font-semibold h-10 text-xs">Main Features</a>
                         <a href="#" class="bg-white/20 hover:bg-white/30 text-white text-center py-2 rounded transition block font-semibold h-10 text-xs">Help</a>
                     </div>
                     <p class="text-xs"> &copy; {{ date('Y') }} Bid 'n Buy. All rights reserved.</p>

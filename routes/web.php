@@ -21,6 +21,7 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\CategoryController;
 
 use App\Http\Controllers\MailController;
+use App\Http\Controllers\ContactController;
 use Illuminate\Http\Request;
 
 use App\Models\User;
@@ -34,6 +35,17 @@ Route::get('/', [AuctionController::class, 'index'])->name('home');
 Route::get('/pages/about', function () {
     return view('/pages/about');
 })->name('about');
+
+Route::get('/pages/contacts', function () {
+    return view('/pages/contacts');
+})->name('contacts');
+
+Route::get('/contact', [ContactController::class, 'index'])->name('contact');
+Route::post('/contact', [ContactController::class, 'submit'])->name('contact.submit');
+
+Route::get('/features', function () {
+    return view('pages.features');
+})->name('features');
 
 
 Route::middleware('auth')->controller(AuctionController::class)->group(function () {

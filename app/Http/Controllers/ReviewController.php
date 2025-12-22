@@ -8,6 +8,8 @@ use App\Models\Review;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\RedirectResponse;
+use App\Events\ReviewAuction;
+use Illuminate\Support\Facades\DB;
 
 class ReviewController extends Controller
 {
@@ -31,7 +33,7 @@ class ReviewController extends Controller
             return redirect()->back()->with('error', 'You have already reviewed this seller.');
         }
 
-        Review::create([
+        $review = Review::create([
             'id_sender'   => Auth::id(),
             'id_receiver' => $auction->user->id,
             'id_auction'  => $auction->id,
@@ -39,6 +41,20 @@ class ReviewController extends Controller
             'rating'      => $request->rating,
             'comment'     => $request->comment,
         ]);
+
+        $notifId = DB::table('notification')->insertGetId([
+            'date' => now(),
+            'is_read' => false
+        ]);
+
+        DB::table('review_notification')->insert([
+            'id_notification' => $notifId,
+            'id_review' => $review->id,
+            'id_receiver' => $auction->user->id,
+            'type' => 'ReviewAuction'
+        ]);
+
+        event(new ReviewAuction($review));
 
         return redirect()->back()->with('success', 'Review submitted!');
     }

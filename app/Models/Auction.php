@@ -248,4 +248,89 @@ class Auction extends Model
     {
         return $this->hasMany(Report::class, 'id_auction');
     }
+
+    public function finalize()
+    {
+        if ($this->status === 'Open') {
+            $this->status = 'Closed';
+        }
+
+        $this->ensureEndedNotifications();
+    }
+
+    /**
+     * Ensure end-of-auction notifications and broadcasts exist.
+     * This method is idempotent; if notifications already exist it returns silently.
+     */
+    public function ensureEndedNotifications()
+    {
+        $exists = \DB::table('auction_notification')
+            ->where('id_auction', $this->id)
+            ->whereIn('type', ['AuctionEnded', 'AuctionWon'])
+            ->exists();
+
+        if ($exists) {
+            \Log::info('End notifications already exist for auction', ['auction_id' => $this->id]);
+            return;
+        }
+
+        $winningBid = $this->bids()->orderBy('amount', 'desc')->first();
+        $ownerId = $this->id_user;
+
+        $this->sendEndNotification($ownerId, $winningBid);
+
+        if ($winningBid) {
+            $winnerId = $winningBid->id_user;
+
+            $winnerNotifId = \DB::table('notification')->insertGetId([
+                'date' => now(),
+                'is_read' => false
+            ]);
+
+            \DB::table('auction_notification')->insert([
+                'id_notification' => $winnerNotifId,
+                'id_auction' => $this->id,
+                'id_receiver' => $winnerId,
+                'type' => 'AuctionWon'
+            ]);
+
+            event(new \App\Events\AuctionWinned($winningBid, $winnerId));
+        }
+
+        $followerIds = $this->followers()->pluck('id')->toArray();
+        $bidderIds = $this->bids()->pluck('id_user')->toArray();
+
+        $others = collect(array_merge($followerIds, $bidderIds))
+            ->unique()
+            ->filter(fn($id) => $id != $ownerId && (!$winningBid || $id != $winningBid->id_user));
+
+        foreach ($others as $recipientId) {
+            $this->sendEndNotification($recipientId, $winningBid);
+        }
+    }
+
+    /**
+     * Persist a single AuctionEnded notification and broadcast to recipient.
+     */
+    protected function sendEndNotification($recipientId, $winningBid)
+    {
+        $notificationId = \DB::table('notification')->insertGetId([
+            'date' => now(),
+            'is_read' => false
+        ]);
+
+        \DB::table('auction_notification')->insert([
+            'id_notification' => $notificationId,
+            'id_auction' => $this->id,
+            'id_receiver' => $recipientId,
+            'type' => 'AuctionEnded'
+        ]);
+
+        event(new \App\Events\AuctionEnded($this, $winningBid, $recipientId));
+    }
+
+    public function currentBid()
+    {
+        return $this->bids()->max('amount');
+    }
 }

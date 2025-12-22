@@ -51,7 +51,7 @@ $admin = Auth::guard('admin')->user();
             </a>
         </div>
         <div class="flex overflow-x-auto gap-3 pb-4">
-            @foreach($auctions->where('status', 'Open')->sortBy(function($auction) { return $auction->end_date; })->take(6) as $auction)
+            @foreach($auctions->where('status', 'Open')->where('end_date', '>', now())->sortBy(function($auction) { return $auction->end_date; })->take(6) as $auction)
                 <div class="shrink-0 w-50">
                     @include('partials.auction', ['auction' => $auction])
                 </div>

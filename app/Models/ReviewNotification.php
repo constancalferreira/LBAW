@@ -16,31 +16,27 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class ReviewNotification extends Model
 {
+    protected $table = 'review_notification';
+    protected $primaryKey = 'id_notification';
+    public $incrementing = false;
+
     public $timestamps = false;
 
-    protected $fillable = ["type"];
+    protected $fillable = ['id_notification', 'id_review', 'id_receiver', 'type'];
 
-    /**
-     * Get the user that receives the notification.
-     *
-     * Defines a one-to-many relationship:
-     * the notification belongs to one user.
-     */ 
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'id_receiver', 'id');
     }
-
-    /**
-     * Get the review that originates this notification.
-     *
-     * Defines a one-to-one relationship:
-     * A review originates one notification.
-     */
 
     public function review(): BelongsTo
     {
-        return $this->belongsTo(Review::class);
+        return $this->belongsTo(Review::class, 'id_review', 'id');
     }
 
+    public function notification(): BelongsTo
+    {
+        return $this->belongsTo(Notification::class, 'id_notification', 'id');
+    }
 }
+
