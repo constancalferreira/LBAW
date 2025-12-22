@@ -6,14 +6,14 @@
 
 <div class="max-w-2xl mx-auto px-4 py-8">
     <div class="mb-6">
-        <a href="{{ route('users.show', auth()->id()) }}" class="text-primary hover:text-primary-dark">
+        <a href="{{ route('users.show', auth()->id()) }}" class="text-primary hover:text-primary-dark" aria-label="Back to your profile">
             ← Back to Profile
         </a>
     </div>
 
     <div class="bg-white rounded-lg shadow-md p-6">
-        <h1 class="text-3xl font-bold mb-2">Add Credit</h1>
-        <p class="text-gray-600 mb-6">Current Balance: <span class="font-semibold text-primary">€{{ number_format(auth()->user()->credit, 2) }}</span></p>
+        <h1 class="text-3xl font-bold mb-2" id="add-credit-title">Add Credit</h1>
+        <p class="text-gray-600 mb-6">Current Balance: <span class="font-semibold text-primary" aria-label="Current balance">€{{ number_format(auth()->user()->credit, 2) }}</span></p>
 
         @if(session('success'))
             <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
@@ -31,28 +31,28 @@
             </div>
         @endif
 
-        <form action="{{ route('users.credit.add', ['user' => $user->id]) }}" method="POST">
+        <form action="{{ route('users.credit.add', ['user' => $user->id]) }}" method="POST" aria-labelledby="add-credit-title">
             @csrf
             
             <div class="mb-6">
-                <label class="block text-gray-700 font-semibold mb-3">Select Amount</label>
-                <div class="grid grid-cols-2 md:grid-cols-3 gap-3 mb-4">
-                    <button type="button" onclick="setAmount(10)" class="credit-option border-2 border-gray-300 hover:border-primary hover:bg-primary/5 rounded-lg py-4 px-6 text-center transition">
+                <label class="block text-gray-700 font-semibold mb-3" id="select-amount-label">Select Amount</label>
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-3 mb-4" role="group" aria-labelledby="select-amount-label">
+                    <button type="button" onclick="setAmount(10)" class="credit-option border-2 border-gray-300 hover:border-primary hover:bg-primary/5 rounded-lg py-4 px-6 text-center transition" aria-label="Add 10 euros">
                         <div class="text-2xl font-bold text-primary">€10</div>
                     </button>
-                    <button type="button" onclick="setAmount(25)" class="credit-option border-2 border-gray-300 hover:border-primary hover:bg-primary/5 rounded-lg py-4 px-6 text-center transition">
+                    <button type="button" onclick="setAmount(25)" class="credit-option border-2 border-gray-300 hover:border-primary hover:bg-primary/5 rounded-lg py-4 px-6 text-center transition" aria-label="Add 25 euros">
                         <div class="text-2xl font-bold text-primary">25€</div>
                     </button>
-                    <button type="button" onclick="setAmount(50)" class="credit-option border-2 border-gray-300 hover:border-primary hover:bg-primary/5 rounded-lg py-4 px-6 text-center transition">
+                    <button type="button" onclick="setAmount(50)" class="credit-option border-2 border-gray-300 hover:border-primary hover:bg-primary/5 rounded-lg py-4 px-6 text-center transition" aria-label="Add 50 euros">
                         <div class="text-2xl font-bold text-primary">50€</div>
                     </button>
-                    <button type="button" onclick="setAmount(100)" class="credit-option border-2 border-gray-300 hover:border-primary hover:bg-primary/5 rounded-lg py-4 px-6 text-center transition">
+                    <button type="button" onclick="setAmount(100)" class="credit-option border-2 border-gray-300 hover:border-primary hover:bg-primary/5 rounded-lg py-4 px-6 text-center transition" aria-label="Add 100 euros">
                         <div class="text-2xl font-bold text-primary">100€</div>
                     </button>
-                    <button type="button" onclick="setAmount(250)" class="credit-option border-2 border-gray-300 hover:border-primary hover:bg-primary/5 rounded-lg py-4 px-6 text-center transition">
+                    <button type="button" onclick="setAmount(250)" class="credit-option border-2 border-gray-300 hover:border-primary hover:bg-primary/5 rounded-lg py-4 px-6 text-center transition" aria-label="Add 250 euros">
                         <div class="text-2xl font-bold text-primary">250€</div>
                     </button>
-                    <button type="button" onclick="setAmount(500)" class="credit-option border-2 border-gray-300 hover:border-primary hover:bg-primary/5 rounded-lg py-4 px-6 text-center transition">
+                    <button type="button" onclick="setAmount(500)" class="credit-option border-2 border-gray-300 hover:border-primary hover:bg-primary/5 rounded-lg py-4 px-6 text-center transition" aria-label="Add 500 euros">
                         <div class="text-2xl font-bold text-primary">500€</div>
                     </button>
                 </div>
@@ -68,7 +68,10 @@
                     class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
                     placeholder="Enter amount in euros"
                     required
+                    aria-describedby="amount-desc"
+                    autocomplete="off"
                 >
+                <span id="amount-desc" class="sr-only">Enter the amount you wish to add in euros. Minimum 1 euro.</span>
             </div>
 
             <div class="mb-6">
@@ -78,6 +81,8 @@
                     id="payment_method" 
                     class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
                     required
+                    aria-describedby="payment-method-desc"
+                    autocomplete="off"
                 >
                     <option value="">Select payment method</option>
                     <option value="credit_card">Credit Card</option>
@@ -85,6 +90,7 @@
                     <option value="paypal">PayPal</option>
                     <option value="bank_transfer">Bank Transfer</option>
                 </select>
+                <span id="payment-method-desc" class="sr-only">Choose your preferred payment method. Required field.</span>
             </div>
 
             <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
