@@ -33,8 +33,8 @@
             <div id="user-info" class="flex-1">
                 <ul class="space-y-1">
                     <li><span class="font-semibold" id="email-label">Email:</span> <span aria-labelledby="email-label">{{ $user->email }}</span></li>
-                    <li><span class="font-semibold" id="address-label">Address:</span> <span aria-labelledby="address-label">{{ $user->address ?? 'N/A' }}</span></li>
                     @if(auth()->check() && auth()->id() === $user->id)
+                        <li><span class="font-semibold" id="address-label">Address:</span> <span aria-labelledby="address-label">{{ $user->address ?? 'N/A' }}</span></li>
                         <li><span class="font-semibold" id="credit-label">Credit:</span> <span aria-labelledby="credit-label">${{ number_format($user->credit, 2) }}</span></li>
                     @endif
                     <li><span class="font-semibold" id="created-label">Account Created:</span> <span aria-labelledby="created-label">{{ optional($user->creation_date)->format('d M Y') ?? 'N/A' }}</span></li>
