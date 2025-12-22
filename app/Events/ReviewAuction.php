@@ -13,9 +13,15 @@ class ReviewAuction implements ShouldBroadcastNow
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
+    /**
+     * @var string
+     */
     public $message;
+    /**
+     * @var \App\Models\Review
+     */
     public $review;
-    public $type;
+    public $type = 'ReviewAuction';
     public $recipientId;
     public $senderId;
 
@@ -25,7 +31,6 @@ class ReviewAuction implements ShouldBroadcastNow
         $this->recipientId = $review->id_receiver;
         $this->senderId = $review->id_sender;
         $this->message = "New review for: " . optional($review->auction)->title;
-        $this->type = 'ReviewAuction';
     }
 
     public function broadcastOn()
@@ -33,12 +38,12 @@ class ReviewAuction implements ShouldBroadcastNow
         return new PrivateChannel('user.' . $this->recipientId);
     }
 
-    public function broadcastAs()
+    public function broadcastAs(): string
     {
         return 'review.created';
     }
 
-    public function broadcastWith()
+    public function broadcastWith(): array
     {
         return [
             'message' => $this->message,

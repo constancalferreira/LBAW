@@ -14,14 +14,19 @@ class AuctionEndingSoon  implements ShouldBroadcast
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
+    /**
+     * @var string
+     */
     public $message;
+    /**
+     * @var \App\Events\Auction
+     */
     public $auction;
-    public $type;
+    public $type = 'AuctionEndingSoon';
 
     public function __construct(Auction $auction)
     {   
         $this->auction = $auction;
-        $this->type = 'AuctionEndingSoon';
         $this->message = "Auction '{$auction->title}' will end in 5 minutes";
     }
 
@@ -30,7 +35,7 @@ class AuctionEndingSoon  implements ShouldBroadcast
         return new PrivateChannel('user.' . $this->auction->id_user);
     }
 
-    public function broadcastAs()
+    public function broadcastAs(): string
     {
         return 'auction.endingsoon'; 
     }

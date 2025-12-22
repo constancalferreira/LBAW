@@ -10,16 +10,16 @@ class CloseExpiredAuctions extends Command
     protected $signature = 'auctions:close';
     protected $description = 'Close auctions that have reached their end date';
 
-    public function handle()
+    public function handle(): void
     {
         // Find auctions that need processing:
         // 1) Auctions whose end_date has passed
         // 2) Auctions already marked Closed (for example by a DB trigger) but missing end notifications
-        $expiredAuctions = Auction::where(function($q) {
+        $expiredAuctions = Auction::where(function($q): void {
             $q->where('end_date', '<=', now())
-              ->orWhere(function($q2) {
+              ->orWhere(function($q2): void {
                   $q2->where('status', 'Closed')
-                     ->whereNotExists(function($q3) {
+                     ->whereNotExists(function($q3): void {
                          $q3->select(\DB::raw(1))
                             ->from('auction_notification as an')
                             ->whereRaw('an.id_auction = auction.id')

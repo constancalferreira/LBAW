@@ -249,7 +249,7 @@ class Auction extends Model
         return $this->hasMany(Report::class, 'id_auction');
     }
 
-    public function finalize()
+    public function finalize(): void
     {
         if ($this->status === 'Open') {
             $this->status = 'Closed';
@@ -262,7 +262,7 @@ class Auction extends Model
      * Ensure end-of-auction notifications and broadcasts exist.
      * This method is idempotent; if notifications already exist it returns silently.
      */
-    public function ensureEndedNotifications()
+    public function ensureEndedNotifications(): void
     {
         $exists = \DB::table('auction_notification')
             ->where('id_auction', $this->id)
@@ -302,7 +302,7 @@ class Auction extends Model
 
         $others = collect(array_merge($followerIds, $bidderIds))
             ->unique()
-            ->filter(fn($id) => $id != $ownerId && (!$winningBid || $id != $winningBid->id_user));
+            ->filter(fn($id): bool => $id != $ownerId && (!$winningBid || $id != $winningBid->id_user));
 
         foreach ($others as $recipientId) {
             $this->sendEndNotification($recipientId, $winningBid);

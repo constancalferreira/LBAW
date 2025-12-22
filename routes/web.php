@@ -36,14 +36,14 @@ Route::get('/pages/about', function (): \Illuminate\Contracts\View\Factory|\Illu
     return view('/pages/about');
 })->name('about');
 
-Route::get('/pages/contacts', function () {
+Route::get('/pages/contacts', function (): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View {
     return view('/pages/contacts');
 })->name('contacts');
 
 Route::get('/contact', [ContactController::class, 'index'])->name('contact');
 Route::post('/contact', [ContactController::class, 'submit'])->name('contact.submit');
 
-Route::get('/features', function () {
+Route::get('/features', function (): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View {
     return view('pages.features');
 })->name('features');
 

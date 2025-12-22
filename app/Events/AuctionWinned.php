@@ -13,9 +13,15 @@ class AuctionWinned implements ShouldBroadcastNow
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
+    /**
+     * @var string
+     */
     public $message;
+    /**
+     * @var \App\Models\Bid
+     */
     public $bid;
-    public $type;
+    public $type = 'AuctionWon';
     public $recipientId;
 
     public function __construct(Bid $bid, ?int $recipientId = null)
@@ -23,7 +29,6 @@ class AuctionWinned implements ShouldBroadcastNow
         $this->bid = $bid;
         $this->recipientId = $recipientId ?? $bid->id_user; 
         $this->message = "Auction won: {$bid->auction->title}";
-        $this->type = 'AuctionWon';
     }
 
     public function broadcastOn()
@@ -31,12 +36,12 @@ class AuctionWinned implements ShouldBroadcastNow
         return new PrivateChannel('user.' . $this->recipientId);
     }
 
-    public function broadcastAs()
+    public function broadcastAs(): string
     {
         return 'auction.winned';
     }
 
-    public function broadcastWith()
+    public function broadcastWith(): array
     {
         return [
             'message' => $this->message,

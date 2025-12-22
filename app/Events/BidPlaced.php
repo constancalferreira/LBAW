@@ -20,7 +20,7 @@ class BidPlaced implements ShouldBroadcastNow
      * @var \App\Models\Bid
      */
     public $bid;
-    public $type;
+    public $type = 'BidSurpassed';
     public $recipientId;
 
     public function __construct(Bid $bid, int $recipientId = null)
@@ -28,7 +28,6 @@ class BidPlaced implements ShouldBroadcastNow
         $this->bid = $bid;
         $this->recipientId = $recipientId ?? $bid->auction->id_user;
         $this->message = "New bid of {$bid->amount}€ on auction: {$bid->auction->title}";
-        $this->type = 'BidSurpassed';
     }
 
     public function broadcastOn()
@@ -41,7 +40,7 @@ class BidPlaced implements ShouldBroadcastNow
         return 'bid.placed';
     }
 
-    public function broadcastWith()
+    public function broadcastWith(): array
     {
         return [
             'message' => $this->message,

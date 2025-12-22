@@ -13,12 +13,24 @@ class AuctionFollowed implements ShouldBroadcastNow
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
+    /**
+     * @var string
+     */
     public $message;
+    /**
+     * @var \App\Models\Auction
+     */
     public $auction;
+    /**
+     * @var int
+     */
     public $followerId;
+    /**
+     * @var string
+     */
     public $followerName;
     public $recipientId;
-    public $type;
+    public $type = 'AuctionFollow';
 
     public function __construct(Auction $auction, int $followerId, string $followerName)
     {
@@ -27,7 +39,6 @@ class AuctionFollowed implements ShouldBroadcastNow
         $this->followerName = $followerName;
         $this->recipientId = $auction->id_user;
         $this->message = "{$this->followerName} started following your auction: {$auction->title}";
-        $this->type = 'AuctionFollow';
     }
 
     public function broadcastOn()
@@ -35,12 +46,12 @@ class AuctionFollowed implements ShouldBroadcastNow
         return new PrivateChannel('user.' . $this->recipientId);
     }
 
-    public function broadcastAs()
+    public function broadcastAs(): string
     {
         return 'auction.followed';
     }
 
-    public function broadcastWith()
+    public function broadcastWith(): array
     {
         return [
             'message' => $this->message,

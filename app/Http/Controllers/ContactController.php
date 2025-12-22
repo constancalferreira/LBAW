@@ -11,7 +11,7 @@ class ContactController extends Controller
     /**
      * Show the contact form.
      */
-    public function index()
+    public function index(): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
     {
         return view('pages.contacts');
     }

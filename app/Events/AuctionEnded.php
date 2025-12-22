@@ -14,9 +14,18 @@ class AuctionEnded implements ShouldBroadcastNow
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
+    /**
+     * @var string
+     */
     public $message;
+    /**
+     * @var \App\Models\Auction
+     */
     public $auction;
-    public $type;
+    public $type = 'AuctionEnded';
+    /**
+     * @var null|\App\Models\Bid
+     */
     public $winningBid;
     public $recipientId;
 
@@ -25,9 +34,8 @@ class AuctionEnded implements ShouldBroadcastNow
         $this->auction = $auction;
         $this->winningBid = $winningBid;
         $this->recipientId = $recipientId ?? $auction->id_user;
-        $this->type = 'AuctionEnded';
 
-        if ($winningBid) {
+        if ($winningBid instanceof \App\Models\Bid) {
             $this->message = "Auction '{$auction->title}' has ended. Winning bid: €" . $winningBid->amount;
         } else {
             $this->message = "Auction '{$auction->title}' has ended with no bids.";
@@ -39,12 +47,12 @@ class AuctionEnded implements ShouldBroadcastNow
         return new PrivateChannel('user.' . $this->recipientId);
     }
 
-    public function broadcastAs()
+    public function broadcastAs(): string
     {
         return 'auction.ended';
     }
 
-    public function broadcastWith()
+    public function broadcastWith(): array
     {
         return [
             'message' => $this->message,

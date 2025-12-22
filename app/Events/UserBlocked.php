@@ -13,15 +13,13 @@ class UserBlocked implements ShouldBroadcastNow
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
-    public $message;
+    public $message = "Your account has been blocked by an administrator.";
     public $userId;
-    public $type;
+    public $type = 'UserBlocked';
 
     public function __construct(User $user)
     {
         $this->userId = $user->id;
-        $this->message = "Your account has been blocked by an administrator.";
-        $this->type = 'UserBlocked';
     }
 
     public function broadcastOn()
@@ -29,12 +27,12 @@ class UserBlocked implements ShouldBroadcastNow
         return new PrivateChannel('user.' . $this->userId);
     }
 
-    public function broadcastAs()
+    public function broadcastAs(): string
     {
         return 'user.blocked';
     }
 
-    public function broadcastWith()
+    public function broadcastWith(): array
     {
         return [
             'message' => $this->message,

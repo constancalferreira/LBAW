@@ -143,18 +143,18 @@ class UserController extends Controller
         return redirect()->route('users.show', $user)->with('success', 'User updated successfully.');
     }
 
-    public function notifications(User $user)
+    public function notifications(User $user): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
 {
     $auctionNotifs = \App\Models\AuctionNotification::with(['notification', 'auction'])
         ->where('id_receiver', $user->id)
-        ->whereHas('notification', function ($query) {
+        ->whereHas('notification', function ($query): void {
             $query->where('is_read', false);
         })
         ->get();
 
     $reviewNotifs = \App\Models\ReviewNotification::with(['notification', 'review', 'review.auction'])
         ->where('id_receiver', $user->id)
-        ->whereHas('notification', function ($query) {
+        ->whereHas('notification', function ($query): void {
             $query->where('is_read', false);
         })
         ->get();
@@ -163,11 +163,11 @@ class UserController extends Controller
     if (Schema::hasTable('user_notification')) {
         $userNotifs = \App\Models\UserNotification::with(['notification', 'actor'])
             ->where('id_user', $user->id)
-            ->whereHas('notification', function ($query) {
+            ->whereHas('notification', function ($query): void {
                 $query->where('is_read', false);
             })
             ->get()
-            ->map(function ($notif) {
+            ->map(function ($notif): \App\Models\UserNotification {
                 $notif->auction = $notif->auction();
                 return $notif;
             });
@@ -180,21 +180,21 @@ class UserController extends Controller
     
     session()->put('seen_notifications', $newNotifications->pluck('id_notification')->toArray());
 
-    return view('pages.notifications.index', compact('newNotifications', 'newNotificationIds'));
+    return view('pages.notifications.index', ['newNotifications' => $newNotifications, 'newNotificationIds' => $newNotificationIds]);
 }
 
-    public function pastNotifications(Request $request)
+    public function pastNotifications(Request $request): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
 {
     $auctionRead = \App\Models\AuctionNotification::with(['notification', 'auction'])
         ->where('id_receiver', $request->user()->id)
-        ->whereHas('notification', function ($query) {
+        ->whereHas('notification', function ($query): void {
             $query->where('is_read', true);
         })
         ->get();
 
     $reviewRead = \App\Models\ReviewNotification::with(['notification', 'review', 'review.auction'])
         ->where('id_receiver', $request->user()->id)
-        ->whereHas('notification', function ($query) {
+        ->whereHas('notification', function ($query): void {
             $query->where('is_read', true);
         })
         ->get();
@@ -203,11 +203,11 @@ class UserController extends Controller
     if (Schema::hasTable('user_notification')) {
         $userRead = \App\Models\UserNotification::with(['notification', 'actor'])
             ->where('id_user', $request->user()->id)
-            ->whereHas('notification', function ($query) {
+            ->whereHas('notification', function ($query): void {
                 $query->where('is_read', true);
             })
             ->get()
-            ->map(function ($notif) {
+            ->map(function ($notif): \App\Models\UserNotification {
                 $notif->auction = $notif->auction();
                 return $notif;
             });
@@ -215,7 +215,7 @@ class UserController extends Controller
 
     $readNotifications = $auctionRead->concat($reviewRead)->concat($userRead)->sortByDesc('id_notification')->values();
 
-    return view('pages.notifications.past', compact('readNotifications'));
+    return view('pages.notifications.past', ['readNotifications' => $readNotifications]);
 }
 
     public function markNotificationRead($notificationId)

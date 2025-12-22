@@ -13,9 +13,15 @@ class AuctionCanceled implements ShouldBroadcastNow
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
+    /**
+     * @var string
+     */
     public $message;
+    /**
+     * @var \App\Models\Auction
+     */
     public $auction;
-    public $type;
+    public $type = 'AuctionCanceled';
     public $recipientId;
 
     /**
@@ -25,7 +31,6 @@ class AuctionCanceled implements ShouldBroadcastNow
     {
         $this->auction = $auction;
         $this->recipientId = $recipientId ?? $auction->id_user;
-        $this->type = 'AuctionCanceled';
         $this->message = "Auction '{$auction->title}' has been canceled.";
     }
 
@@ -34,12 +39,12 @@ class AuctionCanceled implements ShouldBroadcastNow
         return new PrivateChannel('user.' . $this->recipientId);
     }
 
-    public function broadcastAs()
+    public function broadcastAs(): string
     {
         return 'auction.canceled';
     }
 
-    public function broadcastWith()
+    public function broadcastWith(): array
     {
         return [
             'message' => $this->message,

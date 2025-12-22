@@ -11,7 +11,7 @@ class NotifyEndingSoonAuctions extends Command
     protected $signature = 'auctions:notify-ending-soon';
     protected $description = 'Notify users when auctions are ending in 5 minutes';
 
-    public function handle()
+    public function handle(): void
     {
         $endingSoonAuctions = Auction::where('status', 'Open')
             ->whereBetween('end_date', [
@@ -30,7 +30,7 @@ class NotifyEndingSoonAuctions extends Command
         \Log::info('NotifyEndingSoonAuctions command finished');
     }
 
-    private function notifyEndingSoon(Auction $auction)
+    private function notifyEndingSoon(Auction $auction): void
     {
         $ownerId = $auction->id_user;
 
@@ -43,7 +43,7 @@ class NotifyEndingSoonAuctions extends Command
 
         $recipients = collect(array_merge([$ownerId], $followerIds, $bidderIds))
             ->unique()
-            ->filter(fn($id) => $id !== null)
+            ->filter(fn($id): bool => $id !== null)
             ->values();
 
         \Log::info('Notifying ending soon', [

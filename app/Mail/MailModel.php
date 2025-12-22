@@ -13,6 +13,9 @@ class MailModel extends Mailable
 {
     use Queueable, SerializesModels;
 
+    /**
+     * @var mixed[]
+     */
     public $mailData;
     private $customSubject;
     private $customView;

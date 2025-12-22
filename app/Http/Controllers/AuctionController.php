@@ -327,7 +327,7 @@ class AuctionController extends Controller
         return view('pages.auctions.show', ['auction' => $auction, 'latestBids' => $latestBids, 'allBids' => $allBids, 'currentBid' => $currentBid, 'maxBid' => $maxBid, 'existingReview' => $existingReview, 'allReviews' => $allReviews, 'latestReviews' => $latestReviews]);
     }
 
-    public function follow(Request $request, Auction $auction)
+    public function follow(Request $request, Auction $auction): \Illuminate\Http\RedirectResponse
     {
         $user = $request->user();
 
@@ -346,7 +346,7 @@ class AuctionController extends Controller
                     $notificationId = null;
                 }
 
-                $hasEnumValue = function (string $enumName, string $value) {
+                $hasEnumValue = function (string $enumName, string $value): bool {
                     try {
                         $res = DB::select("SELECT 1 FROM pg_enum WHERE enumlabel = ? AND enumtypid = (SELECT oid FROM pg_type WHERE typname = ?)", [$value, $enumName]);
                         return !empty($res);
@@ -695,7 +695,7 @@ class AuctionController extends Controller
 
         $recipients = collect(array_merge([$ownerId], $followerIds, $previousBidderIds))
             ->unique()
-            ->filter(fn($id) => $id !== null && $id != $user->id)
+            ->filter(fn($id): bool => $id !== null && $id != $user->id)
             ->values();
 
         foreach ($recipients as $recipientId) {
@@ -729,7 +729,7 @@ class AuctionController extends Controller
         return redirect()->route('auctions.show', $auction->id);
 }
 
-    public function closeAuction(Auction $auction) {
+    public function closeAuction(Auction $auction): void {
         $auction->update(['status' => 'Closed']);
 
         $winningBid = Bid::where('id_auction', $auction->id)
