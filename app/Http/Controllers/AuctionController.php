@@ -564,7 +564,7 @@ class AuctionController extends Controller
                 'required',
                 'numeric',
                 function ($attribute, $value, $fail) use ($auction) {
-                    $min = ($auction->lastBid()?->amount ?? $auction->start_price) + 0.01;
+                    $min = ($auction->lastBid()?->amount ?? $auction->start_price);
                     $max = $auction->max_price ?? PHP_INT_MAX;
                     if ($value < $min) {
                         $fail('Bid too low. Minimum allowed: ' . number_format($min, 2));
