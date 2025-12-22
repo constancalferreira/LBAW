@@ -18,11 +18,7 @@
     <!-- Scripts -->
     @if(Auth::check())
     <script>
-        window.userId = {
-            {
-                Auth::id()
-            }
-        };
+        window.userId = {{Auth::id()}};
     </script>
     @endif
     @stack('scripts')
