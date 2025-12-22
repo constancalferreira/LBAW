@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
 
 class LoginController extends Controller
 {
@@ -17,7 +18,7 @@ class LoginController extends Controller
      * If the user is already authenticated, redirect them
      * to the cards dashboard instead of showing the form.
      */
-    public function showLoginForm()
+    public function showLoginForm(): RedirectResponse|View
     {
         if (Auth::check()) {
             return redirect()->route('auctions.index');

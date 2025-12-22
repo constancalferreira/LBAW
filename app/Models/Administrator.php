@@ -45,7 +45,7 @@ use App\Http\Controllers\FileController;
 class Administrator extends Authenticatable
 {
     protected $table = 'administrator';
-    use HasFactory, Notifiable;
+    use Notifiable;
     
     public $timestamps = false;
     

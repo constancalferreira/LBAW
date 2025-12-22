@@ -7,10 +7,11 @@ use App\Models\Auction;
 use App\Models\Review;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\RedirectResponse;
 
 class ReviewController extends Controller
 {
-    public function store(Request $request, Auction $auction)
+    public function store(Request $request, Auction $auction): RedirectResponse 
     {
         Gate::authorize('create', [Review::class, $auction]);
 
@@ -42,7 +43,7 @@ class ReviewController extends Controller
         return redirect()->back()->with('success', 'Review submitted!');
     }
 
-    public function update(Request $request, Review $review)
+    public function update(Request $request, Review $review): RedirectResponse
     {
         if ($review->id_sender !== Auth::id()) {
             abort(403);
@@ -63,7 +64,7 @@ class ReviewController extends Controller
         return redirect()->back()->with('success', 'Review updated!');
     }
 
-    public function destroy(Review $review)
+    public function destroy(Review $review): RedirectResponse
     {
         if ($review->id_sender !== Auth::id()) abort(403);
 

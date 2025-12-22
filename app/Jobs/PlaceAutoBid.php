@@ -10,13 +10,13 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Support\Facades\Gate;
 use App\Events\BidPlaced;
 
 class PlaceAutoBid implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
+    /** @var int auction id */
     protected $auctionId;
 
     public function __construct(int $auctionId)
@@ -26,6 +26,7 @@ class PlaceAutoBid implements ShouldQueue
 
     public function handle(): void
     {
+        /** @var Auction|null $auction */
         $auction = Auction::find($this->auctionId);
         if (!$auction || $auction->status !== 'Open') return;
 
@@ -44,9 +45,11 @@ class PlaceAutoBid implements ShouldQueue
                 ->where('id_user', '!=', $lastBidUserId)
                 ->orderBy('date', 'asc')
                 ->get();
-
+                
+            /** @var AutoBid $autoBid */
             foreach ($autoBids as $autoBid) {
                 $user = $autoBid->user;
+                if (!$user) continue;
                 $nextAmount = $currentAmount + $autoBid->step;
 
                 if ($nextAmount > $autoBid->max_amount ||

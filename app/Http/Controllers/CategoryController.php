@@ -6,6 +6,8 @@ use App\Models\Category;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 
 class CategoryController extends Controller
 {
@@ -21,15 +23,10 @@ class CategoryController extends Controller
 
     private function isSuperAdmin(): bool
     {
-        if (!Auth::guard('admin')->check()) {
-            return false;
-        }
-
-        $admin = Auth::guard('admin')->user();
-        return $admin->role === 'SuperAdmin';
+        return Auth::guard('admin')->user()?->role === 'SuperAdmin';
     }
 
-    private function unauthorizedResponse()
+    private function unauthorizedResponse(): RedirectResponse
     {
         return redirect('/')->with('error', 'You do not have administrative privileges.');
     }
@@ -37,7 +34,7 @@ class CategoryController extends Controller
     /**
      * Display a listing of the categories.
      */
-    public function index()
+    public function index(): View|RedirectResponse
     {
         if (!$this->isAdmin()) {
             return $this->unauthorizedResponse();
@@ -50,7 +47,7 @@ class CategoryController extends Controller
     /**
      * Show the form for creating a new category.
      */
-    public function create()
+    public function create(): View|RedirectResponse
     {
         if (!$this->isAdmin()) {
             return $this->unauthorizedResponse();
@@ -62,7 +59,7 @@ class CategoryController extends Controller
     /**
      * Store a newly created category in storage.
      */
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
         if (!$this->isAdmin()) {
             return $this->unauthorizedResponse();
@@ -86,7 +83,7 @@ class CategoryController extends Controller
     /**
      * Show the form for editing the specified category.
      */
-    public function edit(Category $category)
+    public function edit(Category $category): View|RedirectResponse
     {
         if (!$this->isAdmin()) {
             return $this->unauthorizedResponse();
@@ -98,7 +95,7 @@ class CategoryController extends Controller
     /**
      * Update the specified category in storage.
      */
-    public function update(Request $request, Category $category)
+    public function update(Request $request, Category $category): RedirectResponse
     {
         if (!$this->isAdmin()) {
             return $this->unauthorizedResponse();
@@ -129,7 +126,7 @@ class CategoryController extends Controller
     /**
      * Remove the specified category from storage.
      */
-    public function destroy(Category $category)
+    public function destroy(Category $category): RedirectResponse
     {
         if (!$this->isAdmin()) {
             return $this->unauthorizedResponse();
