@@ -525,29 +525,29 @@ class AuctionController extends Controller
         }
         $auction['start_date'] = $startDate;
 
-        // If we're canceling the auction, notify only the owner
         if ($auction->status === 'Open') {
             $auction->status = 'Canceled';
             $auction->save();
 
-            $ownerId = $auction->id_user;
+            $followerIds = $auction->followers()->pluck('id')->toArray();
 
-            $notificationId = DB::table('notification')->insertGetId([
-                'date' => now(),
-                'is_read' => false
-            ]);
+            foreach ($followerIds as $recipientId) {
+                $notificationId = DB::table('notification')->insertGetId([
+                    'date' => now(),
+                    'is_read' => false
+                ]);
 
-            DB::table('auction_notification')->insert([
-                'id_notification' => $notificationId,
-                'id_auction' => $auction->id,
-                'id_receiver' => $ownerId,
-                'type' => 'AuctionCanceled'
-            ]);
+                DB::table('auction_notification')->insert([
+                    'id_notification' => $notificationId,
+                    'id_auction' => $auction->id,
+                    'id_receiver' => $recipientId,
+                    'type' => 'AuctionCanceled'
+                ]);
 
-            // Broadcast to owner so front-end can react in real-time
-            event(new \App\Events\AuctionCanceled($auction, $ownerId));
+                event(new \App\Events\AuctionCanceled($auction, $recipientId));
+            }
 
-            return back()->with('success', 'Auction canceled and owner notified.');
+            return back()->with('success', 'Auction canceled and followers notified.');
         }
         
 
@@ -570,24 +570,31 @@ class AuctionController extends Controller
         Gate::authorize('delete', $auction);
 
 
-        // Notify owner that their auction was deleted (owner-only)
         $ownerId = $auction->id_user;
-        $notificationId = DB::table('notification')->insertGetId([
-            'date' => now(),
-            'is_read' => false
-        ]);
+        $followerIds = $auction->followers()->pluck('id')->toArray();
 
-        DB::table('auction_notification')->insert([
-            'id_notification' => $notificationId,
-            'id_auction' => $auction->id,
-            'id_receiver' => $ownerId,
-            'type' => 'AuctionCanceled'
-        ]);
+        \Log::info('Deleting auction - notifying owner and followers', ['auction' => $auction->id, 'owner' => $ownerId, 'followers' => $followerIds]);
 
-        // Broadcast to owner so front-end can react immediately
-        event(new \App\Events\AuctionCanceled($auction));
+        $recipients = collect(array_merge([$ownerId], $followerIds))->unique()->values();
 
-        // Delete all images associated with the auction's item
+        foreach ($recipients as $recipientId) {
+            \Log::info('Sending AuctionCanceled (delete) to recipient', ['auction' => $auction->id, 'recipient' => $recipientId]);
+
+            $notificationId = DB::table('notification')->insertGetId([
+                'date' => now(),
+                'is_read' => false
+            ]);
+
+            DB::table('auction_notification')->insert([
+                'id_notification' => $notificationId,
+                'id_auction' => $auction->id,
+                'id_receiver' => $recipientId,
+                'type' => 'AuctionCanceled'
+            ]);
+
+            event(new \App\Events\AuctionCanceled($auction, $recipientId));
+        }
+
         if ($auction->item && $auction->item->images) {
             foreach ($auction->item->images as $img) {
                 if ($img->image_ref && $img->image_ref !== 'default.jpg') {
