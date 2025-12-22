@@ -136,13 +136,21 @@ class UserController extends Controller
 
     public function notifications(User $user)
     {
-        $newNotifications = \App\Models\AuctionNotification::with(['notification', 'auction'])
+        $auctionNotifs = \App\Models\AuctionNotification::with(['notification', 'auction'])
             ->where('id_receiver', $user->id)
             ->whereHas('notification', function ($query) {
                 $query->where('is_read', false);
             })
-            ->orderByDesc('id_notification')
             ->get();
+
+        $reviewNotifs = \App\Models\ReviewNotification::with(['notification', 'review', 'review.auction'])
+            ->where('id_receiver', $user->id)
+            ->whereHas('notification', function ($query) {
+                $query->where('is_read', false);
+            })
+            ->get();
+
+        $newNotifications = $auctionNotifs->concat($reviewNotifs)->sortByDesc('id_notification')->values();
 
         // Get IDs of notifications that haven't been seen yet this session
         $seenNotifications = session()->get('seen_notifications', []);
@@ -156,13 +164,21 @@ class UserController extends Controller
 
     public function pastNotifications(Request $request)
     {
-        $readNotifications = \App\Models\AuctionNotification::with(['notification', 'auction'])
+        $auctionRead = \App\Models\AuctionNotification::with(['notification', 'auction'])
             ->where('id_receiver', $request->user()->id)
             ->whereHas('notification', function ($query) {
                 $query->where('is_read', true);
             })
-            ->orderByDesc('id_notification')
             ->get();
+
+        $reviewRead = \App\Models\ReviewNotification::with(['notification', 'review', 'review.auction'])
+            ->where('id_receiver', $request->user()->id)
+            ->whereHas('notification', function ($query) {
+                $query->where('is_read', true);
+            })
+            ->get();
+
+        $readNotifications = $auctionRead->concat($reviewRead)->sortByDesc('id_notification')->values();
 
         return view('pages.notifications.past', compact('readNotifications'));
     }

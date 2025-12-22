@@ -61,6 +61,16 @@ if (window.userId) {
         }
     });
 
+    window.Echo.private(`user.${window.userId}`).listen(".review.created", (e) => {
+        console.log("Review notification received:", e);
+        showNotificationPopup(e.message);
+        if (window.location.pathname.includes('/notifications')) {
+            setTimeout(() => {
+                window.location.href = window.location.pathname + '?new=1';
+            }, 1000);
+        }
+    });
+
     window.Echo.private(`user.${window.userId}`).listen(".auction.ended", (e) => {
         console.log("Auction ended notification received:", e);
         showNotificationPopup(e.message);
