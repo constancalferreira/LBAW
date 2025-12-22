@@ -30,6 +30,16 @@ class AdminController extends Controller
         return DB::table('administrator')->where('id', $userId)->exists();
     }
 
+    private function isSuperAdmin(): bool
+    {
+        if (!Auth::guard('admin')->check()) {
+            return false;
+        }
+
+        $admin = Auth::guard('admin')->user();
+        return $admin->role === 'SuperAdmin';
+    }
+
     private function unauthorizedResponse()
     {
         return redirect('/')->with('error', 'You do not have administrative privileges.');
@@ -54,12 +64,14 @@ class AdminController extends Controller
             });
         }
 
-        $users = $users->orderBy('id', 'asc')->get();
+        $users = $users->orderByRaw("CASE WHEN status = 'Deleted' THEN 1 ELSE 0 END")
+                       ->orderBy('id', 'asc')
+                       ->get();
 
         $userCount = $users->count();
         $adminStatus = 'Yes';
 
-        return view('pages.admin.panel', compact('userCount', 'adminStatus', 'users', 'query'));
+        return view('pages.admin.users.panel', compact('userCount', 'adminStatus', 'users', 'query'));
     }
 
     public function createUserForm()
@@ -68,7 +80,7 @@ class AdminController extends Controller
             return $this->unauthorizedResponse();
         }
 
-        return view('pages.admin.createuser');
+        return view('pages.admin.users.createuser');
     }
 
     public function storeNewUser(Request $request)
@@ -114,7 +126,7 @@ class AdminController extends Controller
             return $this->unauthorizedResponse();
         }
 
-        return view('pages.admin.edituser', compact('user'));
+        return view('pages.admin.users.edituser', compact('user'));
     }
 
     public function update(Request $request, User $user)
@@ -172,6 +184,12 @@ class AdminController extends Controller
             return $this->unauthorizedResponse();
         }
 
+
+        // Delete profile image if not default
+        if ($user->picture && $user->picture !== 'default.jpg') {
+            \Storage::disk('Disk2542')->delete('profile/' . $user->picture);
+        }
+
         $user->status = 'Deleted';
         $user->save();
         $user->delete();
@@ -186,5 +204,174 @@ class AdminController extends Controller
         }
 
         return view('pages.admin.dashboard');
+    }
+
+    public function manageAdmins(Request $request)
+    {
+        if (!$this->isSuperAdmin()) {
+            abort(404);
+        }
+
+        $query = $request->input('query');
+
+        $admins = Administrator::query();
+
+        if ($query) {
+            $admins->where(function ($q) use ($query) {
+                $q->where('name', 'ILIKE', "%{$query}%")
+                    ->orWhere('username', 'ILIKE', "%{$query}%")
+                    ->orWhere('email', 'ILIKE', "%{$query}%");
+            });
+        }
+
+        $admins = $admins->orderBy('id', 'asc')->get();
+        
+        return view('pages.admin.manage-admins', compact('admins', 'query'));
+    }
+
+    public function createAdmin()
+    {
+        if (!$this->isSuperAdmin()) {
+            abort(404);
+        }
+
+        return view('pages.admin.create-admin');
+    }
+
+    public function storeAdmin(Request $request)
+    {
+        if (!$this->isSuperAdmin()) {
+            abort(404);
+        }
+
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'username' => 'required|string|max:255|unique:administrator,username',
+            'email' => 'required|email|unique:administrator,email',
+            'password' => 'required|string|min:8|confirmed',
+            'picture' => 'nullable|mimes:png,jpg,jpeg,gif|max:2048',
+        ]);
+
+        $fileName = null;
+
+        if ($request->hasFile('picture') && $request->file('picture')->isValid()) {
+            $fileName = FileController::store($request->file('picture'), 'profile');
+        } else {
+            $fileName = FileController::$default;
+        }
+
+        Administrator::create([
+            'name' => $request->name,
+            'username' => $request->username,
+            'email' => $request->email,
+            'password' => Hash::make($request->password),
+            'picture' => $fileName,
+            'role' => 'Moderator',
+        ]);
+
+        return redirect()->route('admin.manage')->with('success', 'Administrator created successfully.');
+    }
+
+    public function deleteAdmin(Administrator $admin)
+    {
+        if (!$this->isSuperAdmin()) {
+            abort(404);
+        }
+
+        // Prevent deleting SuperAdmin accounts
+        if ($admin->role === 'SuperAdmin') {
+            return redirect()->route('admin.manage')->with('error', 'SuperAdmin accounts cannot be deleted.');
+        }
+
+        // Prevent deleting yourself
+        if ($admin->id === Auth::guard('admin')->id()) {
+            return redirect()->route('admin.manage')->with('error', 'You cannot delete your own account.');
+        }
+
+        // Check if admin has created categories
+        $categoriesCount = DB::table('category')->where('id_administrator', $admin->id)->count();
+        if ($categoriesCount > 0) {
+            return redirect()->route('admin.manage')->with('error', "Cannot delete this administrator. They have created {$categoriesCount} categories. Please reassign or delete those categories first.");
+        }
+
+        // Check if admin is managing auctions
+        $auctionsCount = DB::table('manage_auction')->where('id_administrator', $admin->id)->count();
+        if ($auctionsCount > 0) {
+            return redirect()->route('admin.manage')->with('error', "Cannot delete this administrator. They are managing {$auctionsCount} auctions. Please reassign those auctions first.");
+        }
+
+        // Disable the anonymize trigger and delete
+        DB::statement('ALTER TABLE administrator DISABLE TRIGGER anonymize_admin_data');
+        $admin->delete();
+        DB::statement('ALTER TABLE administrator ENABLE TRIGGER anonymize_admin_data');
+
+        return redirect()->route('admin.manage')->with('success', 'Administrator deleted successfully.');
+    }
+
+    public function editAdmin(Administrator $admin)
+    {
+        $currentAdmin = Auth::guard('admin')->user();
+        
+        // Allow editing own profile or if SuperAdmin
+        if ($currentAdmin->id !== $admin->id && !$this->isSuperAdmin()) {
+            abort(403, 'Unauthorized');
+        }
+
+        return view('pages.admin.edit-admin', compact('admin'));
+    }
+
+    public function updateAdmin(Request $request, Administrator $admin)
+    {
+        $currentAdmin = Auth::guard('admin')->user();
+        
+        // Allow editing own profile or if SuperAdmin
+        if ($currentAdmin->id !== $admin->id && !$this->isSuperAdmin()) {
+            abort(403, 'Unauthorized');
+        }
+
+        $rules = [
+            'name' => 'required|string|max:255',
+            'username' => 'required|string|max:255|unique:administrator,username,' . $admin->id,
+            'email' => 'required|email|unique:administrator,email,' . $admin->id,
+            'picture' => 'nullable|mimes:png,jpg,jpeg,gif|max:2048',
+        ];
+
+        // Only validate password if provided
+        if ($request->filled('password')) {
+            $rules['password'] = 'string|min:8|confirmed';
+        }
+
+        // Only SuperAdmin can change roles, and cannot change their own role
+        if ($request->has('role') && $this->isSuperAdmin() && $currentAdmin->id !== $admin->id) {
+            $rules['role'] = 'required|in:Moderator,SuperAdmin';
+        }
+
+        $request->validate($rules);
+
+        $updateData = [
+            'name' => $request->name,
+            'username' => $request->username,
+            'email' => $request->email,
+        ];
+
+        // Handle picture upload
+        if ($request->hasFile('picture') && $request->file('picture')->isValid()) {
+            $fileName = FileController::store($request->file('picture'), 'profile');
+            $updateData['picture'] = $fileName;
+        }
+
+        // Update password if provided
+        if ($request->filled('password')) {
+            $updateData['password'] = Hash::make($request->password);
+        }
+
+        // Update role if allowed
+        if ($request->has('role') && $this->isSuperAdmin() && $currentAdmin->id !== $admin->id) {
+            $updateData['role'] = $request->role;
+        }
+
+        $admin->update($updateData);
+
+        return redirect()->route('admin.show', $admin->id)->with('success', 'Administrator updated successfully.');
     }
 }

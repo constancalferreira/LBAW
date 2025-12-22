@@ -7,11 +7,48 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use App\Http\Controllers\FileController;
 
+/**
+ * @property int $id
+ * @property string $name
+ * @property string $password
+ * @property string $email
+ * @property string $username
+ * @property string|null $picture
+ * @property string $creation_date
+ * @property string $role
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Auction> $auctions
+ * @property-read int|null $auctions_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Category> $categories
+ * @property-read int|null $categories_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Auction> $managedAuctions
+ * @property-read int|null $managed_auctions_count
+ * @property-read \Illuminate\Notifications\DatabaseNotificationCollection<int, \Illuminate\Notifications\DatabaseNotification> $notifications
+ * @property-read int|null $notifications_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\User> $users
+ * @property-read int|null $users_count
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Administrator newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Administrator newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Administrator query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Administrator whereCreationDate($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Administrator whereEmail($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Administrator whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Administrator whereName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Administrator wherePassword($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Administrator wherePicture($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Administrator whereRole($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Administrator whereUsername($value)
+ * @mixin \Eloquent
+ */
 class Administrator extends Authenticatable
 {
     protected $table = 'administrator';
     use HasFactory, Notifiable;
+    
+    public $timestamps = false;
+    
     protected $fillable = [
         'name',
         'email',
@@ -50,7 +87,7 @@ class Administrator extends Authenticatable
         );
     }
 
-    public function users()
+    public function users(): BelongsToMany
     {
         return $this->belongsToMany(
             User::class,
@@ -60,7 +97,7 @@ class Administrator extends Authenticatable
         );
     }
 
-    public function auctions()
+    public function auctions(): BelongsToMany
     {
         return $this->belongsToMany(
             Auction::class,
@@ -69,4 +106,10 @@ class Administrator extends Authenticatable
             'id_auction'         // FK do auction na tabela pivot
         );
     }
+
+    public function getProfileImage()
+    {
+        return FileController::get('profile', $this->id, 'admin');
+    }
+
 }

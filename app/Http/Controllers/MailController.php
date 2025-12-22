@@ -6,12 +6,13 @@ use Illuminate\Http\Request;
 use App\Mail\MailModel;
 use Illuminate\Support\Facades\Mail;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 class MailController extends Controller
 {
     public function send(Request $request) {
         $request->validate(['email' => 'required|email']);
 
-        $user = \DB::table('users')->where('email', $request->email)->first();
+        $user = DB::table('users')->where('email', $request->email)->first();
 
         if (!$user) {
             return back()->withErrors(['email' => 'No user found with this email address.']);

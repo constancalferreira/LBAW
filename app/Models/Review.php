@@ -6,8 +6,32 @@ use Illuminate\Database\Eloquent\Model;
 
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
+/**
+ * @property int $id
+ * @property string $title
+ * @property string|null $comment
+ * @property int $rating
+ * @property int|null $id_auction
+ * @property int|null $id_sender
+ * @property int $id_receiver
+ * @property-read \App\Models\Auction|null $auction
+ * @property-read \App\Models\User $receiver
+ * @property-read \App\Models\ReviewNotification|null $review
+ * @property-read \App\Models\User|null $sender
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Review newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Review newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Review query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Review whereComment($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Review whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Review whereIdAuction($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Review whereIdReceiver($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Review whereIdSender($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Review whereRating($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Review whereTitle($value)
+ * @mixin \Eloquent
+ */
 class Review extends Model
 {
     protected $table = 'review';
@@ -59,7 +83,7 @@ class Review extends Model
      * A review sends one review notification.
      */
 
-    public function review()
+    public function review(): HasOne
     {
         return $this->hasOne(ReviewNotification::class);
     }

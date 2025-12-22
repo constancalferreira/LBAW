@@ -1,0 +1,72 @@
+@extends('layouts.app')
+
+@section('title', 'Create Category')
+
+@section('content')
+<section class="container mx-auto px-4 py-8">
+    <div class="max-w-2xl mx-auto">
+        <h1 class="text-3xl font-bold text-gray-800 mb-6">Create New Category</h1>
+
+        @if($errors->any())
+            <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4" role="alert">
+                <ul class="list-disc list-inside">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        <div class="bg-white shadow-md rounded-lg p-6">
+            <form action="{{ route('admin.categories.store') }}" method="POST">
+                @csrf
+
+                <div class="mb-4">
+                    <label for="name" class="block text-gray-700 font-semibold mb-2">
+                        Category Name <span class="text-red-500">*</span>
+                    </label>
+                    <input type="text" 
+                           name="name" 
+                           id="name" 
+                           class="w-full px-3 py-2 border @error('name') border-red-500 @else border-gray-300 @enderror rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                           value="{{ old('name') }}"
+                           required
+                           maxlength="250"
+                           placeholder="Enter category name">
+                    @error('name')
+                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="mb-6">
+                    <label for="description" class="block text-gray-700 font-semibold mb-2">
+                        Description <span class="text-red-500">*</span>
+                    </label>
+                    <textarea name="description" 
+                              id="description" 
+                              rows="4"
+                              class="w-full px-3 py-2 border @error('description') border-red-500 @else border-gray-300 @enderror rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                              required
+                              maxlength="500"
+                              placeholder="Enter category description">{{ old('description') }}</textarea>
+                    @error('description')
+                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                    @enderror
+                    <p class="text-gray-500 text-sm mt-1">Maximum 500 characters</p>
+                </div>
+
+                <div class="flex gap-3">
+                    <button type="submit" 
+                            class="bg-primary hover:bg-primary-dark text-white font-semibold py-2 px-6 rounded transition">
+                        Create Category
+                    </button>
+                    <a href="{{ route('admin.categories.index') }}" 
+                       class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold py-2 px-6 rounded transition">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+@endsection

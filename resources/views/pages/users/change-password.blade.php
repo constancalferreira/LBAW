@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', 'Change Password' | ' . $user->username)
+
 @section('content')
 <div class="container" style="max-width: 500px; margin: 4em auto;">
     <h2>Change Password</h2>

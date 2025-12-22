@@ -10,6 +10,17 @@
         <form method="POST" action="{{ route('auctions.store') }}" enctype="multipart/form-data" class="flex flex-col gap-6">
             @csrf
 
+            @if($errors->any())
+                <div class="mb-4 p-4 bg-red-50 border border-red-200 text-red-700 rounded">
+                    <strong>Oops! There were some problems with your input:</strong>
+                    <ul class="mt-2 list-disc list-inside">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
             {{-- Auction Details --}}
             <div>
                 <h2 class="text-xl font-bold text-primary mb-4 pb-2 border-b border-gray-300">Auction Details</h2>
@@ -86,7 +97,7 @@
                             Max Price (Optional, Must be higher than Start Price)
                         </label>
                         <small class="block text-xs text-gray-500 mb-1">
-                            Leave empty if you do not want to set a maximum price limit.
+                            A maximum price you can set for a user to buy your item immediately.
                         </small>
                         <input id="max_price" type="number" name="max_price" value="{{ old('max_price') }}" min="0.01" step="0.01" 
                             class="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-primary text-sm">

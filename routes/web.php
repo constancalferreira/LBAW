@@ -18,11 +18,15 @@ use App\Http\Controllers\Auth\OAuthController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\CategoryController;
 
 use App\Http\Controllers\MailController;
 use Illuminate\Http\Request;
 
 use App\Models\User;
+
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\Hash;
 
 // Home
 Route::get('/', [AuctionController::class, 'index'])->name('home');
@@ -115,7 +119,7 @@ Route::get('/notifications/past', [UserController::class, 'pastNotifications'])-
 Route::post('/notifications/{notification}/mark-unread', [UserController::class, 'markNotificationUnread'])->name('notifications.markUnread');
 
 
-// Admin routes for managing auctions
+// Admin routes
 Route::middleware('auth:admin')->prefix('admin')->group(function () {
     Route::get('panel', [AdminController::class, 'showPanel'])->name('admin.panel');
     Route::get('users/create', [AdminController::class, 'createUserForm'])->name('admin.users.create');
@@ -128,6 +132,7 @@ Route::middleware('auth:admin')->prefix('admin')->group(function () {
     
     Route::get('dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
 
+    Route::get('auctions', [AuctionController::class, 'adminIndex'])->name('admin.auctions.index');
     Route::get('auctions/{auction}/edit', [AuctionController::class, 'edit'])->name('admin.auctions.edit');
     Route::patch('auctions/{auction}', [AuctionController::class, 'update'])->name('admin.auctions.update');
     Route::patch('auctions/{auction}/change', [AuctionController::class, 'change'])->name('admin.auctions.change');
@@ -137,6 +142,20 @@ Route::middleware('auth:admin')->prefix('admin')->group(function () {
     Route::get('reports/{report}', [ReportController::class, 'show'])->name('admin.reports.show');
     Route::patch('reports/{report}/status', [ReportController::class, 'updateStatus'])->name('admin.reports.updateStatus');
     Route::delete('reports/{report}', [ReportController::class, 'destroy'])->name('admin.reports.destroy');
+    
+    Route::get('categories', [CategoryController::class, 'index'])->name('admin.categories.index');
+    Route::get('categories/create', [CategoryController::class, 'create'])->name('admin.categories.create');
+    Route::post('categories', [CategoryController::class, 'store'])->name('admin.categories.store');
+    Route::get('categories/{category}/edit', [CategoryController::class, 'edit'])->name('admin.categories.edit');
+    Route::put('categories/{category}', [CategoryController::class, 'update'])->name('admin.categories.update');
+    Route::delete('categories/{category}', [CategoryController::class, 'destroy'])->name('admin.categories.destroy');
+    
+    Route::get('manage-admins', [AdminController::class, 'manageAdmins'])->name('admin.manage');
+    Route::get('admins/create', [AdminController::class, 'createAdmin'])->name('admin.create');
+    Route::post('admins', [AdminController::class, 'storeAdmin'])->name('admin.store');
+    Route::get('admins/{admin}/edit', [AdminController::class, 'editAdmin'])->name('admin.edit');
+    Route::put('admins/{admin}', [AdminController::class, 'updateAdmin'])->name('admin.update');
+    Route::delete('admins/{admin}', [AdminController::class, 'deleteAdmin'])->name('admin.delete');
     
     Route::get('{admin}', [AdminController::class, 'show'])->whereNumber('admin')->name('admin.show');
 });
@@ -168,6 +187,7 @@ Route::post('/reset-password', function (Request $request) {
         'password' => 'required|min:8|confirmed',
     ]);
 
+    /** @var string $status */
     $status = Password::reset(
         $request->only('email', 'password', 'password_confirmation', 'token'),
         function (User $user, string $password) {

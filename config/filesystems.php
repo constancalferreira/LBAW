@@ -60,7 +60,7 @@ return [
             'report' => false,
         ],
 
-        'Tutorial02' => [
+        'Disk2542' => [
             'driver' => 'local',        // The storage driver being used (in this case, local storage).
             'root' => public_path(),    // The root directory for the storage, typically the public path of your application.
             'url' => env('APP_URL'),    // The base URL for accessing files stored in this disk.

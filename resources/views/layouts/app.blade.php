@@ -53,10 +53,26 @@
                             <a href="{{ route('register') }}" class="text-sm text-white bg-primary hover:bg-primary-dark px-3 py-1 rounded">Register</a>
                         @else
                             @if(Auth::guard('admin')->check())
-                                <a href="{{ route('admin.show', ['admin' => $user->id]) }}" title="Admin profile" class="text-sm text-primary-darker hover:text-primary">{{ $user->username ?? $user->name }}</a>
+                                <a href="{{ route('admin.show', ['admin' => $user->id]) }}" title="Admin profile" class="flex items-center gap-2">
+                                    <img src="{{ $admin->getProfileImage() }}" alt="" class="w-8 h-8 rounded-full object-cover">
+                                    <span class="text-sm text-primary-darker hover:text-primary">{{ $admin->username ?? $admin->name }}</span>
+                                </a>
                                 <a href="{{ route('logout') }}" class="text-sm text-primary-darker hover:text-primary">Logout</a>
                             @else
-                                <a href="{{ route('users.notifications', $user->id) }}" class="font-semibold">🔔</a> |
+                                @php
+                                    $unreadCount = 0;
+                                    if (Auth::check()) {
+                                        $unreadCount = \App\Models\AuctionNotification::where('id_receiver', $user->id)
+                                            ->whereHas('notification', function($q) { $q->where('is_read', false); })
+                                            ->count();
+                                    }
+                                @endphp
+                                <a href="{{ route('users.notifications', $user->id) }}" class="relative font-semibold">
+                                    <span>🔔</span>
+                                    @if($unreadCount > 0)
+                                        <span class="absolute -top-2 -right-2 bg-rose-600 text-white text-xs rounded-full px-1.5 py-0.5 min-w-[18px] text-center">{{ $unreadCount }}</span>
+                                    @endif
+                                </a> |
                                 <a href="{{ route('users.show', $user->id) }}" class="flex items-center gap-2">
                                     <img src="{{ $user->getProfileImage() }}" alt="" class="w-8 h-8 rounded-full object-cover">
                                     <span class="text-sm text-primary-darker hover:text-primary">{{ $user->username ?? $user->name }}</span>
