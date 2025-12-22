@@ -207,7 +207,7 @@
                 <div class="flex items-start gap-4">
                     @if($auction->user)
                     <img src="{{ $auction->user->getProfileImage() }}" alt="Seller"
-                        class="w-16 h-16 rounded-full object-contain shadow-sm">
+                        class="w-16 h-16 rounded-full object-cover shadow-sm">
                     <div class="flex-1">
                         <a href="{{ route('users.show', $auction->user->id) }}"
                             class="text-lg font-semibold hover:underline text-gray-900">
