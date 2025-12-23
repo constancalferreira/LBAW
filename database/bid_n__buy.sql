@@ -1,7 +1,7 @@
 DO $do$
 DECLARE 
-    --s text := COALESCE(current_setting('app.schema', true), 'lbaw2542');
-    s text := COALESCE(current_setting('app.schema', true), 'thingy');
+    s text := COALESCE(current_setting('app.schema', true), 'lbaw2542');
+    --s text := COALESCE(current_setting('app.schema', true), 'thingy');
 BEGIN 
     -- identifiers require dynamic SQL
     EXECUTE format('DROP SCHEMA IF EXISTS %I CASCADE', s);
